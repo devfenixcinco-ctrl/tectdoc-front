@@ -107,6 +107,20 @@ onMounted(async () => {
     border-collapse: collapse;
     margin-bottom: 1rem;
     font-size: 0.95rem;
+    /* Corrección de QA-01: en móvil la tabla de cookies desbordaba la página;
+       ahora se desplaza dentro de su propio espacio */
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+@media (max-width: 600px) {
+    .legal-content :deep(table) {
+        font-size: 0.85rem;
+    }
+    .legal-content :deep(th),
+    .legal-content :deep(td) {
+        padding: 0.4rem 0.5rem;
+    }
 }
 .legal-content :deep(th),
 .legal-content :deep(td) {
