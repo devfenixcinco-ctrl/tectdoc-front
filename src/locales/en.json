@@ -7,7 +7,22 @@
         "articles": "Parts for {vehicle}",
         "search": "Results for “{search}”",
         "contact": "Contact",
-        "thanks": "Thank you for contacting us"
+        "thanks": "Thank you for contacting us",
+        "not_found": "Page not found"
+    },
+    "not_found": {
+        "title": "Page not found",
+        "text": "The page you are looking for does not exist or has moved. Search for a part or use one of the shortcuts.",
+        "product_text": "We could not find part number “{id}” in the catalog. Search for another part or use one of the shortcuts.",
+        "search_label": "Part number or name",
+        "search": "Search",
+        "shortcuts": "Shortcuts",
+        "vehicle": "Search by vehicle",
+        "brands": "Vehicle brands",
+        "manufacturers": "Manufacturers",
+        "distributors": "Distributors",
+        "workshops": "Workshops",
+        "contact": "Contact"
     },
     "vehicle_types": {
         "V": "Cars",

@@ -7,7 +7,22 @@
         "articles": "Repuestos para {vehicle}",
         "search": "Resultados para «{search}»",
         "contact": "Contacto",
-        "thanks": "Gracias por escribirnos"
+        "thanks": "Gracias por escribirnos",
+        "not_found": "Página no encontrada"
+    },
+    "not_found": {
+        "title": "Página no encontrada",
+        "text": "La página que busca no existe o cambió de dirección. Busque un repuesto o use uno de los accesos directos.",
+        "product_text": "No encontramos la referencia «{id}» en el catálogo. Busque otro repuesto o use uno de los accesos directos.",
+        "search_label": "Número o nombre del repuesto",
+        "search": "Buscar",
+        "shortcuts": "Accesos directos",
+        "vehicle": "Buscar por vehículo",
+        "brands": "Marcas de vehículos",
+        "manufacturers": "Fabricantes",
+        "distributors": "Distribuidores",
+        "workshops": "Talleres",
+        "contact": "Contacto"
     },
     "vehicle_types": {
         "V": "Automóvil",

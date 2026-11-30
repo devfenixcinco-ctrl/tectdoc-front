@@ -1,4 +1,8 @@
 <template>
+    <!-- Referencia que no está en el catálogo: página 404 (FUNC-05) -->
+    <NotFoundView v-if="notFound" :product-id="idProduct" />
+
+    <template v-else>
     <PageLoader 
         :loading="isLoading"
         :minDuration="500"
@@ -935,12 +939,14 @@
 
     <!-- Footer -->
     <Footer />
+    </template>
 </template>
 
 <script setup>
 import { onMounted, ref, computed } from 'vue'
 import { tecdoc } from '../services/tecdoc'
 import { setPageTitle } from '../services/pageTracking'
+import NotFoundView from './NotFoundView.vue'
 import { trackEvent } from '../services/analytics'
 
 import Header from '../components/sections/Header.vue'
@@ -960,7 +966,7 @@ import { useRoute } from 'vue-router'
 
 import { useI18n } from 'vue-i18n'
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 
 const route = useRoute()
 
@@ -975,6 +981,9 @@ const cantidadImagenes = ref(0)
 
 const isLoading = ref(true)
 
+// TecDoc respondió sin artículos para esa referencia
+const notFound = ref(false)
+
 // Función para obtener la información del producto desde la API
 async function getInfoProduct() {
     try {
@@ -987,6 +996,13 @@ async function getInfoProduct() {
                 "includeAll": true
             }
         });
+
+        if (response.data.articles?.length === 0) {
+            notFound.value = true
+            setPageTitle(t('page_titles.not_found'), route.fullPath)
+            return
+        }
+
         infoProduct.value = response.data.articles.map(item => ({
             fabriName: item.mfrName,
             group: item.genericArticles.map(item => item.genericArticleDescription).join(', ') || "",

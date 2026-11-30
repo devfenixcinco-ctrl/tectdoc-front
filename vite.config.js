@@ -27,6 +27,13 @@ function robots(allowIndexing) {
   }
 }
 
+// Primer segmento de las rutas de src/router/index.js. En el sitio estático solo estas
+// direcciones devuelven la app con estado 200; las demás responden 404 (FUNC-05).
+const SPA_SECTIONS = [
+  'catalogo', 'product', 'vehicles', 'politica-de-privacidad', 'politica-de-cookies',
+  'contacto', 'gracias', 'fabricantes', 'distribuidores', 'talleres',
+]
+
 // Cuando el build se publica como sitio estático (VITE_BASE "/"), genera el .htaccess
 // de Apache: rutas de la SPA, compresión, caché de los assets con hash y cabecera
 // X-Robots-Tag fuera de producción. Detrás de Laravel lo hace el backend.
@@ -56,15 +63,18 @@ function apacheConfig(base, allowIndexing) {
     </FilesMatch>
 </IfModule>
 
-# SPA: las rutas de la app se sirven con index.html
+# SPA: las secciones de la app se sirven con index.html. Cualquier otra dirección
+# responde 404 (FUNC-05) con index.html como página de error, y la app muestra su
+# página 404 con buscador y accesos directos
+ErrorDocument 404 /index.html
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
     RewriteRule ^index\\.html$ - [L]
-    RewriteCond %{REQUEST_URI} !^/\\.well-known/
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule . /index.html [L]
+    RewriteRule ^(${SPA_SECTIONS.join('|')})(/.*)?$ /index.html [L]
 </IfModule>
 `
 

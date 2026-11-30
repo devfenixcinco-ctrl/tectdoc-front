@@ -15,6 +15,7 @@ const LegalView = () => import('../views/LegalView.vue')
 const ContactView = () => import('../views/ContactView.vue')
 const ThanksView = () => import('../views/ThanksView.vue')
 const AudienceView = () => import('../views/AudienceView.vue')
+const NotFoundView = () => import('../views/NotFoundView.vue')
 
 // meta.asyncTitle: la vista define su título cuando carga sus datos (ver pageTracking.js)
 const routes = [
@@ -35,6 +36,9 @@ const routes = [
   { path: '/fabricantes', name: 'audience-manufacturers', component: AudienceView, props: { page: 'fabricantes', segment: 'fabricante' }, meta: { asyncTitle: true } },
   { path: '/distribuidores', name: 'audience-distributors', component: AudienceView, props: { page: 'distribuidores', segment: 'distribuidor' }, meta: { asyncTitle: true } },
   { path: '/talleres', name: 'audience-workshops', component: AudienceView, props: { page: 'talleres', segment: 'taller' }, meta: { asyncTitle: true } },
+  // Cualquier otra ruta: página 404 (FUNC-05). Debe ir al final.
+  // Al agregar una ruta nueva, agregar también su primer segmento en vite.config.js (SPA_SECTIONS)
+  { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView },
 ]
 
 const router = createRouter({
