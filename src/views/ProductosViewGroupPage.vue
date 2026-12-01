@@ -154,7 +154,7 @@
                 v-if="totalPages > 1"
                 v-model="page"
                 :length="totalPages"
-                :total-visible="6"
+                :total-visible="windowWidth < 768 ? 3 : 6"
                 class="!font-poppins"
                 rounded="circle"
                 next-icon="mdi-menu-right"

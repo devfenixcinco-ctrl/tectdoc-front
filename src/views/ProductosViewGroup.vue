@@ -75,7 +75,7 @@
                         ></v-icon>
                         <h2
                             class="!font-sans !text-black !font-regular !leading-10 !cursor-pointer
-                            hover:!text-[#FF4338] !transition-colors duration-300"
+                            hover:!text-[#FF4338] !transition-colors duration-300 !min-w-0 !break-words"
                             @click="searchArticlesGroup(child.assemblyGroupNodeId, child.assemblyGroupName)"
                         >{{ child.assemblyGroupName }}</h2>
                     </div>
@@ -86,7 +86,7 @@
                     >
                         <h2
                             class="!font-sans !text-black !font-regular !leading-10 !cursor-pointer
-                            hover:!text-[#FF4338] !transition-colors duration-300"
+                            hover:!text-[#FF4338] !transition-colors duration-300 !min-w-0 !break-words"
                             @click="searchArticlesGroup(children.assemblyGroupNodeId, children.assemblyGroupName)"
                         >{{ children.assemblyGroupName }}</h2>
                     </div>

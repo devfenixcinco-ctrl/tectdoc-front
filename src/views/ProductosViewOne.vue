@@ -1006,6 +1006,8 @@ async function getInfoProduct() {
         infoProduct.value = response.data.articles.map(item => ({
             fabriName: item.mfrName,
             group: item.genericArticles.map(item => item.genericArticleDescription).join(', ') || "",
+            // Tipo de artículo principal: el mismo nombre que usa el backend en el título
+            name: item.genericArticles[0]?.genericArticleDescription || "",
             gtin: item.gtins[0],
             partNumber: item.articleNumber,
             unitPerEmbalaje: item.misc.quantityPerPackage,
@@ -1019,7 +1021,7 @@ async function getInfoProduct() {
 
         // Mismo título que genera el backend: nombre, referencia y marca
         const product = infoProduct.value[0]
-        setPageTitle(`${product.group} ${product.partNumber} - ${product.fabriName}`, route.fullPath)
+        setPageTitle(`${product.name} ${product.partNumber} - ${product.fabriName}`.trim(), route.fullPath)
 
         // Vista de producto (ANA-05) con el formato de comercio electrónico de GA4.
         // No hay precio de venta, así que no se envía valor ni moneda.
@@ -1027,7 +1029,7 @@ async function getInfoProduct() {
             ecommerce: {
                 items: [{
                     item_id: product.partNumber,
-                    item_name: product.group,
+                    item_name: product.name,
                     item_brand: product.fabriName
                 }]
             }

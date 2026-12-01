@@ -74,7 +74,7 @@
         />
 
         <div
-            class="!flex !flex-row !gap-[30px]"
+            class="!flex !flex-row !gap-[30px] max-sm:!flex-col max-sm:!items-center max-sm:!gap-[12px]"
         >
             <!-- Filtro por Grupo -->
             <SelectFiltros 
@@ -137,7 +137,7 @@
                 v-if="totalPages > 1"
                 v-model="page"
                 :length="totalPages"
-                :total-visible="6"
+                :total-visible="windowWidth < 768 ? 3 : 6"
                 class="!font-poppins"
                 rounded="circle"
                 next-icon="mdi-menu-right"
