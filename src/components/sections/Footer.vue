@@ -10,21 +10,25 @@
         <!-- Izquierda -->
         <div class="!flex !flex-col !justify-center !gap-[15px]"
         >
-            <!-- Logo de fenix -->
-            <img 
-                :src="LogoAMostrar" 
-                alt="logo" 
-                :class="[
-                    'logo-base',
-                    isEntering ? 'logo-entrando' : 'logo-saliendo'
-                ]"
-                class="
+            <!-- Logo de fenix: el espacio es fijo para que las redes no se muevan al cambiar de logo -->
+            <div
+                class="logo-caja !flex !items-center !justify-center
                 2xl:!w-[200px]
                 xl:!w-[170px]
                 md:!w-[130px]
-                max-sm:!w-[90px]" 
-                loading="lazy"
-            />
+                max-sm:!w-[90px]"
+            >
+                <img
+                    :src="LogoAMostrar"
+                    alt="logo"
+                    :class="[
+                        'logo-base',
+                        isEntering ? 'logo-entrando' : 'logo-saliendo'
+                    ]"
+                    class="!w-full !h-full !object-contain"
+                    loading="lazy"
+                />
+            </div>
             <div class="!flex !flex-row !justify-center
             2xl:!gap-[30px]
             xl:!gap-[25px]
@@ -340,6 +344,11 @@ onMounted(() => {
 </script>
 
 <style>
+/* Misma proporción que el logo más alto (125 x 56), así ambos logos ocupan el mismo espacio */
+.logo-caja {
+    aspect-ratio: 125 / 56;
+}
+
 .logo-base {
     transition: opacity 0.4s ease, transform 0.4s ease;
 }
