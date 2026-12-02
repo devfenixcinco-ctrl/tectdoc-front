@@ -412,13 +412,11 @@ img[alt="Formas"] {
 }
 
 /* Subrayado rojo que se dibuja bajo los títulos principales, sin mover el diseño */
-#why-fenix h1,
 #oportunities h1,
 #intermadiate-section h1 strong {
   position: relative;
 }
 
-#why-fenix h1::after,
 #oportunities h1::after,
 #intermadiate-section h1 strong::after {
   content: "";
@@ -442,7 +440,6 @@ img[alt="Formas"] {
   transform-origin: left;
 }
 
-#why-fenix h1.fx-in::after,
 #oportunities h1.fx-in::after,
 #intermadiate-section h1.fx-in strong::after {
   animation: fx-draw 1s .6s ease forwards;

@@ -707,7 +707,7 @@ const activeSection = ref('buscar-auto-parte')
 
 // Efectos: las secciones aparecen suavemente al hacer scroll (ver assets/efectos.css)
 useReveal([
-  { selector: '#why-fenix h2, #why-fenix h1', step: 0.12 },
+  { selector: '#why-fenix > div > div:first-child > *', step: 0.12 },
   { selector: '#why-fenix .card-home', step: 0.15 },
   { selector: '#why-fenix .card-home li', step: 0.09 },
   { selector: '#intermadiate-section img', step: 0 },
