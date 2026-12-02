@@ -5,3 +5,11 @@
 @theme {
   --breakpoint-xs: 30rem;
 }
+
+/* La imagen decorativa de la sección final se posiciona con coordenadas absolutas
+   y en pantallas anchas y bajas llegaba más abajo que el pie de página, dejando una
+   franja blanca. Se recorta en el contenedor de la aplicación (clip no crea scroll,
+   así que el pie sigue pegado abajo con position: sticky). */
+.v-application__wrap {
+  overflow: clip;
+}
