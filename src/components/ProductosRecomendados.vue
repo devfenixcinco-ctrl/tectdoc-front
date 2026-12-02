@@ -3,22 +3,31 @@
     <section
         v-if="cargando || productos.length > 0"
         class="rec-seccion"
+        :class="{ 'rec-plano': plano }"
         :aria-label="titulo"
     >
-        <div class="rec-cabecera">
-            <h2 class="rec-titulo">{{ titulo }}</h2>
+        <div class="rec-cabecera" :class="{ 'rec-cabecera-extra': $slots.acciones }">
+            <div class="rec-textos">
+                <span v-if="subtitulo" class="rec-subtitulo">{{ subtitulo }}</span>
+                <h2 class="rec-titulo">{{ titulo }}</h2>
+            </div>
 
-            <!-- Pausa del movimiento automático (accesibilidad) -->
-            <button
-                v-if="!cargando && animable"
-                type="button"
-                class="rec-pausa"
-                :aria-label="pausado ? $t('single-products.reanudar') : $t('single-products.pausar')"
-                :title="pausado ? $t('single-products.reanudar') : $t('single-products.pausar')"
-                @click="pausado = !pausado"
-            >
-                <i :class="pausado ? 'mdi mdi-play' : 'mdi mdi-pause'" />
-            </button>
+            <div class="rec-acciones">
+                <!-- Enlaces o botones extra del encabezado (por ejemplo "Ver todo") -->
+                <slot name="acciones" />
+
+                <!-- Pausa del movimiento automático (accesibilidad) -->
+                <button
+                    v-if="!cargando && animable"
+                    type="button"
+                    class="rec-pausa"
+                    :aria-label="pausado ? $t('single-products.reanudar') : $t('single-products.pausar')"
+                    :title="pausado ? $t('single-products.reanudar') : $t('single-products.pausar')"
+                    @click="pausado = !pausado"
+                >
+                    <i :class="pausado ? 'mdi mdi-play' : 'mdi mdi-pause'" />
+                </button>
+            </div>
         </div>
 
         <div
@@ -53,24 +62,15 @@
                 </template>
 
                 <!-- Las copias después de la primera solo sirven para que el bucle no tenga huecos -->
-                <router-link
+                <ProductoTarjeta
                     v-for="producto in lista"
                     v-else
                     :key="producto.clave"
-                    :to="{ name: 'product-one', params: { id: producto.ref } }"
-                    class="rec-tarjeta fx-tile"
-                    :aria-hidden="producto.copia > 0 ? 'true' : null"
-                    :tabindex="producto.copia > 0 ? -1 : null"
-                >
-                    <div class="rec-imagen">
-                        <img :src="producto.img" :alt="producto.copia > 0 ? '' : producto.titulo" loading="lazy" />
-                    </div>
-                    <div class="rec-info">
-                        <span class="rec-marca">{{ producto.marca }}</span>
-                        <span class="rec-nombre">{{ producto.titulo }}</span>
-                        <span class="rec-ref">{{ $t('single-products.ref') }} {{ producto.ref }}</span>
-                    </div>
-                </router-link>
+                    :producto="producto"
+                    :oculto="producto.copia > 0"
+                    class="rec-tarjeta"
+                    @seleccionar="$emit('seleccionar', $event)"
+                />
             </div>
 
             <button
@@ -88,6 +88,7 @@
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import ProductoTarjeta from './ProductoTarjeta.vue'
 
 const props = defineProps({
     titulo: {
@@ -101,8 +102,21 @@ const props = defineProps({
     cargando: {
         type: Boolean,
         default: false
+    },
+    // Texto pequeño sobre el título
+    subtitulo: {
+        type: String,
+        default: ''
+    },
+    // Sin tarjeta blanca alrededor: para usarlo sobre el fondo de la propia sección
+    plano: {
+        type: Boolean,
+        default: false
     }
 })
+
+// Se avisa cuando se abre un producto (para medirlo en analítica)
+defineEmits(['seleccionar'])
 
 // Velocidad del desplazamiento automático (píxeles por segundo)
 const VELOCIDAD = 40
@@ -271,6 +285,34 @@ onBeforeUnmount(() => {
     margin-bottom: 18px;
 }
 
+.rec-textos {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.rec-subtitulo {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #0080BB;
+}
+
+.rec-acciones {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rec-plano {
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+}
+
 .rec-titulo {
     margin: 0;
     font-size: clamp(18px, 1.6vw, 22px);
@@ -319,14 +361,15 @@ onBeforeUnmount(() => {
 .rec-tarjeta {
     flex: none;
     width: clamp(160px, 15vw, 224px);
+}
+
+.rec-esqueleto {
     border: 1px solid #EAEAEA;
     border-radius: 10px;
     background: #FFFFFF;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    text-decoration: none;
-    color: inherit;
 }
 
 .rec-imagen {
@@ -339,41 +382,11 @@ onBeforeUnmount(() => {
     box-sizing: border-box;
 }
 
-.rec-imagen img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-}
-
 .rec-info {
     display: flex;
     flex-direction: column;
     gap: 6px;
     padding: 14px;
-}
-
-.rec-marca {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: .02em;
-    text-transform: uppercase;
-    color: #0080BB;
-}
-
-.rec-nombre {
-    font-size: 14px;
-    line-height: 1.35;
-    color: #1A1A1A;
-    min-height: 38px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.rec-ref {
-    font-size: 12px;
-    color: #777777;
 }
 
 .rec-flecha {
@@ -414,6 +427,13 @@ onBeforeUnmount(() => {
     height: 12px;
     border-radius: 6px;
     background: #EDEDED;
+}
+
+/* Con botón extra en el encabezado, en pantallas pequeñas pasa a una segunda fila */
+@media (max-width: 639px) {
+    .rec-cabecera-extra { flex-wrap: wrap; }
+    .rec-cabecera-extra .rec-acciones { width: 100%; }
+    .rec-cabecera-extra .rec-pausa { margin-left: auto; }
 }
 
 @media (max-width: 767px) {

@@ -131,6 +131,27 @@
             "why-fenix":"¿Por qué Fenix?",
             "sell-oportunities": "Oportunidades de venta"
         },
+        "featured": {
+            "categories-kicker": "Autopartes",
+            "categories-title": "Explora por categoría",
+            "categories": {
+                "brakes": { "label": "Frenos", "search": "Frenos" },
+                "filters": { "label": "Filtros", "search": "Filtros" },
+                "suspension": { "label": "Suspensión", "search": "Suspensión" },
+                "engine": { "label": "Motor", "search": "Motor" },
+                "electrical": { "label": "Eléctrico", "search": "Eléctrico" },
+                "transmission": { "label": "Transmisión", "search": "Transmisión" }
+            },
+            "featured-kicker": "Selección Fenix",
+            "featured-title": "Productos destacados",
+            "see-all": "Ver todo el catálogo",
+            "brand-kicker": "Marca recomendada",
+            "brand-title": "Más buscados de {marca}",
+            "banner-kicker": "Busca por vehículo",
+            "banner-title": "El repuesto exacto para tu vehículo",
+            "banner-text": "Elige marca, modelo y motor, o busca por placa o VIN.",
+            "banner-button": "Buscar mi repuesto"
+        },
         "why-fenix-cards": {
             "cardText1": "Tu compra está completamente protegida.",
             "cardText2": "Vendedores verificados y de total confianza.",

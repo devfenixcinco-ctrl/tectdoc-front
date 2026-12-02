@@ -131,6 +131,27 @@
             "why-fenix":"Why Fenix?",
             "sell-oportunities": "Sales Opportunities"
         },
+        "featured": {
+            "categories-kicker": "Spare parts",
+            "categories-title": "Browse by category",
+            "categories": {
+                "brakes": { "label": "Brakes", "search": "Frenos" },
+                "filters": { "label": "Filters", "search": "Filtros" },
+                "suspension": { "label": "Suspension", "search": "Suspensión" },
+                "engine": { "label": "Engine", "search": "Motor" },
+                "electrical": { "label": "Electrical", "search": "Eléctrico" },
+                "transmission": { "label": "Transmission", "search": "Transmisión" }
+            },
+            "featured-kicker": "Fenix selection",
+            "featured-title": "Featured products",
+            "see-all": "See the full catalog",
+            "brand-kicker": "Recommended brand",
+            "brand-title": "Most searched from {marca}",
+            "banner-kicker": "Search by vehicle",
+            "banner-title": "The exact part for your vehicle",
+            "banner-text": "Choose make, model and engine, or search by plate or VIN.",
+            "banner-button": "Find my part"
+        },
         "why-fenix-cards": {
             "cardText1": "Your purchase is fully protected.",
             "cardText2": "Verified and trustworthy sellers.",

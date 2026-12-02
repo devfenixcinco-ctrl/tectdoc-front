@@ -286,10 +286,10 @@
   >
     <!-- Boton de navegacion - Buscar auto parte -->
     <ButtonsNav      
-      :customClassButton="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassButton="seccionClara
         ? '!bg-black !text-white !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'
         : '!bg-white !text-black !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'"
-      :customClassIcon="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassIcon="seccionClara
         ? '!fill-white !text-white !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'
         : '!fill-black !text-black !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'"
       :label="$t('home.nav.search-auto-part')"
@@ -300,10 +300,10 @@
 
     <!-- Boton de navegacion - Porque Fenix -->
     <ButtonsNav
-      :customClassButton="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassButton="seccionClara
         ? '!bg-black !text-white !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'
         : '!bg-white !text-black !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'"
-      :customClassIcon="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassIcon="seccionClara
         ? '!fill-white !text-white !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'
         : '!fill-black !text-black !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'"
       :label="$t('home.nav.why-fenix')"
@@ -315,10 +315,10 @@
 
     <!-- Boton de navegacion - Oportunidades de venta -->
     <ButtonsNav
-      :customClassButton="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassButton="seccionClara
         ? '!bg-black !text-white !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'
         : '!bg-white !text-black !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'"
-      :customClassIcon="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassIcon="seccionClara
         ? '!fill-white !text-white !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'
         : '!fill-black !text-black !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'"
       :label="$t('home.nav.sell-oportunities')"
@@ -331,6 +331,9 @@
 
   <!-- Slider de logos -->
   <SliderHome />
+
+  <!-- Categorías, productos destacados y marca recomendada -->
+  <HomeProductos />
   
   <!-- Seccion de porque Fenix -->
   <section
@@ -660,7 +663,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { tecdoc } from '../services/tecdoc'
 import { trackEvent } from '../services/analytics'
 import { clientConfig } from '../services/config'
@@ -683,6 +686,7 @@ import Oportunidades from '../assets/icons/oportunidades.svg?component'
 import WhyFenix from '../assets/icons/why-fenix.svg?component'
 
 import SliderHome from '../components/SliderHome.vue'
+import HomeProductos from '../components/HomeProductos.vue'
 
 import Card from '../components/CardHome.vue'
 
@@ -698,8 +702,14 @@ import bgImage2 from '../assets/images/background-2.svg?w=1600&format=webp&quali
 import CarHome from '../assets/images/car_home.png?w=1200&format=webp&quality=75'
 const activeSection = ref('buscar-auto-parte')
 
+// Secciones de fondo claro: los botones laterales pasan a ser negros para verse sobre ellas
+const SECCIONES_CLARAS = ['categorias', 'destacados', 'destacados-marca', 'why-fenix', 'oportunities']
+const seccionClara = computed(() => SECCIONES_CLARAS.includes(activeSection.value))
+
 // Efectos: las secciones aparecen suavemente al hacer scroll (ver assets/efectos.css)
 useReveal([
+  { selector: '#categorias .hp-encabezado > *', step: 0.1 },
+  { selector: '#categorias .hp-cuadricula-cat li', step: 0.08 },
   { selector: '#why-fenix > div > div:first-child > *', step: 0.12 },
   { selector: '#why-fenix .card-home', step: 0.15 },
   { selector: '#why-fenix .card-home li', step: 0.09 },

@@ -219,6 +219,7 @@ import Footer from '../components/sections/Footer.vue'
 
 import LittleButton from '../components/LittleButtonsProduct.vue'
 import ProductosRecomendados from '../components/ProductosRecomendados.vue'
+import { aTarjeta } from '../services/productCards'
 
 import ImagenDefault from '../assets/images/default.jpg'
 
@@ -360,18 +361,6 @@ async function getInfoProduct() {
         })
     } catch (error) {
         console.log(error);
-    }
-}
-
-// Convierte un artículo de TecDoc en los datos de una tarjeta del carrusel
-function aTarjeta(item) {
-    const imagen = item.images?.[0]
-    return {
-        ref: item.articleNumber,
-        marca: item.mfrName,
-        titulo: item.genericArticles?.[0]?.genericArticleDescription || item.articleNumber,
-        img: imagen?.imageURL400 || imagen?.imageURL200 || imagen?.imageURL800 || ImagenDefault,
-        conImagen: Boolean(imagen)
     }
 }
 
