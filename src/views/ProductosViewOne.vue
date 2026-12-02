@@ -150,13 +150,6 @@
             </aside>
         </section>
 
-        <!-- Productos similares (mismo tipo de repuesto) -->
-        <ProductosRecomendados
-            :titulo="$t('single-products.similares')"
-            :productos="similares"
-            :cargando="cargandoRecomendados"
-        />
-
         <!-- Características y compatibilidad -->
         <section v-if="producto" id="caracteristicas" class="ficha-detalle">
             <div class="ficha-tarjeta ficha-tarjeta-ancha">
@@ -186,6 +179,13 @@
                 </div>
             </div>
         </section>
+
+        <!-- Productos similares (mismo tipo de repuesto) -->
+        <ProductosRecomendados
+            :titulo="$t('single-products.similares')"
+            :productos="similares"
+            :cargando="cargandoRecomendados"
+        />
 
         <!-- Más productos de la misma marca -->
         <ProductosRecomendados
