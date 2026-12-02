@@ -1,5 +1,5 @@
 <template>
-    <div class="!sticky !top-[100vh] !bg-[#000000] !text-white !flex !items-center !justify-between !z-[10] !relative
+    <div class="fx-footer !sticky !top-[100vh] !bg-[#000000] !text-white !flex !items-center !justify-between !z-[10] !relative
     !py-[24px] !gap-[20px]
     max-md:!pb-[96px]
     2xl:!min-h-[250px] 2xl:!px-[200px] 

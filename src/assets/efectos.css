@@ -391,3 +391,138 @@ header img.logo-base:hover {
 .fx-resena i.mdi-star:nth-child(3) { animation-delay: .4s; }
 .fx-resena i.mdi-star:nth-child(4) { animation-delay: .6s; }
 .fx-resena i.mdi-star:nth-child(5) { animation-delay: .8s; }
+
+/* =====================================================================
+   EFX-05: Sección de software, sección final y pie de página
+   ===================================================================== */
+@keyframes fx-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Usa las propiedades individuales translate/rotate para no pisar el transform de Tailwind */
+@keyframes fx-drift {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: -14px -18px; rotate: -2deg; }
+}
+
+/* Formas rojas decorativas: derivan muy despacio */
+img[alt="Formas"] {
+  animation: fx-drift 9s ease-in-out infinite;
+}
+
+/* Subrayado rojo que se dibuja bajo los títulos principales, sin mover el diseño */
+#why-fenix h1,
+#oportunities h1,
+#intermadiate-section h1 strong {
+  position: relative;
+}
+
+#why-fenix h1::after,
+#oportunities h1::after,
+#intermadiate-section h1 strong::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 120px;
+  height: 4px;
+  margin-left: -60px;
+  bottom: -10px;
+  border-radius: 2px;
+  background: #FF4338;
+  transform: scaleX(0);
+  transform-origin: center;
+}
+
+#intermadiate-section h1 strong::after {
+  left: 0;
+  width: 100%;
+  margin-left: 0;
+  bottom: -4px;
+  transform-origin: left;
+}
+
+#why-fenix h1.fx-in::after,
+#oportunities h1.fx-in::after,
+#intermadiate-section h1.fx-in strong::after {
+  animation: fx-draw 1s .6s ease forwards;
+}
+
+/* Sección de software: el auto flota con un brillo que reacciona al mouse */
+#intermadiate-section img.fx-in {
+  animation: fx-rise .85s cubic-bezier(.2, .7, .2, 1) backwards, fx-float 7s ease-in-out .95s infinite;
+  filter: drop-shadow(0 0 28px rgba(80, 200, 255, .35)) drop-shadow(0 0 40px rgba(255, 67, 56, .25));
+  transition: filter .4s;
+}
+
+#intermadiate-section img.fx-in:hover {
+  filter: drop-shadow(0 0 36px rgba(80, 200, 255, .65)) drop-shadow(0 0 54px rgba(255, 67, 56, .5));
+}
+
+/* Lista de la sección de software: cada punto se desplaza y su icono se agranda en rojo */
+#intermadiate-section ul li {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1), background-color .3s, box-shadow .3s;
+  border-radius: 6px;
+}
+
+#intermadiate-section ul li:hover {
+  transform: translateX(10px);
+  background-color: rgba(255, 255, 255, .08);
+  box-shadow: inset 3px 0 0 #FF4338;
+}
+
+#intermadiate-section ul li.mdi::before {
+  transition: transform .3s, color .3s;
+}
+
+#intermadiate-section ul li.mdi:hover::before {
+  transform: scale(1.3) rotate(-8deg);
+  color: #FF4338;
+}
+
+/* Botones de la sección de software y de la final */
+#intermadiate-section .v-btn--variant-outlined:hover {
+  background-color: #fff;
+  color: #000 !important;
+}
+
+#intermadiate-section .v-btn[class*="bg-[#FF4338]"].fx-in {
+  animation: fx-rise .85s cubic-bezier(.2, .7, .2, 1) var(--fx-d, 0s) backwards, fx-glow 3s ease-in-out 1.2s infinite;
+}
+
+#oportunities .v-btn--variant-outlined:hover {
+  background-color: #FF4338;
+  color: #fff !important;
+}
+
+/* Pie de página: los enlaces se subrayan en rojo y el logo brilla */
+.fx-footer a {
+  position: relative;
+}
+
+.fx-footer a:not(:has(img))::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 2px;
+  background: #FF4338;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+
+.fx-footer a:not(:has(img)):hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.fx-footer img.logo-base {
+  transition: opacity .4s ease, transform .4s, filter .4s;
+}
+
+.fx-footer img.logo-base:hover {
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 14px rgba(80, 90, 255, .8));
+}

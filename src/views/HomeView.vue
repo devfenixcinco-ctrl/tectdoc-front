@@ -709,7 +709,12 @@ const activeSection = ref('buscar-auto-parte')
 useReveal([
   { selector: '#why-fenix h2, #why-fenix h1', step: 0.12 },
   { selector: '#why-fenix .card-home', step: 0.15 },
-  { selector: '#why-fenix .card-home li', step: 0.09 }
+  { selector: '#why-fenix .card-home li', step: 0.09 },
+  { selector: '#intermadiate-section img', step: 0 },
+  { selector: '#intermadiate-section h1, #intermadiate-section p', step: 0.12 },
+  { selector: '#intermadiate-section ul li', step: 0.07 },
+  { selector: '#intermadiate-section .v-btn', step: 0.12 },
+  { selector: '#oportunities h2, #oportunities h1, #oportunities p, #oportunities .v-btn', step: 0.12 }
 ])
 
 // Botones "Ver solicitudes de repuestos": abren la aplicación de solicitudes del
