@@ -26,6 +26,7 @@
         class=" !relative !z-[10] !flex !flex-col !gap-y-[220px] !items-center px-40
         2xl:!top-[-220px]
         xl:!top-[-220px]
+        min-[1025px]:max-[1279px]:!top-[-220px]
         max-[1024px]:!top-[-280px]
         max-[500px]:!top-[-350px] max-[550px]:!gap-y-[50px]"
     >

@@ -729,3 +729,109 @@ body:has(.fx-producto-fondo) .v-application {
 @media (max-width: 1024px) {
   .fx-producto-fondo { height: 340px; }
 }
+
+/* =====================================================================
+   EFX-14: Responsive del hero de la home
+   ===================================================================== */
+/* Tipos de vehículo: si no caben en una fila, bajan a la siguiente en lugar de
+   desbordar con una barra de desplazamiento */
+.fx-panel .v-btn-toggle,
+.v-btn-toggle.fx-tipos {
+  flex-wrap: wrap;
+  justify-content: center;
+  height: auto !important;
+  max-width: 100%;
+  overflow: visible;
+  row-gap: 4px;
+}
+
+@media (min-width: 640px) {
+  /* Selectores más anchos: con 90-120 px las etiquetas salían cortadas */
+  .fx-panel [data-filtros-container] .v-input {
+    width: clamp(150px, 11.5vw, 210px) !important;
+    flex: 0 0 auto;
+  }
+
+  .fx-panel [data-filtros-container] {
+    gap: clamp(.75rem, 2vw, 2.5rem);
+    padding-inline: clamp(.5rem, 2vw, 2rem);
+  }
+}
+
+/* Con la navegación lateral fija visible, el panel deja libre ese costado
+   (de forma simétrica para que siga centrado) y los botones no lo tapan */
+@media (min-width: 1024px) {
+  .fx-panel {
+    width: min(calc(100% - 2 * (clamp(1rem, 4vw, 4rem) + clamp(95px, 6vw, 120px) + 1rem)), 1400px) !important;
+  }
+}
+
+/* La etiqueta de los selectores escala con el ancho (fija en 20 px se cortaba) */
+@media (min-width: 1151px) {
+  .fx-panel [data-filtros-container] .filtros .v-field:not(.v-field--focused):not(.v-field--dirty) .v-field-label,
+  .fx-panel [data-filtros-container] .filtros .v-field .v-field__input {
+    font-size: clamp(13px, 1vw, 20px) !important;
+  }
+
+  /* menos relleno lateral: así la etiqueta dispone de más ancho */
+  .fx-panel [data-filtros-container] .filtros .v-field {
+    --v-field-padding-start: 12px;
+    --v-field-padding-end: 4px;
+  }
+}
+
+/* En pantallas angostas los tipos de vehículo van en una cuadrícula de 2 x 2 */
+@media (max-width: 639px) {
+  .v-btn-toggle.fx-tipos,
+  .fx-panel .v-btn-toggle {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    width: calc(100% - 24px);
+    gap: 4px;
+  }
+
+  .v-btn-toggle.fx-tipos .v-btn,
+  .fx-panel .v-btn-toggle .v-btn {
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 11px;
+    letter-spacing: 0;
+    height: auto;
+    min-height: 34px;
+    padding-block: 4px;
+  }
+
+  .v-btn-toggle.fx-tipos .v-btn .v-btn__content,
+  .fx-panel .v-btn-toggle .v-btn .v-btn__content {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+}
+
+/* Galería del producto en pantallas medianas-angostas (501 a 767 px): la imagen grande
+   ocupa todo el ancho y las miniaturas pasan a una fila debajo */
+@media (min-width: 501px) and (max-width: 767px) {
+  .fx-galeria {
+    flex-direction: column-reverse !important;
+    align-items: center;
+    width: 100%;
+  }
+
+  .fx-galeria > img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1;
+    max-width: 480px;
+  }
+
+  .fx-galeria-lat {
+    flex-direction: row !important;
+    justify-content: center;
+  }
+
+  .fx-galeria-lat > img {
+    width: 80px !important;
+    height: 80px !important;
+  }
+}

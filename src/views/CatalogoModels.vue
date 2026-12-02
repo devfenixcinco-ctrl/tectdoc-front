@@ -12,6 +12,7 @@
             class="fx-band !bg-[#000000] 
             2xl:!h-[500px]
             xl:!h-[400px]
+            min-[1025px]:max-[1279px]:!h-[400px]
             max-[1024px]:!h-[400px]
             max-[500px]:!h-[300px]"
         >
@@ -37,6 +38,7 @@
         !relative 
         2xl:!top-[-250px]
         xl:!top-[-220px]
+        min-[1025px]:max-[1279px]:!top-[-220px]
         max-[1024px]:!top-[-220px]
         max-[500px]:!top-[-170px] max-[500px]:!gap-[0px]"
     >
@@ -76,6 +78,7 @@
             class="!grid !grid-cols-3 
             2xl:!gap-[70px]
             xl:!gap-[50px]
+            min-[1025px]:max-[1279px]:!gap-[40px]
             max-[1024px]:!grid-cols-2 max-[1024px]:!gap-[50px]
             max-[820px]:!grid-cols-2 max-[820px]:!gap-[30px]
             max-[500px]:!grid-cols-1 max-[820px]:!gap-[30px]"

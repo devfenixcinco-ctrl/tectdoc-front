@@ -12,6 +12,7 @@
             class="fx-band !bg-[#000000] 
             2xl:!h-[500px]
             xl:!h-[400px]
+            min-[1025px]:max-[1279px]:!h-[400px]
             max-[1024px]:!h-[400px]
             max-[500px]:!h-[300px]"
         >
@@ -37,6 +38,7 @@
         !relative 
         2xl:!top-[-290px]
         xl:!top-[-250px]
+        min-[1025px]:max-[1279px]:!top-[-250px]
         max-[1024px]:!top-[-265px]
         max-[500px]:!top-[-170px] max-[500px]:!gap-[0px]"
     >

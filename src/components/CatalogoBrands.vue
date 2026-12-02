@@ -26,6 +26,7 @@
         class="!grid template !justify-center !justify-items-center
         2xl:!gap-[80px]
         xl:!gap-[50px]
+        min-[1025px]:max-[1279px]:!gap-[40px]
         max-[1024px]:!gap-[50px]"
     >
         <!-- Container del logo de la marca -->

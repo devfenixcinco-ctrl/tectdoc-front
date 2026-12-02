@@ -27,8 +27,9 @@
         !relative 
         2xl:!top-[-250px]
         xl:!top-[-300px]
+        min-[1025px]:max-[1279px]:!top-[-300px]
         max-[1024px]:!top-[-300px]
-        max-[500px]:!top-[-330px] max-[500px]:!gap-[100px]"
+        max-[500px]:!top-[-330px] max-[500px]:!gap-[60px]"
     >
         <!-- Titulo -->
         <h1
@@ -44,7 +45,7 @@
             color="#FF4338"
             rounded="10"
             group
-            class="!bg-transparent"
+            class="fx-tipos !bg-transparent"
         >
             <v-btn value="V">
               {{ $t('vehicle_types.V') }}
@@ -65,7 +66,7 @@
 
         <SearchFiltros 
             class="search-filtros"
-            customClass="2xl:!w-[300px] xl:!w-[270px] md:!w-[240px] max-sm:!w-[200px]"
+            customClass="2xl:!w-[300px] xl:!w-[270px] md:!w-[280px] max-sm:!w-[220px]"
             :label="$t('search-card.label-catalog')"
             :onChange="filterItemsQuery"
             v-model="searchQuery"

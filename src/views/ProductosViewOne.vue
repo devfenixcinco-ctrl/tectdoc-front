@@ -19,7 +19,7 @@
         !flex !flex-row !items-center !justify-start !px-[30px]
         2xl:!ml-[95px] xl:!ml-[34px]
         2xl:w-[1715px] xl:w-[1283px]
-        max-[1024px]:!ml-[26px] max-[1024px]:!w-[95%]
+        max-[1279px]:!ml-[26px] max-[1279px]:!w-[95%]
         max-[853px]:!ml-[21px]
         max-[768px]:!ml-[19px]
         max-[768px]:!ml-[19px]
@@ -42,7 +42,7 @@
         !bg-[#E6E6E6] !rounded-br-[35px] !rounded-bl-[35px]
         2xl:!w-[90%] 2xl:!h-[750px] 2xl:!px-[30px] 2xl:!gap-[30px]
         xl:!w-[95%] xl:!h-[590px] xl:!px-[40px] xl:!gap-[30px]
-        max-[1024px]:!hidden"
+        max-[1279px]:!hidden"
     >
         <!-- Espacio reservado para las imágenes mientras carga: evita que la
              información se desplace al llegar los datos (CLS) -->
@@ -355,7 +355,7 @@
         class="!flex !flex-col !items-center !justify-start !justify-self-center !py-[50px] !rounded-br-[35px] !rounded-bl-[35px] !bg-[#E6E6E6]
         2xl:!hidden
         xl:!hidden
-        max-[1024px]:!w-[95%] max-[1024px]:!h-auto max-[1024px]:!mb-[50px] max-[1024px]:!px-[40px] max-[1024px]:!gap-[15px]
+        max-[1279px]:!w-[95%] max-[1279px]:!h-auto max-[1279px]:!mb-[50px] max-[1279px]:!px-[40px] max-[1279px]:!gap-[15px]
         max-[820px]:!w-[95%] max-[820px]:!h-auto max-[820px]:!mb-[50px] max-[820px]:!px-[40px] max-[820px]:!gap-[15px]
         max-[768px]:!w-[95%] max-[768px]:!h-auto max-[768px]:!mb-[50px] max-[768px]:!px-[40px] max-[768px]:!gap-[15px]
         max-[500px]:!hidden"
@@ -528,25 +528,25 @@
         <div
             class="!flex !w-full
             !justify-between !items-start
-            max-[1024px]:!gap-[40px]
+            max-[1279px]:!gap-[40px]
             max-[820px]:!gap-[30px] max-[820px]:!ml-[25px]"
         >
             <!-- Mensaje de compra protegida
             <div
                 class="!flex !flex-row !items-center !pl-[10px]
                 !bg-[#D4EDDA]
-                max-[1024px]:!h-[55px] max-[1024px]:!w-[340px] max-[1024px]:!gap-[15px]
+                max-[1279px]:!h-[55px] max-[1279px]:!w-[340px] max-[1279px]:!gap-[15px]
                 max-[820px]:!h-[40px] max-[820px]:!w-[250px] max-[820px]:!gap-[10px]"
             >
                 <i 
                     class="mdi mdi-checkbox-outline !text-[#155746]
-                    max-[1024px]:!text-[35px]
+                    max-[1279px]:!text-[35px]
                     max-[820px]:!text-[20px]"
                 ></i>
 
                 <h3
                     class="!font-poppins !text-[#155746]
-                    max-[1024px]:!text-[16px]
+                    max-[1279px]:!text-[16px]
                     max-[820px]:!text-[12px]"
                 >
                     <strong>{{ $t('single-products.texto-protegida-inicio') }}</strong> {{ $t('single-products.texto-protegida-final') }}
@@ -644,10 +644,8 @@
     <!-- Contenedor de la imagen y la informacion del producto - MOBILE -->
     <div
         class="!flex !flex-col !items-center !justify-start !justify-self-center !rounded-br-[35px] !rounded-bl-[35px] !bg-[#E6E6E6]
-        min-[1024px]:!hidden
-        min-[820px]:!hidden
-        min-[768px]:!hidden
-        max-[500px]:!w-[95%] max-[500px]:!h-[1160px] max-[500px]:!mb-[50px] max-[500px]:!px-[20px] max-[500px]:!pt-[30px] max-[500px]:!gap-[30px] max-[500px]:!py-[0px]"
+        min-[501px]:!hidden
+        max-[500px]:!w-[95%] max-[500px]:!h-auto max-[500px]:!pb-[30px] max-[500px]:!mb-[50px] max-[500px]:!px-[20px] max-[500px]:!pt-[30px] max-[500px]:!gap-[30px] max-[500px]:!py-[0px]"
     >
         <!-- Espacio reservado para las imágenes mientras carga (CLS) -->
         <div
@@ -668,10 +666,10 @@
 
         <!-- Informacion del producto -->
         <div
-            class="!flex !flex-col !rounded-[5px] !justify-center !mt-[20px]
+            class="!flex !flex-col !rounded-[5px] !justify-start !mt-[20px]
             !gap-[10px]
             max-[1024px]:!w-100% max-[1024px]:!h-[550px] max-[1024px]:!p-[45px]
-            max-[500px]:!w-90% max-[500px]:!h-[550px] max-[500px]:!p-[10px]"
+            max-[500px]:!w-90% max-[500px]:!h-auto max-[500px]:!p-[10px]"
         >
             <div
                 class="!flex !flex-row !justify-between !items-center !gap-[10px]
