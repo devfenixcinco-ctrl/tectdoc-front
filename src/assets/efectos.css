@@ -271,3 +271,54 @@ header img.logo-base:hover {
 .btn-busqueda.active-black {
   animation: fx-float 5s ease-in-out infinite, fx-ring-red 2.4s ease-out infinite;
 }
+
+/* =====================================================================
+   EFX-03: Franja de marcas y botones
+   ===================================================================== */
+@keyframes fx-glow {
+  0%, 100% { box-shadow: 0 6px 18px rgba(255, 67, 56, .25); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 67, 56, .12), 0 10px 28px rgba(255, 67, 56, .5); }
+}
+
+/* Franja de marcas: bordes que se desvanecen y cada logo salta al pasar el mouse */
+.fx-brand-strip {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.fx-brand {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1), filter .3s;
+}
+
+.fx-brand:hover {
+  transform: translateY(-8px) scale(1.18);
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .35));
+}
+
+/* Botones generales: se elevan con un brillo del mismo color del texto y un destello */
+.fx-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform .3s, box-shadow .3s, filter .3s;
+}
+
+.fx-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.fx-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent);
+  transform: translateX(-130%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.fx-btn:hover::after {
+  animation: fx-sheen .9s ease;
+}
