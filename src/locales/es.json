@@ -201,6 +201,16 @@
         },
         "filter": "Filtros"
     },
+    "filters-side": {
+        "title": "Filtros",
+        "photo": "Solo con foto",
+        "photo-help": "Productos con imagen",
+        "brand": "Marca del producto",
+        "group": "Grupo",
+        "more": "Ver más ({n})",
+        "less": "Ver menos",
+        "clear": "Limpiar filtros"
+    },
     "products": {
         "filter": "Filtros",
         "empty": "No hay repuestos disponibles",

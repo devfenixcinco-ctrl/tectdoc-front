@@ -28,7 +28,7 @@
         </div>
 
         <!-- Filtros -->
-        <div class="listado-filtros listado-filtros-vehiculo">
+        <div class="listado-filtros listado-filtros-busqueda">
             <SearchFiltros
                 class="search-filtros"
                 customClass="listado-select"
@@ -38,65 +38,59 @@
                 :vehicleArticles="true"
             />
 
-            <!-- Filtro por Grupo -->
-            <SelectFiltros
-                ref="groupSelect"
-                v-model="group"
-                customClass="listado-select"
-                :outlinedBorder="false"
-                :label="$t('filters.group')"
-                :itemsSelect="assemblyGroups"
-                itemText="group"
-                itemValue="idGroup"
-            />
-
-            <!-- Filtro por Producto -->
-            <SelectFiltros
-                ref="fabriSelect"
-                v-model="fabriProduct"
-                customClass="listado-select"
-                :outlinedBorder="false"
-                :label="$t('filters.product')"
-                :itemsSelect="fabricantes"
-            />
         </div>
 
-        <!-- Resultados -->
-        <section class="listado-panel" :aria-label="$t('catalogo.name')">
-            <p v-if="!isLoading && filterArticles.length > 0" class="listado-conteo">
-                {{ $t('products.results', { n: filterArticles.length }) }}
-            </p>
+        <div class="listado-cuerpo">
+            <!-- Filtros laterales -->
+            <FiltrosLateral
+                :titulo="`${brand} ${model}`"
+                :total="filterArticles.length"
+                :marcas="marcas"
+                :grupos="grupos"
+                :marca="fabriProduct"
+                :grupo="grupoSeleccionado"
+                v-model:soloFoto="soloFoto"
+                @update:marca="fabriProduct = $event"
+                @update:grupo="seleccionarGrupo"
+            />
 
-            <!-- Componente card de articulos -->
-            <div v-if="totalPages > 0" class="listado-grid">
-                <CardProductsSearch
-                    v-for="articulo in paginatedArticles"
-                    :key="articulo.id + '-' + articulo.idGroup"
-                    :images="articulo.img"
-                    :fabri="articulo.fabriName"
-                    :group="articulo.group"
-                    :id="articulo.id"
-                />
-            </div>
+            <!-- Resultados -->
+            <section class="listado-panel" :aria-label="$t('catalogo.name')">
+                <p v-if="!isLoading && filterArticles.length > 0" class="listado-conteo">
+                    {{ $t('products.results', { n: filterArticles.length }) }}
+                </p>
 
-            <!-- Paginacion -->
-            <div v-if="totalPages > 1" class="listado-paginacion">
-                <v-pagination
-                    v-model="page"
-                    :length="totalPages"
-                    :total-visible="windowWidth < 768 ? 3 : 6"
-                    class="!font-poppins"
-                    rounded="circle"
-                    next-icon="mdi-menu-right"
-                    prev-icon="mdi-menu-left"
-                />
-            </div>
+                <!-- Componente card de articulos -->
+                <div v-if="totalPages > 0" class="listado-grid">
+                    <CardProductsSearch
+                        v-for="articulo in paginatedArticles"
+                        :key="articulo.id + '-' + articulo.idGroup"
+                        :images="articulo.img"
+                        :fabri="articulo.fabriName"
+                        :group="articulo.group"
+                        :id="articulo.id"
+                    />
+                </div>
 
-            <!-- Mensaje de no hay articulos -->
-            <p v-if="totalPages === 0 && !isLoading" class="listado-vacio">
-                {{ $t('products.empty') }}
-            </p>
-        </section>
+                <!-- Paginacion -->
+                <div v-if="totalPages > 1" class="listado-paginacion">
+                    <v-pagination
+                        v-model="page"
+                        :length="totalPages"
+                        :total-visible="windowWidth < 768 ? 3 : 6"
+                        class="!font-poppins"
+                        rounded="circle"
+                        next-icon="mdi-menu-right"
+                        prev-icon="mdi-menu-left"
+                    />
+                </div>
+
+                <!-- Mensaje de no hay articulos -->
+                <p v-if="totalPages === 0 && !isLoading" class="listado-vacio">
+                    {{ $t('products.empty') }}
+                </p>
+            </section>
+        </div>
     </main>
 
     <!-- Footer -->
@@ -104,10 +98,12 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed, onUnmounted } from 'vue'
+import { onMounted, ref, computed, watch, onUnmounted } from 'vue'
 import { tecdoc } from '../services/tecdoc'
 
 import SelectFiltros from '../components/SelectFiltros.vue'
+import FiltrosLateral from '../components/FiltrosLateral.vue'
+import { useFacetas } from '../composables/useFacetas'
 import SearchFiltros from '../components/SearchFiltros.vue'
 
 import PageLoader from '../components/PageLoader.vue'
@@ -190,6 +186,7 @@ async function searchArticles(id) {
                     name: article.genericArticles.map(item => item.genericArticleDescription).join(', ') || "",
                     group: article.genericArticles.map(item => item.assemblyGroupName).join(', ') || "",
                     fabriName: article.mfrName,
+                    conFoto: article.images.length > 0,
                     img: (article.images.length > 0) ? (article.images).map(image => image.imageURL3200) : [NotAvailable]
                 }
             }).sort((a, b) => a.name.localeCompare(b.name))
@@ -236,8 +233,34 @@ const filterArticles = computed(() => {
         )
     }
 
+    // Solo productos con foto
+    if (soloFoto.value) {
+        result = result.filter(item => item.conFoto)
+    }
+
     return result
 })
+
+// Filtros de la barra lateral (marca, grupo y solo con foto)
+const soloFoto = ref(false)
+const grupoSeleccionado = computed(() =>
+    group.value?.idGroup || group.value?.group || (typeof group.value === 'string' ? group.value : null)
+)
+const { marcas, grupos } = useFacetas({
+    articulos: articles,
+    marca: fabriProduct,
+    grupo: group,
+    soloFoto,
+    gruposDisponibles: assemblyGroups,
+    base: () => true
+})
+
+function seleccionarGrupo(opcion) {
+    group.value = opcion ? { group: opcion.nombre, idGroup: opcion.id } : null
+}
+
+// Al cambiar un filtro se vuelve a la primera página
+watch([fabriProduct, group, soloFoto], () => { page.value = 1 })
 
 async function searchQueryFunction() {
     if (!search.value?.trim()) return

@@ -201,6 +201,16 @@
         },
         "filter": "Filters"
     },
+    "filters-side": {
+        "title": "Filters",
+        "photo": "With photo only",
+        "photo-help": "Products with an image",
+        "brand": "Product brand",
+        "group": "Group",
+        "more": "See more ({n})",
+        "less": "See less",
+        "clear": "Clear filters"
+    },
     "products": {
         "filter": "Filters",
         "empty": "No spare parts available",
