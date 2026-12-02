@@ -692,3 +692,38 @@ body:has(.v-overlay--active) img[alt="Formas"] {
 .fx-hero-fx {
   contain: paint;
 }
+
+/* =====================================================================
+   EFX-13: Fondo de la página de detalle de producto
+   Banda oscura arriba (la misma de las demás páginas internas) que se
+   difumina hacia un fondo claro con puntos y luces suaves de la paleta
+   ===================================================================== */
+body:has(.fx-producto-fondo) .v-application {
+  isolation: isolate;
+  background:
+    radial-gradient(55% 35% at 100% 100%, rgba(0, 128, 187, .12), transparent 70%),
+    radial-gradient(45% 30% at 0% 62%, rgba(255, 67, 56, .09), transparent 70%),
+    radial-gradient(rgba(0, 0, 0, .07) 1px, transparent 1.5px) 0 0 / 22px 22px,
+    #F3F4F7 !important;
+}
+
+.fx-producto-fondo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 440px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 90% at 12% 0%, rgba(255, 67, 56, .38), transparent 70%),
+    radial-gradient(55% 90% at 92% 100%, rgba(0, 128, 187, .42), transparent 70%),
+    url('./images/banda.webp') center / cover no-repeat,
+    #000;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+
+@media (max-width: 1024px) {
+  .fx-producto-fondo { height: 340px; }
+}

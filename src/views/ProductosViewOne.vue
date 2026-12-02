@@ -9,10 +9,10 @@
         messages="Cargando información del producto..."
     >
     </PageLoader>
+    <!-- Fondo decorativo de la página (banda oscura que se difumina hacia un fondo claro) -->
+    <div class="fx-producto-fondo" aria-hidden="true" />
     <!-- Header -->
-    <Header
-        :oscuro="true"
-    />
+    <Header />
 
     <div
         class="h-[50px] bg-[#FF4338] !mt-[50px] !mr-[33px]
