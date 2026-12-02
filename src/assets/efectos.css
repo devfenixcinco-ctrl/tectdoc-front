@@ -61,3 +61,213 @@
     opacity: 1;
   }
 }
+
+/* =====================================================================
+   EFX-02: Hero, encabezado, panel de filtros y navegación lateral
+   ===================================================================== */
+@keyframes fx-kenburns {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.1) translate3d(-1.5%, -1%, 0); }
+}
+
+@keyframes fx-orb {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(60px, -40px, 0) scale(1.25); }
+  100% { transform: translate3d(-30px, 30px, 0) scale(1); }
+}
+
+@keyframes fx-sheen {
+  0% { transform: translateX(-130%) skewX(-20deg); }
+  60%, 100% { transform: translateX(330%) skewX(-20deg); }
+}
+
+@keyframes fx-streak {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  55%, 100% { transform: translateX(520%) skewX(-18deg); }
+}
+
+@keyframes fx-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes fx-ring-white {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); }
+  100% { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); }
+}
+
+@keyframes fx-ring-red {
+  0% { box-shadow: 0 0 0 0 rgba(255, 67, 56, .6); }
+  100% { box-shadow: 0 0 0 14px rgba(255, 67, 56, 0); }
+}
+
+/* Fondo del hero: zoom lento de la foto y dos luces que se desplazan */
+.fx-hero-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.fx-hero-bg {
+  position: absolute;
+  inset: -2%;
+  background-size: cover;
+  background-position: center;
+  animation: fx-kenburns 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.fx-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  animation: fx-orb 14s ease-in-out infinite alternate;
+}
+
+.fx-orb-red {
+  width: 420px;
+  height: 420px;
+  left: 62%;
+  top: 14%;
+  background: rgba(255, 67, 56, .26);
+}
+
+.fx-orb-blue {
+  width: 360px;
+  height: 360px;
+  left: 8%;
+  top: 52%;
+  background: rgba(80, 140, 255, .16);
+  animation-delay: -6s;
+}
+
+@media (max-width: 639px) {
+  .fx-hero-bg { background-position: 68% 100%; }
+  .fx-orb { display: none; }
+}
+
+/* Título del hero: entra desde abajo y se lee mejor sobre la foto */
+.fx-hero-title {
+  text-shadow: 0 4px 30px rgba(0, 0, 0, .55);
+  animation: fx-rise .9s .15s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+/* Panel de filtros de vidrio con un destello que lo cruza cada tanto */
+.fx-panel {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .4), inset 0 1px 0 rgba(255, 255, 255, .5);
+  animation: fx-rise 1s .3s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+.fx-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .26), transparent);
+  animation: fx-streak 7s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+
+/* Tipos de vehículo: el activo late, los demás se iluminan al pasar el mouse */
+.fx-panel .v-btn-toggle .v-btn {
+  transition: background-color .25s, transform .25s;
+}
+
+.fx-panel .v-btn-toggle .v-btn:hover {
+  transform: translateY(-2px);
+}
+
+.fx-panel .v-btn-toggle .v-btn--active {
+  animation: fx-ring-red 2.2s ease-out infinite;
+}
+
+/* Selectores: se elevan al pasar el mouse y brillan en rojo al enfocarse */
+.fx-panel [data-filtros-container] .v-input {
+  transition: transform .25s, box-shadow .25s;
+}
+
+.fx-panel [data-filtros-container] .v-input:not(.v-input--disabled):hover {
+  transform: translateY(-4px);
+}
+
+.fx-panel [data-filtros-container] .v-input:not(.v-input--disabled):hover .v-field {
+  box-shadow: 0 14px 24px rgba(0, 0, 0, .28);
+}
+
+.fx-panel [data-filtros-container] .v-field {
+  transition: box-shadow .25s;
+}
+
+.fx-panel [data-filtros-container] .v-field--focused {
+  box-shadow: 0 0 0 3px rgba(255, 67, 56, .75), 0 14px 24px rgba(0, 0, 0, .28);
+}
+
+/* Encabezado: borde y sombra de vidrio, botones con destello y logo que reacciona */
+header > div {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .18), inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+header .v-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform .25s, box-shadow .25s;
+}
+
+header .v-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .3);
+}
+
+header .v-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent);
+  transform: translateX(-130%) skewX(-20deg);
+  pointer-events: none;
+}
+
+header .v-btn:hover::after {
+  animation: fx-sheen .9s ease;
+}
+
+header img.logo-base {
+  transition: opacity .4s ease, transform .35s cubic-bezier(.2, .7, .2, 1), filter .35s;
+}
+
+header img.logo-base:hover {
+  transform: scale(1.08) rotate(-2deg);
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, .7));
+}
+
+/* Navegación lateral: los tres botones flotan escalonados; el activo emite un pulso */
+.btn-busqueda {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s;
+  animation: fx-float 5s ease-in-out infinite;
+}
+
+.btn-busqueda:nth-child(2) { animation-delay: .7s; }
+.btn-busqueda:nth-child(3) { animation-delay: 1.4s; }
+
+.btn-busqueda:hover {
+  animation-play-state: paused;
+  transform: scale(1.12) rotate(-3deg);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .35);
+}
+
+.btn-busqueda.active {
+  animation: fx-float 5s ease-in-out infinite, fx-ring-white 2.4s ease-out infinite;
+}
+
+.btn-busqueda.active-black {
+  animation: fx-float 5s ease-in-out infinite, fx-ring-red 2.4s ease-out infinite;
+}

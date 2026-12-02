@@ -7,6 +7,7 @@
     <div 
       class="
         relative
+        isolate
 
         bg-cover
         bg-no-repeat
@@ -20,6 +21,13 @@
       "
       :style="{ backgroundImage: `url(${bgImage})` }"
     >
+      <!-- Capas de efectos del fondo: zoom lento de la foto y luces suaves -->
+      <div class="fx-hero-fx" aria-hidden="true">
+        <div class="fx-hero-bg" :style="{ backgroundImage: `url(${bgImage})` }"></div>
+        <div class="fx-orb fx-orb-red"></div>
+        <div class="fx-orb fx-orb-blue"></div>
+      </div>
+
       <!-- Header -->
       <Header 
         :mobileMostrar="false"
@@ -39,6 +47,7 @@
         <!-- Título -->
         <h1
           class="
+            fx-hero-title
             font-poppins
             font-bold
             uppercase
@@ -73,6 +82,7 @@
           px-[clamp(1rem,2vw,2rem)]
           pb-[clamp(1rem,2vw,1.5rem)]
 
+          fx-panel
           bg-white/30
           backdrop-blur-sm
           rounded-[clamp(.75rem,1vw,1rem)]
