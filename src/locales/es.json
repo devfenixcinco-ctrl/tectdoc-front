@@ -195,6 +195,25 @@
         "garantia-title": "Garantia:",
         "garantia-subtitle": "30 dias de garantía. Garantía aplica únicamente por defectos de fabricación.",
         "observaciones-title": "Observaciones:",
-        "observaciones-subtitle": "No aceptamos retiro en tienda."
+        "observaciones-subtitle": "No aceptamos retiro en tienda.",
+        "ruta": "Ruta de navegación",
+        "catalogo": "Catálogo",
+        "marca": "Marca",
+        "ref": "Ref.",
+        "ver-imagen": "Ver imagen {n}",
+        "que-saber": "Lo que tienes que saber de este producto",
+        "ver-todas": "Ver todas las características",
+        "caracteristicas": "Características del producto",
+        "numero-articulo": "Número de artículo",
+        "grupo": "Grupo de productos",
+        "unidad-embalaje": "Unidad por embalaje",
+        "cantidad-unidad": "Cantidad por unidad",
+        "compatibilidad": "Compatibilidad",
+        "compatibilidad-texto": "Números de referencia OEM equivalentes a este repuesto.",
+        "similares": "Productos similares",
+        "mas-de": "Más productos de {marca}",
+        "relacionados": "También te puede interesar",
+        "anterior": "Anterior",
+        "siguiente": "Siguiente"
     }
 }

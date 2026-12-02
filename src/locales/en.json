@@ -195,6 +195,25 @@
         "garantia-title": "Guarantee:",
         "garantia-subtitle": "30 days of guarantee. Guarantee only applies to default manufacturing.",
         "observaciones-title": "Observations:",
-        "observaciones-subtitle": "We do not accept returns at the store."
+        "observaciones-subtitle": "We do not accept returns at the store.",
+        "ruta": "Breadcrumb",
+        "catalogo": "Catalog",
+        "marca": "Brand",
+        "ref": "Ref.",
+        "ver-imagen": "View image {n}",
+        "que-saber": "What you need to know about this product",
+        "ver-todas": "See all features",
+        "caracteristicas": "Product features",
+        "numero-articulo": "Article number",
+        "grupo": "Product group",
+        "unidad-embalaje": "Units per package",
+        "cantidad-unidad": "Quantity per unit",
+        "compatibilidad": "Compatibility",
+        "compatibilidad-texto": "OEM reference numbers equivalent to this part.",
+        "similares": "Similar products",
+        "mas-de": "More products from {marca}",
+        "relacionados": "You may also like",
+        "anterior": "Previous",
+        "siguiente": "Next"
     }
 }

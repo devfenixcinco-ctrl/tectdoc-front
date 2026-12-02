@@ -3,7 +3,7 @@
     <NotFoundView v-if="notFound" :product-id="idProduct" />
 
     <template v-else>
-    <PageLoader 
+    <PageLoader
         :loading="isLoading"
         :minDuration="500"
         messages="Cargando información del producto..."
@@ -14,926 +14,193 @@
     <!-- Header -->
     <Header />
 
-    <div
-        class="h-[50px] bg-[#FF4338] !mt-[50px] !mr-[33px]
-        !flex !flex-row !items-center !justify-start !px-[30px]
-        2xl:!ml-[95px] xl:!ml-[34px]
-        2xl:w-[1715px] xl:w-[1283px]
-        max-[1279px]:!ml-[26px] max-[1279px]:!w-[95%]
-        max-[853px]:!ml-[21px]
-        max-[768px]:!ml-[19px]
-        max-[768px]:!ml-[19px]
-        max-[500px]:!ml-[11px]"
-    >
-        <!-- Nombre del producto -->
-        <h1
-            v-if="infoProduct.length > 0"
-            class="!font-poppins !font-regular !text-[#FFFFFF]
-            2xl:!text-[22px]
-            xl:!text-[20px]"
-        >
-            {{ infoProduct[0].fabriName }} | {{ idProduct }}
-        </h1>
-    </div>  
-    
-    <!-- Contenedor de la imagen y la informacion del producto - DESKTOP -->
-    <div
-        class="!flex !flex-row !items-center !justify-center !justify-self-center !py-[50px] !mb-[50px]
-        !bg-[#E6E6E6] !rounded-br-[35px] !rounded-bl-[35px]
-        2xl:!w-[90%] 2xl:!h-[750px] 2xl:!px-[30px] 2xl:!gap-[30px]
-        xl:!w-[95%] xl:!h-[590px] xl:!px-[40px] xl:!gap-[30px]
-        max-[1279px]:!hidden"
-    >
-        <!-- Espacio reservado para las imágenes mientras carga: evita que la
-             información se desplace al llegar los datos (CLS) -->
-        <div
-            v-if="isLoading"
-            class="!bg-[#FFFFFF] !rounded-[5px]
-            2xl:!w-[735px] 2xl:!h-[680px]
-            xl:!w-[683px] xl:!h-[550px]"
-        />
-        <!-- Imagenes del producto -->
-        <ImagenesProductos 
-            v-if="cantidadImagenes !== null && cantidadImagenes > 0 && infoProduct.length > 0"
-            :imagenPrincipal="ImagenDefault"
-            :imagenAlt1="ImagenDefault"
-            :imagenAlt2="ImagenDefault"
-            :imagenAlt3="ImagenDefault"
-            :imagenAlt4="ImagenDefault"
-            :cantidadImagenes="cantidadImagenes"
-            :imagenes="infoProduct[0].images"
-        />
+    <main class="ficha">
+        <!-- Ruta de navegación -->
+        <nav class="ficha-migas" :aria-label="$t('single-products.ruta')">
+            <router-link to="/catalogo">{{ $t('single-products.catalogo') }}</router-link>
+            <span aria-hidden="true">›</span>
+            <span v-if="producto?.group" class="ficha-miga-grupo">{{ producto.group }}</span>
+            <span v-if="producto?.group" aria-hidden="true">›</span>
+            <span class="ficha-miga-actual">{{ idProduct }}</span>
+        </nav>
 
-        <!-- Informacion del producto -->
-        <div
-            class="!flex !flex-col !rounded-[5px] !justify-start
-            overflow-hidden
-            2xl:!w-[680px] 2xl:!h-[680px] 2xl:!p-[54px]
-            xl:!w-[480px] xl:!h-[550px]"
-        >
-            <div
-                class="!flex !flex-row !justify-between !items-center !gap-[10px]
-                !w-[100%]"
-            >
-                <!-- Nombre del producto -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>Marca</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].fabriName }}
-                </h1>
-            </div>
-            <hr
-                class="!border-[#666666] !w-[100%] !h-[1px] !my-[5px]"
-            >
-            <div
-                class="!flex !flex-row !justify-between !items-center !gap-[10px]
-                !w-[100%]"
-            >
-                <!-- Número de articulo -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>Número de articulo</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].partNumber }}
-                </h1>
-            </div>
-            <hr
-                class="!border-[#666666] !w-[100%] !h-[1px] !my-[5px]"
-            >
-            <div
-                class="!flex !flex-row !justify-between !items-center !gap-[10px]
-                !w-[100%]"
-            >
-                <!-- Group -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>Grupo de productos</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].group }}
-                </h1>
-            </div>
-            <hr
-                class="!border-[#666666] !w-[100%] !h-[1px] !my-[5px]"
-            >
-            <div
-                class="!flex !flex-row !justify-between !items-center !gap-[10px]
-                !w-[100%]"
-            >
-                <!-- GTIN/EAN -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>GTIN/EAN</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].gtin }}
-                </h1>
-            </div>
-            <hr
-                class="!border-[#666666] !w-[100%] !h-[1px] !my-[5px]"
-            >
-            <div
-                class="!flex !flex-row !justify-between !items-center !gap-[10px]
-                !w-[100%]"
-            >
-                <!-- Unidad por embalaje -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>Unidad por embalaje</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].unitPerEmbalaje }}
-                </h1>
-            </div>
-            <hr
-                class="!border-[#666666] !w-[100%] !h-[1px] !my-[5px]"
-            >
-            <div
-                class="!flex !flex-row !justify-between !items-center !gap-[10px]
-                !w-[100%]"
-            >
-                <!-- Cantidad por unidad -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>Cantidad por unidad</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].quantityPerUnit }}
-                </h1>
-            </div>
-            
-            <!-- Separador -->
-            <v-divider class="!w-full !border-[1px] !border-[#666666] !opacity-100 !my-[20px]"></v-divider>
-
-            <!-- Botones de compra -->
-            <div
-                class="2xl:!flex 2xl:!flex-row 2xl:!gap-[10px] !mb-[30px]
-                xl:!hidden"
-            >
-                <!-- Seleccionar cantidad -->
-                <SelectNumber 
-                   :oscuro="true"
-                />
-
-                <!-- Boton de agregar al carrito -->
-                <ButtonGeneral 
-                    variante="outlined"
-                    class="!font-poppins !font-medium !text-md !w-[150px]
-                    !h-[36px] !rounded-[5px] !normal-case !text-[#FF4338]"
-                    :label="$t('buttons.products')"
-                />
-
-                <!-- Boton de comprar -->
-                <ButtonGeneral 
-                    variante="tonal"
-                    class="!font-poppins !font-medium !text-md !w-[150px]
-                    !h-[36px] !rounded-[5px] !normal-case !bg-[#FF4338] !text-[#FFFFFF]"
-                    :label="$t('buttons.buy')"
-                />
-
-                <!-- Botones de compartir y guardar -->
-                <div
-                    class="!flex !flex-row !items-center !gap-[10px] !ml-[5px]"
-                >
-                    <!-- Boton de compartir -->
-                    <LittleButton 
-                        icon_line="mdi mdi-share-outline"
-                        icon_fill="mdi mdi-share"
-                        :selectable="false"
-                    />
-
-                    <!-- Boton de guardar -->
-                    <LittleButton 
-                        icon_line="mdi mdi-cards-heart-outline"
-                        icon_fill="mdi mdi-cards-heart"
-                        :selectable="true"
-                    />
-                </div>
-            </div>
-
-            <!-- Botones de compra - MOBILE -->
-            <div
-                class="!flex !flex-row !gap-[10px] !mb-[10px]
-                2xl:!hidden"
-            >
-                <!-- Seleccionar cantidad -->
-                <SelectNumber 
-                   :oscuro="true"
-                />
-
-                <!-- Boton de agregar al carrito -->
-                <ButtonGeneral 
-                    variante="outlined"
-                    class="!font-poppins !font-medium !text-md !w-[200px]
-                    !h-[36px] !rounded-[5px] !normal-case !text-[#FF4338]"
-                    :label="$t('buttons.products')"
-                />
-            </div>
-
-            <!-- Botones de compra y compartir - MOBILE -->
-            <div
-                class="!flex !flex-row !gap-[10px] !mb-[30px]
-                2xl:!hidden"
-            >
-                <!-- Boton de comprar -->
-                <ButtonGeneral 
-                    variante="tonal"
-                    class="!font-poppins !font-medium !text-md !w-[180px]
-                    !h-[36px] !rounded-[5px] !normal-case !bg-[#FF4338] !text-[#FFFFFF]"
-                    :label="$t('buttons.buy')"
-                />
-
-                <!-- Botones de compartir y guardar -->
-                <div
-                    class="!flex !flex-row !items-center !gap-[10px] !ml-[5px]"
-                >
-                    <!-- Boton de compartir -->
-                    <LittleButton 
-                        icon_line="mdi mdi-share-outline"
-                        icon_fill="mdi mdi-share"
-                        :selectable="false"
-                    />
-
-                    <!-- Boton de guardar -->
-                    <LittleButton 
-                        icon_line="mdi mdi-cards-heart-outline"
-                        icon_fill="mdi mdi-cards-heart"
-                        :selectable="true"
-                    />
-                </div>
-            </div>
-
-            <h1
-                class="!font-poppins !font-bold !mb-[10px]
-                2xl:!text-[22px]
-                xl:!text-[20px]"
-            >
-                Criterios de articulo
-            </h1>
-
-            <div
-                v-if="infoProduct.length > 0"
-                v-for="(criteria, index) in infoProduct[0].criteria"
-                :key="index"
-            >
-                <div
-                    class="!flex !justify-between !px-[10px]"
-                >
-                    <p class="!font-poppins !text-[#444444] !text-[15px]">
-                        <strong>{{ criteria.criteriaDescription }}</strong>
-                    </p>
-                    <p class="!font-poppins !text-[#444444] !text-[15px]">
-                        {{ criteria.formattedValue }}
-                    </p>
-                </div>
-                <hr
-                    class="!border-[#666666] !w-[100%] !h-[1px] !my-[5px]"
-                >
-            </div>
-        </div>
-    </div>
-
-    <!-- Contenedor de la imagen y la informacion del producto - TABLET -->
-    <div
-        class="!flex !flex-col !items-center !justify-start !justify-self-center !py-[50px] !rounded-br-[35px] !rounded-bl-[35px] !bg-[#E6E6E6]
-        2xl:!hidden
-        xl:!hidden
-        max-[1279px]:!w-[95%] max-[1279px]:!h-auto max-[1279px]:!mb-[50px] max-[1279px]:!px-[40px] max-[1279px]:!gap-[15px]
-        max-[820px]:!w-[95%] max-[820px]:!h-auto max-[820px]:!mb-[50px] max-[820px]:!px-[40px] max-[820px]:!gap-[15px]
-        max-[768px]:!w-[95%] max-[768px]:!h-auto max-[768px]:!mb-[50px] max-[768px]:!px-[40px] max-[768px]:!gap-[15px]
-        max-[500px]:!hidden"
-    >
-
-        <!-- Imagenes del producto -->
-        <ImagenesProductos 
-            v-if="cantidadImagenes !== null && cantidadImagenes > 0 && infoProduct.length > 0"
-            :imagenPrincipal="ImagenDefault"
-            :imagenAlt1="ImagenDefault"
-            :imagenAlt2="ImagenDefault"
-            :imagenAlt3="ImagenDefault"
-            :imagenAlt4="ImagenDefault"
-            :cantidadImagenes="cantidadImagenes"
-            :imagenes="infoProduct[0].images"
-        />
-
-        <!-- Informacion del producto -->
-        <div
-            class="!flex !flex-row !justify-between !items-center
-            !w-[100%] !mt-[30px]"
-        >
-            <!-- Nombre del producto -->
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                <strong>Marca</strong>
-            </h1>
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                {{ infoProduct[0].fabriName }}
-            </h1>
-        </div>
-        <hr
-            class="!border-[#666666] !w-[100%] !h-[1px]"
-        >
-        <div
-            class="!flex !flex-row !justify-between !items-center
-            !w-[100%]"
-        >
-            <!-- Número de articulo -->
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                <strong>Número de articulo</strong>
-            </h1>
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                {{ infoProduct[0].partNumber }}
-            </h1>
-        </div>
-        <hr
-            class="!border-[#666666] !w-[100%] !h-[1px]"
-        >
-        <div
-            class="!flex !flex-row !justify-between !items-center
-            !w-[100%]"
-        >
-            <!-- Group -->
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                <strong>Grupo de productos</strong>
-            </h1>
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                {{ infoProduct[0].group }}
-            </h1>
-        </div>
-        <hr
-            class="!border-[#666666] !w-[100%] !h-[1px]"
-        >
-        <div
-            class="!flex !flex-row !justify-between !items-center
-            !w-[100%]"
-        >
-            <!-- GTIN/EAN -->
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                <strong>GTIN/EAN</strong>
-            </h1>
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                {{ infoProduct[0].gtin }}
-            </h1>
-        </div>
-        <hr
-            class="!border-[#666666] !w-[100%] !h-[1px]"
-        >
-        <div
-            class="!flex !flex-row !justify-between !items-center
-            !w-[100%]"
-        >
-            <!-- Unidad por embalaje -->
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                <strong>Unidad por embalaje</strong>
-            </h1>
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                {{ infoProduct[0].unitPerEmbalaje }}
-            </h1>
-        </div>
-        <hr
-            class="!border-[#666666] !w-[100%] !h-[1px]"
-        >
-        <div
-            class="!flex !flex-row !justify-between !items-center
-            !w-[100%]"
-        >
-            <!-- Cantidad por unidad -->
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                <strong>Cantidad por unidad</strong>
-            </h1>
-            <h1
-                v-if="infoProduct.length > 0"
-                class="!font-poppins !font-regular !px-[10px]
-                2xl:!text-[22px]
-                xl:!text-[15px]"
-            >
-                {{ infoProduct[0].quantityPerUnit }}
-            </h1>
-        </div>
-            
-        <!-- Separador -->
-        <v-divider class="!w-full !border-[1px] !border-[#666666] !opacity-100 !my-[20px]"></v-divider>
-
-        <div
-            class="!flex !w-full
-            !justify-between !items-start
-            max-[1279px]:!gap-[40px]
-            max-[820px]:!gap-[30px] max-[820px]:!ml-[25px]"
-        >
-            <!-- Mensaje de compra protegida
-            <div
-                class="!flex !flex-row !items-center !pl-[10px]
-                !bg-[#D4EDDA]
-                max-[1279px]:!h-[55px] max-[1279px]:!w-[340px] max-[1279px]:!gap-[15px]
-                max-[820px]:!h-[40px] max-[820px]:!w-[250px] max-[820px]:!gap-[10px]"
-            >
-                <i 
-                    class="mdi mdi-checkbox-outline !text-[#155746]
-                    max-[1279px]:!text-[35px]
-                    max-[820px]:!text-[20px]"
-                ></i>
-
-                <h3
-                    class="!font-poppins !text-[#155746]
-                    max-[1279px]:!text-[16px]
-                    max-[820px]:!text-[12px]"
-                >
-                    <strong>{{ $t('single-products.texto-protegida-inicio') }}</strong> {{ $t('single-products.texto-protegida-final') }}
-                </h3>
-            </div> -->
-            
-            <div
-                class="!w-[100%]"
-            >
-                <h1
-                    class="!font-poppins !font-bold !mb-[20px]
-                    2xl:!text-[22px]
-                    xl:!text-[20px]"
-                >
-                    Criterios de articulo
-                </h1>
-
-                <div
-                    v-if="infoProduct.length > 0"
-                    v-for="(criteria, index) in infoProduct[0].criteria"
-                    :key="index"
-                >
-                    <div
-                        class="!flex !justify-between !px-[10px]"
-                    >
-                        <p class="!font-poppins !text-[#444444] !text-[15px]">
-                            <strong>{{ criteria.criteriaDescription }}</strong>
-                        </p>
-                        <p class="!font-poppins !text-[#444444] !text-[15px]">
-                            {{ criteria.formattedValue }}
-                        </p>
+        <!-- Bloque principal: galería, información y caja de compra -->
+        <section class="ficha-principal">
+            <!-- Galería de imágenes -->
+            <div class="ficha-galeria">
+                <div v-if="isLoading" class="ficha-galeria-vacia" />
+                <template v-else-if="producto">
+                    <div v-if="imagenes.length > 1" class="ficha-miniaturas">
+                        <button
+                            v-for="(imagen, i) in imagenes"
+                            :key="i"
+                            type="button"
+                            class="ficha-miniatura"
+                            :class="{ 'ficha-miniatura-activa': i === imagenActiva }"
+                            :aria-label="$t('single-products.ver-imagen', { n: i + 1 })"
+                            @click="imagenActiva = i"
+                            @mouseenter="imagenActiva = i"
+                        >
+                            <img :src="imagen" alt="" loading="lazy" />
+                        </button>
                     </div>
-                    <hr
-                        class="!border-[#666666] !w-[100%] !h-[1px] !my-[5px]"
-                    >
-                </div>
+                    <div class="ficha-imagen-principal">
+                        <img :src="imagenes[imagenActiva]" :alt="titulo" />
+                    </div>
+                </template>
             </div>
 
-            <!-- Separador -->
-            <v-divider class="!w-full !border-[1px] !border-[#666666] !opacity-100 !my-[20px]" inset vertical></v-divider>
+            <!-- Información del producto -->
+            <div class="ficha-info">
+                <template v-if="producto">
+                    <p class="ficha-marca-linea">
+                        {{ $t('single-products.marca') }}
+                        <strong>{{ producto.fabriName }}</strong>
+                    </p>
+                    <h1 class="ficha-titulo">{{ titulo }}</h1>
+                    <p class="ficha-ref">
+                        {{ $t('single-products.ref') }} <strong>{{ producto.partNumber }}</strong>
+                        <template v-if="producto.gtin"> · EAN {{ producto.gtin }}</template>
+                    </p>
 
-            <!-- Botones de compra y compartir -->
-            <div
-                class="!flex !flex-col !gap-[10px]"
-            >
-                <!-- Seleccionar cantidad -->
-                <SelectNumber 
-                    :oscuro="true"
-                />
+                    <div v-if="destacados.length > 0" class="ficha-destacados">
+                        <h2>{{ $t('single-products.que-saber') }}</h2>
+                        <ul>
+                            <li v-for="criterio in destacados" :key="criterio.criteriaId">
+                                {{ criterio.criteriaDescription }}: <strong>{{ criterio.formattedValue }}</strong>
+                            </li>
+                        </ul>
+                        <a href="#caracteristicas" class="ficha-enlace">{{ $t('single-products.ver-todas') }}</a>
+                    </div>
+                </template>
+            </div>
 
-                <!-- Boton de agregar al carrito -->
-                <ButtonGeneral 
-                    variante="outlined"
-                    class="!font-poppins !font-medium !text-md !w-[250px]
-                    !h-[36px] !rounded-[5px] !normal-case !text-[#FF4338]"
-                    :label="$t('buttons.products')"
-                />
+            <!-- Caja de compra -->
+            <aside v-if="producto" class="ficha-compra">
+                <div class="ficha-compra-caja">
+                    <div class="ficha-compra-bloque">
+                        <i class="mdi mdi-truck-delivery-outline ficha-icono-verde" />
+                        <div>
+                            <p class="ficha-verde">{{ $t('single-products.entrega-estimada-title') }}</p>
+                            <p class="ficha-gris">
+                                {{ $t('single-products.entrega-estimada-subtitle', {
+                                    initialDayName: dayNameTresDias,
+                                    initialDay: dayNumberTresDias,
+                                    initialMonth: monthNameTresDias,
+                                    finalDayName: dayNameCincoDias,
+                                    finalDay: dayNumberCincoDias,
+                                    finalMonth: monthNameCincoDias
+                                }) }}
+                            </p>
+                        </div>
+                    </div>
 
-                <!-- Boton de compra y compartir -->
-                <div
-                    class="!flex !flex-row !gap-[13px]"
-                >
+                    <!-- Seleccionar cantidad -->
+                    <SelectNumber />
 
                     <!-- Boton de comprar -->
-                    <ButtonGeneral 
+                    <ButtonGeneral
                         variante="tonal"
-                        class="!font-poppins !font-medium !text-md !w-[170px]
-                        !h-[36px] !rounded-[5px] !normal-case !bg-[#FF4338] !text-[#FFFFFF]"
+                        class="ficha-boton !font-poppins !font-medium !normal-case !bg-[#FF4338] !text-[#FFFFFF]"
                         :label="$t('buttons.buy')"
                     />
 
+                    <!-- Boton de agregar al carrito -->
+                    <ButtonGeneral
+                        variante="outlined"
+                        class="ficha-boton !font-poppins !font-medium !normal-case !text-[#FF4338]"
+                        :label="$t('buttons.products')"
+                    />
+
                     <!-- Botones de compartir y guardar -->
-                    <div
-                        class="!flex !flex-row !items-center !gap-[10px] !ml-[5px]"
-                    >
-                        <!-- Boton de compartir -->
-                        <LittleButton 
+                    <div class="ficha-acciones">
+                        <LittleButton
                             icon_line="mdi mdi-share-outline"
                             icon_fill="mdi mdi-share"
                             :selectable="false"
                         />
-
-                        <!-- Boton de guardar -->
-                        <LittleButton 
+                        <LittleButton
                             icon_line="mdi mdi-cards-heart-outline"
                             icon_fill="mdi mdi-cards-heart"
                             :selectable="true"
                         />
                     </div>
+
+                    <ul class="ficha-confianza">
+                        <li>
+                            <i class="mdi mdi-shield-check-outline" />
+                            <span>
+                                <strong>{{ $t('single-products.texto-protegida-inicio') }}</strong>
+                                {{ $t('single-products.texto-protegida-final') }}
+                            </span>
+                        </li>
+                        <li>
+                            <i class="mdi mdi-clock-check-outline" />
+                            <span>
+                                <strong>{{ $t('single-products.garantia-title') }}</strong>
+                                {{ $t('single-products.garantia-subtitle') }}
+                            </span>
+                        </li>
+                        <li>
+                            <i class="mdi mdi-storefront-outline" />
+                            <span>{{ $t('single-products.observaciones-subtitle') }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+        </section>
+
+        <!-- Productos similares (mismo tipo de repuesto) -->
+        <ProductosRecomendados
+            :titulo="$t('single-products.similares')"
+            :productos="similares"
+            :cargando="cargandoRecomendados"
+        />
+
+        <!-- Características y compatibilidad -->
+        <section v-if="producto" id="caracteristicas" class="ficha-detalle">
+            <div class="ficha-tarjeta ficha-tarjeta-ancha">
+                <h2>{{ $t('single-products.caracteristicas') }}</h2>
+                <div class="ficha-tabla-caja">
+                    <table class="ficha-tabla">
+                        <tbody>
+                            <tr v-for="fila in filasTabla" :key="fila.key">
+                                <th scope="row">{{ fila.clave }}</th>
+                                <td>{{ fila.valor }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- Contenedor de la imagen y la informacion del producto - MOBILE -->
-    <div
-        class="!flex !flex-col !items-center !justify-start !justify-self-center !rounded-br-[35px] !rounded-bl-[35px] !bg-[#E6E6E6]
-        min-[501px]:!hidden
-        max-[500px]:!w-[95%] max-[500px]:!h-auto max-[500px]:!pb-[30px] max-[500px]:!mb-[50px] max-[500px]:!px-[20px] max-[500px]:!pt-[30px] max-[500px]:!gap-[30px] max-[500px]:!py-[0px]"
-    >
-        <!-- Espacio reservado para las imágenes mientras carga (CLS) -->
-        <div
-            v-if="isLoading"
-            class="!bg-[#FFFFFF] !rounded-[5px] max-[500px]:!w-[350px] max-[500px]:!h-[440px]"
-        />
-        <!-- Imagenes del producto -->
-        <ImagenesProductos 
-            v-if="cantidadImagenes !== null && cantidadImagenes > 0 && infoProduct.length > 0"
-            :imagenPrincipal="ImagenDefault"
-            :imagenAlt1="ImagenDefault"
-            :imagenAlt2="ImagenDefault"
-            :imagenAlt3="ImagenDefault"
-            :imagenAlt4="ImagenDefault"
-            :cantidadImagenes="cantidadImagenes"
-            :imagenes="infoProduct[0].images"
-        />
-
-        <!-- Informacion del producto -->
-        <div
-            class="!flex !flex-col !rounded-[5px] !justify-start !mt-[20px]
-            !gap-[10px]
-            max-[1024px]:!w-100% max-[1024px]:!h-[550px] max-[1024px]:!p-[45px]
-            max-[500px]:!w-90% max-[500px]:!h-auto max-[500px]:!p-[10px]"
-        >
-            <div
-                class="!flex !flex-row !justify-between !items-center !gap-[10px]
-                !w-[100%]"
-            >
-                <!-- Nombre del producto -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>Marca</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].fabriName }}
-                </h1>
-            </div>
-            <hr
-                class="!border-[#666666] !w-[100%] !h-[1px] "
-            >
-            <div
-                class="!flex !flex-row !justify-between !items-center
-                !w-[100%]"
-            >
-                <!-- Número de articulo -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>Número de articulo</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].partNumber }}
-                </h1>
-            </div>
-            <hr
-                class="!border-[#666666] !w-[100%] !h-[1px]"
-            >
-            <div
-                class="!flex !flex-row !justify-between !items-center
-                !w-[100%]"
-            >
-                <!-- Group -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>Grupo de productos</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].group }}
-                </h1>
-            </div>
-            <hr
-                class="!border-[#666666] !w-[100%] !h-[1px]"
-            >
-            <div
-                class="!flex !flex-row !justify-between !items-center
-                !w-[100%]"
-            >
-                <!-- GTIN/EAN -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>GTIN/EAN</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].gtin }}
-                </h1>
-            </div>
-            <hr
-                class="!border-[#666666] !w-[100%] !h-[1px]"
-            >
-            <div
-                class="!flex !flex-row !justify-between !items-center
-                !w-[100%]"
-            >
-                <!-- Unidad por embalaje -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>Unidad por embalaje</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].unitPerEmbalaje }}
-                </h1>
-            </div>
-            <hr
-                class="!border-[#666666] !w-[100%] !h-[1px]"
-            >
-            <div
-                class="!flex !flex-row !justify-between !items-center
-                !w-[100%]"
-            >
-                <!-- Cantidad por unidad -->
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    <strong>Cantidad por unidad</strong>
-                </h1>
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-regular !px-[10px]
-                    2xl:!text-[22px]
-                    xl:!text-[15px]"
-                >
-                    {{ infoProduct[0].quantityPerUnit }}
-                </h1>
-            </div>
-
-            <!-- Separador -->
-            <v-divider class="!w-full !border-[1px] !border-[#666666] !opacity-100 !mt-[20px]"></v-divider>
-            
-            <h1
-                class="!font-poppins !font-bold !mt-[10px]
-                2xl:!text-[22px]
-                xl:!text-[20px]"
-            >
-                Criterios de articulo
-            </h1>
-
-            <div
-                v-if="infoProduct.length > 0"
-                v-for="(criteria, index) in infoProduct[0].criteria"
-                :key="index"
-            >
-                <div
-                    class="!flex !justify-between !px-[10px]"
-                >
-                    <p class="!font-poppins !text-[#444444] !text-[15px]">
-                        <strong>{{ criteria.criteriaDescription }}</strong>
-                    </p>
-                    <p class="!font-poppins !text-[#444444] !text-[15px]">
-                        {{ criteria.formattedValue }}
-                    </p>
-                </div>
-                <hr
-                    class="!border-[#666666] !w-[100%] !h-[1px] !my-[5px]"
-                >
-            </div>
-
-            <!-- Contenedor del precio y compra protegida -->
-            <div
-                class="!flex !flex-col !items-center !mt-[20px]"
-            >
-                <!-- Precio del producto
-                <h1
-                    v-if="infoProduct.length > 0"
-                    class="!font-poppins !font-bold
-                    max-[1024px]:!text-[40px]"
-                >
-                    {{ infoProduct[0].price }}
-                </h1>
-
-                <div
-                    class="!flex !flex-row !items-center !pl-[10px]
-                    !bg-[#D4EDDA] !h-[40px] !w-[250px] !gap-[10px] !mb-[20px]"
-                >
-                    <i 
-                        class="mdi mdi-checkbox-outline !text-[#155746]
-                        max-[1024px]:!text-[35px]
-                        max-[820px]:!text-[20px]"
-                    ></i>
-
-                    <h3
-                        class="!font-poppins !text-[#155746]
-                        max-[1024px]:!text-[16px]
-                        max-[820px]:!text-[12px]"
-                    >
-                        <strong>{{ $t('single-products.texto-protegida-inicio') }}</strong> {{ $t('single-products.texto-protegida-final') }}
-                    </h3>
-                </div> -->
-
-                <!-- Botones de compra y compartir -->
-                <div
-                    class="!flex !flex-col !gap-[10px]"
-                >
-                    <!-- Seleccionar cantidad -->
-                    <SelectNumber 
-                        :oscuro="true"
-                    />
-
-                    <!-- Boton de agregar al carrito -->
-                    <ButtonGeneral 
-                        variante="outlined"
-                        class="!font-poppins !font-medium !text-md !w-[250px]
-                        !h-[36px] !rounded-[5px] !normal-case !text-[#FF4338]"
-                        :label="$t('buttons.products')"
-                    />
-
-                    <!-- Boton de compra y compartir -->
-                    <div
-                        class="!flex !flex-row !gap-[13px]"
-                    >
-                        <!-- Boton de comprar -->
-                        <ButtonGeneral 
-                            variante="tonal"
-                            class="!font-poppins !font-medium !text-md !w-[170px]
-                            !h-[36px] !rounded-[5px] !normal-case !bg-[#FF4338] !text-[#FFFFFF]"
-                            :label="$t('buttons.buy')"
-                        />
-
-                        <!-- Botones de compartir y guardar -->
-                        <div
-                            class="!flex !flex-row !items-center !gap-[10px] !ml-[5px]"
-                        >
-                            <!-- Boton de compartir -->
-                            <LittleButton 
-                                icon_line="mdi mdi-share-outline"
-                                icon_fill="mdi mdi-share"
-                                :selectable="false"
-                            />
-                            
-                            <!-- Boton de guardar -->
-                            <LittleButton 
-                                icon_line="mdi mdi-cards-heart-outline"
-                                icon_fill="mdi mdi-cards-heart"
-                                :selectable="true"
-                            />
-                        </div>
+            <div v-if="oemAgrupado.length > 0" class="ficha-tarjeta">
+                <h2>{{ $t('single-products.compatibilidad') }}</h2>
+                <p class="ficha-gris">{{ $t('single-products.compatibilidad-texto') }}</p>
+                <div class="ficha-oem">
+                    <div v-for="grupo in oemAgrupado" :key="grupo.marca" class="ficha-oem-fila">
+                        <span class="ficha-oem-marca">{{ grupo.marca }}</span>
+                        <span class="ficha-oem-numeros">
+                            <span v-for="numero in grupo.numeros" :key="numero" class="ficha-chip">{{ numero }}</span>
+                        </span>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        </section>
+
+        <!-- Más productos de la misma marca -->
+        <ProductosRecomendados
+            :titulo="$t('single-products.mas-de', { marca: producto?.fabriName || '' })"
+            :productos="mismaMarca"
+            :cargando="cargandoRecomendados"
+        />
+
+        <!-- Otros repuestos relacionados -->
+        <ProductosRecomendados
+            :titulo="$t('single-products.relacionados')"
+            :productos="relacionados"
+            :cargando="cargandoRecomendados"
+        />
+    </main>
 
     <!-- Footer -->
     <Footer />
@@ -951,7 +218,7 @@ import Header from '../components/sections/Header.vue'
 import Footer from '../components/sections/Footer.vue'
 
 import LittleButton from '../components/LittleButtonsProduct.vue'
-import ImagenesProductos from '../components/ImagenesProductos.vue'
+import ProductosRecomendados from '../components/ProductosRecomendados.vue'
 
 import ImagenDefault from '../assets/images/default.jpg'
 
@@ -974,13 +241,70 @@ const idProduct = ref(route.params.id)
 // Lista de productos disponibles
 const infoProduct = ref([])
 
-// Variable reactiva para el número de imagenes
-const cantidadImagenes = ref(0)
-
 const isLoading = ref(true)
 
 // TecDoc respondió sin artículos para esa referencia
 const notFound = ref(false)
+
+// Producto que se está mostrando
+const producto = computed(() => infoProduct.value[0] || null)
+
+// Imagen que se ve en grande dentro de la galería
+const imagenActiva = ref(0)
+
+// Imágenes del producto (la imagen por defecto si TecDoc no trae ninguna)
+const imagenes = computed(() => {
+    const lista = producto.value?.images || []
+    return lista.length > 0 ? lista : [ImagenDefault]
+})
+
+// Título de la ficha: tipo de artículo, marca y referencia
+const titulo = computed(() => {
+    if (!producto.value) return ''
+    return `${producto.value.name} ${producto.value.fabriName} ${producto.value.partNumber}`.replace(/\s+/g, ' ').trim()
+})
+
+// Primeras características de TecDoc para el resumen junto al título
+const destacados = computed(() => (producto.value?.criteria || []).slice(0, 5))
+
+// Filas de la tabla de características: datos generales y criterios de TecDoc
+const filasTabla = computed(() => {
+    if (!producto.value) return []
+
+    const p = producto.value
+    const generales = [
+        [t('single-products.marca'), p.fabriName],
+        [t('single-products.numero-articulo'), p.partNumber],
+        [t('single-products.grupo'), p.group],
+        ['GTIN/EAN', p.gtin],
+        [t('single-products.unidad-embalaje'), p.unitPerEmbalaje],
+        [t('single-products.cantidad-unidad'), p.quantityPerUnit]
+    ]
+    const criterios = (p.criteria || []).map(c => [c.criteriaDescription, c.formattedValue])
+
+    return [...generales, ...criterios]
+        .filter(([, valor]) => valor !== undefined && valor !== null && valor !== '')
+        .map(([clave, valor], i) => ({ clave, valor, key: i }))
+})
+
+// Números OEM agrupados por fabricante del vehículo (sin repetir ni mezclar marcas combinadas)
+const oemAgrupado = computed(() => {
+    const mapa = new Map()
+    for (const oem of producto.value?.oem || []) {
+        if (!oem.mfrName || oem.mfrName.includes('/')) continue
+        if (!mapa.has(oem.mfrName)) mapa.set(oem.mfrName, new Set())
+        mapa.get(oem.mfrName).add(oem.articleNumber)
+    }
+    return [...mapa.entries()]
+        .slice(0, 8)
+        .map(([marca, numeros]) => ({ marca, numeros: [...numeros].slice(0, 6) }))
+})
+
+// Recomendaciones
+const similares = ref([])
+const mismaMarca = ref([])
+const relacionados = ref([])
+const cargandoRecomendados = ref(true)
 
 // Función para obtener la información del producto desde la API
 async function getInfoProduct() {
@@ -1011,11 +335,13 @@ async function getInfoProduct() {
             unitPerEmbalaje: item.misc.quantityPerPackage,
             quantityPerUnit: item.misc.quantityPerPartPerPackage,
             price: item.price ? `$ ${item.price}` : '$0',
-            // 800 px basta para el tamaño en pantalla (máx. 680 px); la de 3200 px pesaba varias veces más
+            // 800 px basta para el tamaño en pantalla; la de 3200 px pesaba varias veces más
             images: item.images.map(img => img.imageURL800 || img.imageURL1600 || img.imageURL3200),
-            criteria: item.articleCriteria
+            criteria: item.articleCriteria,
+            oem: item.oemNumbers || [],
+            supplierId: item.dataSupplierId,
+            genericIds: item.genericArticles.map(g => g.genericArticleId)
         }));
-        cantidadImagenes.value = infoProduct.value[0].images.length
 
         // Mismo título que genera el backend: nombre, referencia y marca
         const product = infoProduct.value[0]
@@ -1035,6 +361,62 @@ async function getInfoProduct() {
     } catch (error) {
         console.log(error);
     }
+}
+
+// Convierte un artículo de TecDoc en los datos de una tarjeta del carrusel
+function aTarjeta(item) {
+    const imagen = item.images?.[0]
+    return {
+        ref: item.articleNumber,
+        marca: item.mfrName,
+        titulo: item.genericArticles?.[0]?.genericArticleDescription || item.articleNumber,
+        img: imagen?.imageURL400 || imagen?.imageURL200 || imagen?.imageURL800 || ImagenDefault,
+        conImagen: Boolean(imagen)
+    }
+}
+
+// Busca artículos con un filtro de TecDoc y deja solo los que tienen foto, sin el producto actual
+async function buscarRecomendados(filtro, cantidad = 14) {
+    const response = await tecdoc({
+        "getArticles": {
+            "articleCountry": localStorage.getItem('country'),
+            "perPage": cantidad,
+            "page": 1,
+            "includeGenericArticles": true,
+            "includeImages": true,
+            ...filtro
+        }
+    })
+
+    return (response.data.articles || [])
+        .map(aTarjeta)
+        .filter(tarjeta => tarjeta.conImagen && tarjeta.ref !== producto.value.partNumber)
+}
+
+// Carga los tres carruseles sin bloquear la ficha: si uno falla, solo queda vacío
+async function getRecomendados() {
+    const p = producto.value
+    if (!p) {
+        cargandoRecomendados.value = false
+        return
+    }
+
+    const [idPrincipal, idSecundario] = p.genericIds
+    const [a, b, c] = await Promise.allSettled([
+        idPrincipal ? buscarRecomendados({ genericArticleIds: [idPrincipal] }) : Promise.resolve([]),
+        p.supplierId ? buscarRecomendados({ dataSupplierIds: [p.supplierId] }) : Promise.resolve([]),
+        // Se piden más porque muchos coinciden con los del primer carrusel y se descartan
+        idSecundario ? buscarRecomendados({ genericArticleIds: [idSecundario] }, 40) : Promise.resolve([])
+    ])
+
+    similares.value = a.status === 'fulfilled' ? a.value.slice(0, 10) : []
+    mismaMarca.value = b.status === 'fulfilled' ? b.value.slice(0, 10) : []
+    // Un mismo artículo suele estar en varios tipos de repuesto: no se repiten los del primer carrusel
+    const yaMostrados = new Set(similares.value.map(tarjeta => tarjeta.ref))
+    relacionados.value = c.status === 'fulfilled'
+        ? c.value.filter(tarjeta => !yaMostrados.has(tarjeta.ref)).slice(0, 10)
+        : []
+    cargandoRecomendados.value = false
 }
 
 // Cálculo de las fechas para la entrega estimada
@@ -1069,5 +451,438 @@ const monthNameCincoDias = computed(() =>
 onMounted(async () => {
     await getInfoProduct();
     isLoading.value = false
+    // Las recomendaciones se piden después para que la ficha aparezca primero
+    if (!notFound.value) {
+        getRecomendados()
+    }
 });
 </script>
+
+<style scoped>
+.ficha {
+    width: min(96%, 1320px);
+    margin: 0 auto;
+    padding: 20px 0 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: 'Poppins', sans-serif;
+    color: #1A1A1A;
+}
+
+/* Ruta de navegación sobre la banda oscura */
+.ficha-migas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #E6E6E6;
+    padding: 0 4px;
+}
+
+.ficha-migas a {
+    color: #FFFFFF;
+    font-weight: 500;
+}
+
+.ficha-migas a:hover {
+    text-decoration: underline;
+}
+
+.ficha-miga-actual {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.ficha-miga-grupo {
+    max-width: 40ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Bloque principal */
+.ficha-principal {
+    background: #FFFFFF;
+    border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .14);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.ficha-galeria {
+    flex: 1 1 520px;
+    min-width: 0;
+    padding: 24px;
+    display: flex;
+    gap: 16px;
+}
+
+.ficha-galeria-vacia {
+    flex: 1;
+    min-height: 420px;
+    border-radius: 8px;
+    background: #F2F2F2;
+}
+
+.ficha-miniaturas {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-self: flex-start;
+    max-height: 460px;
+    overflow-y: auto;
+    padding-right: 2px;
+    scrollbar-width: thin;
+}
+
+.ficha-miniatura {
+    flex: none;
+}
+
+.ficha-miniatura {
+    width: 64px;
+    height: 64px;
+    padding: 4px;
+    background: #FFFFFF;
+    border: 1px solid #DDDDDD;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color .2s;
+}
+
+.ficha-miniatura img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.ficha-miniatura:hover,
+.ficha-miniatura-activa {
+    border: 2px solid #0080BB;
+}
+
+.ficha-imagen-principal {
+    flex: 1;
+    min-width: 0;
+    height: 460px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ficha-imagen-principal img {
+    max-width: 100%;
+    max-height: 440px;
+    object-fit: contain;
+}
+
+/* Información */
+.ficha-info {
+    flex: 1 1 340px;
+    min-width: 0;
+    padding: 24px 24px 24px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ficha-marca-linea {
+    margin: 0;
+    font-size: 13px;
+    color: #666666;
+}
+
+.ficha-marca-linea strong {
+    color: #1A1A1A;
+}
+
+.ficha-titulo {
+    margin: 0;
+    font-size: clamp(20px, 1.8vw, 26px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+}
+
+.ficha-ref {
+    margin: 0;
+    font-size: 13px;
+    color: #666666;
+}
+
+.ficha-ref strong {
+    color: #1A1A1A;
+}
+
+.ficha-destacados {
+    border-top: 1px solid #EEEEEE;
+    padding-top: 16px;
+}
+
+.ficha-destacados h2 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.ficha-destacados ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: #333333;
+    list-style: disc;
+}
+
+.ficha-enlace {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0080BB;
+}
+
+.ficha-enlace:hover {
+    text-decoration: underline;
+}
+
+/* Caja de compra */
+.ficha-compra {
+    flex: 0 1 340px;
+    min-width: 280px;
+    padding: 20px 24px 24px 0;
+    box-sizing: border-box;
+}
+
+.ficha-compra-caja {
+    border: 1px solid #DDDDDD;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ficha-compra-bloque {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.ficha-icono-verde {
+    font-size: 26px;
+    color: #0A8F54;
+    line-height: 1;
+}
+
+.ficha-verde {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0A8F54;
+}
+
+.ficha-gris {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #666666;
+}
+
+.ficha-boton {
+    width: 100%;
+    height: 44px !important;
+    border-radius: 6px !important;
+    font-size: 16px !important;
+}
+
+.ficha-acciones {
+    display: flex;
+    gap: 10px;
+}
+
+.ficha-confianza {
+    margin: 0;
+    padding: 14px 0 0;
+    border-top: 1px solid #EEEEEE;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #555555;
+}
+
+.ficha-confianza li {
+    display: flex;
+    gap: 10px;
+}
+
+.ficha-confianza i {
+    flex: none;
+    font-size: 20px;
+    line-height: 1.2;
+    color: #0080BB;
+}
+
+.ficha-confianza strong {
+    color: #1A1A1A;
+}
+
+/* Características y compatibilidad */
+.ficha-detalle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.ficha-tarjeta {
+    flex: 1 1 360px;
+    min-width: 0;
+    background: #FFFFFF;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+    padding: 28px;
+}
+
+.ficha-tarjeta-ancha {
+    flex: 1.4 1 520px;
+}
+
+.ficha-tarjeta h2 {
+    margin: 0 0 16px;
+    font-size: clamp(18px, 1.6vw, 22px);
+    font-weight: 600;
+}
+
+.ficha-tarjeta > .ficha-gris {
+    margin: -8px 0 18px;
+}
+
+.ficha-tabla-caja {
+    overflow-x: auto;
+    border: 1px solid #EEEEEE;
+    border-radius: 8px;
+}
+
+.ficha-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.ficha-tabla tr:nth-child(odd) {
+    background: #F7F7F7;
+}
+
+.ficha-tabla th,
+.ficha-tabla td {
+    padding: 13px 18px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.ficha-tabla th {
+    width: 42%;
+    font-weight: 600;
+    color: #333333;
+}
+
+.ficha-oem {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ficha-oem-fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+}
+
+.ficha-oem-marca {
+    width: 120px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333333;
+}
+
+.ficha-oem-numeros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ficha-chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #F2F2F2;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+@media (max-width: 1100px) {
+    .ficha-compra {
+        flex: 1 1 100%;
+        padding: 0 24px 24px;
+    }
+
+    .ficha-compra-caja {
+        max-width: 520px;
+    }
+}
+
+@media (max-width: 767px) {
+    .ficha-galeria {
+        padding: 16px;
+        flex-direction: column-reverse;
+    }
+
+    .ficha-miniaturas {
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    .ficha-imagen-principal {
+        height: 300px;
+    }
+
+    .ficha-galeria-vacia {
+        min-height: 280px;
+    }
+
+    .ficha-miniaturas {
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        max-width: 100%;
+    }
+
+    .ficha-info {
+        padding: 0 16px 16px;
+    }
+
+    .ficha-compra {
+        padding: 0 16px 16px;
+    }
+
+    .ficha-tarjeta {
+        padding: 20px 16px;
+    }
+
+    .ficha-tabla th,
+    .ficha-tabla td {
+        padding: 11px 12px;
+    }
+
+    .ficha-oem-marca {
+        width: 100%;
+    }
+}
+</style>
