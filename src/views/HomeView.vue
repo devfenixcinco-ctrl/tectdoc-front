@@ -671,6 +671,7 @@ import { ref, reactive, onMounted, onBeforeUnmount, watch } from 'vue'
 import { tecdoc } from '../services/tecdoc'
 import { trackEvent } from '../services/analytics'
 import { clientConfig } from '../services/config'
+import { useReveal } from '../composables/useReveal'
 
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
@@ -703,6 +704,13 @@ import bgImage from '../assets/images/background.png?w=1920&format=webp&quality=
 import bgImage2 from '../assets/images/background-2.svg?w=1600&format=webp&quality=60'
 import CarHome from '../assets/images/car_home.png?w=1200&format=webp&quality=75'
 const activeSection = ref('buscar-auto-parte')
+
+// Efectos: las secciones aparecen suavemente al hacer scroll (ver assets/efectos.css)
+useReveal([
+  { selector: '#why-fenix h2, #why-fenix h1', step: 0.12 },
+  { selector: '#why-fenix .card-home', step: 0.15 },
+  { selector: '#why-fenix .card-home li', step: 0.09 }
+])
 
 // Botones "Ver solicitudes de repuestos": abren la aplicación de solicitudes del
 // cliente (FENIX_APP_URL) y miden el acceso (app_access) con el botón de origen.

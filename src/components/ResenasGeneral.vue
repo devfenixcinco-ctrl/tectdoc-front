@@ -1,7 +1,7 @@
 <template>
     <!-- Contenedor de la reseña general -->
     <div
-        class="!bg-[#000000] !shadow-xl !h-[80px] !w-[300px] !p-[12px] !flex !gap-[10px]
+        class="fx-resena !bg-[#000000] !shadow-xl !h-[80px] !w-[300px] !p-[12px] !flex !gap-[10px]
         !rounded-tl-[40px] !rounded-tr-[10px] !rounded-br-[40px] !rounded-bl-[10px]
         max-[1024px]:!h-[80px] max-[1024px]:!w-[250px] max-[1024px]:!p-[12px]"
     >

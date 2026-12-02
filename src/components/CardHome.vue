@@ -92,7 +92,7 @@
             <img 
                 :src="customImage"
                 alt="customImage"
-                class="!w-[400px] !h-[200px] !relative !top-[-50px]"
+                class="fx-gauge !w-[400px] !h-[200px] !relative !top-[-50px]"
                 :class="mostrarImagen"
                 loading="lazy"
             />
