@@ -1,7 +1,7 @@
 <template>
     <!-- Modelo de la marca -->
     <div
-        class="!bg-[#F3F3F3] !border-[1px] !px-[20px] !cursor-pointer !h-[60px]
+        class="fx-tile !bg-[#F3F3F3] !border-[1px] !px-[20px] !cursor-pointer !h-[60px]
         !border-[#D9D9D9] !rounded-[5px] !shadow-md !flex !items-center !gap-[35px]
         2xl:!w-[500px]
         xl:!w-[400px]

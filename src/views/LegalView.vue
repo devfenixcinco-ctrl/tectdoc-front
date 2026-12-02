@@ -10,7 +10,7 @@
     <!-- Contenido de la política -->
     <section class="!flex !justify-center !relative !z-[5] !mt-[-120px] !px-[16px] !pb-[80px]">
         <article
-            class="legal-content !bg-[#FFFFFF] !rounded-[16px] !shadow-xl !w-full !max-w-[900px]
+            class="fx-card legal-content !bg-[#FFFFFF] !rounded-[16px] !shadow-xl !w-full !max-w-[900px]
             !p-[clamp(1.5rem,4vw,3rem)]"
         >
             <div v-if="isLoading" class="!flex !justify-center !py-[40px]">

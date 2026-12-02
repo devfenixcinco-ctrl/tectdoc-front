@@ -8,7 +8,7 @@
     <!-- Página 404 (FUNC-05): rutas inexistentes y productos que no están en el catálogo -->
     <section class="!flex !justify-center !relative !z-[5] !mt-[-120px] !px-[16px] !pb-[80px]">
         <article
-            class="!bg-[#FFFFFF] !rounded-[16px] !shadow-xl !w-full !max-w-[720px] !text-center
+            class="fx-card !bg-[#FFFFFF] !rounded-[16px] !shadow-xl !w-full !max-w-[720px] !text-center
             !p-[clamp(1.5rem,4vw,3rem)]"
         >
             <p class="!font-poppins !font-bold !text-[#FF4338] !text-[clamp(3rem,8vw,4.5rem)] !leading-none">404</p>

@@ -1,7 +1,7 @@
 <template>
     <!-- Tarjeta de producto  -->
     <v-card 
-        class="!bg-[#D9D9D9] !rounded-[6px] !flex !flex-col
+        class="fx-product !bg-[#D9D9D9] !rounded-[6px] !flex !flex-col
         2xl:!w-[400px]
         xl:!w-[340px]
         md:!w-[300px]

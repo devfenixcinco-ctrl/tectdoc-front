@@ -37,7 +37,7 @@
             <template v-slot:activator="{ props: tooltipProps }">
                 <div
                     v-bind="tooltipProps"
-                    class="!flex !flex-col !items-center !justify-center !justify-self-center !cursor-pointer
+                    class="fx-tile !flex !flex-col !items-center !justify-center !justify-self-center !cursor-pointer
                     !bg-[#D9D9D9] !rounded-[10px] !shadow-md !shadow-[#0000001A]
                     2xl:!w-[300px] 2xl:!h-[300px]
                     xl:!w-[300px] xl:!h-[300px]

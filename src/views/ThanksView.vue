@@ -8,7 +8,7 @@
     <!-- Página de agradecimiento (FUNC-02): URL propia para medir la conversión -->
     <section class="!flex !justify-center !relative !z-[5] !mt-[-120px] !px-[16px] !pb-[80px]">
         <article
-            class="!bg-[#FFFFFF] !rounded-[16px] !shadow-xl !w-full !max-w-[640px] !text-center
+            class="fx-card !bg-[#FFFFFF] !rounded-[16px] !shadow-xl !w-full !max-w-[640px] !text-center
             !p-[clamp(1.5rem,4vw,3rem)]"
         >
             <i class="mdi mdi-check-circle !text-[#2E7D32] !text-[56px]" aria-hidden="true" />

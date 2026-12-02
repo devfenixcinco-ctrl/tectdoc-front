@@ -11,7 +11,7 @@
         !px-[16px] !pb-[80px]"
     >
         <article
-            class="audience-content !bg-[#FFFFFF] !rounded-[16px] !shadow-xl !w-full !max-w-[640px]
+            class="fx-card audience-content !bg-[#FFFFFF] !rounded-[16px] !shadow-xl !w-full !max-w-[640px]
             !p-[clamp(1.5rem,4vw,3rem)]"
         >
             <div v-if="isLoading" class="!flex !justify-center !py-[40px]">
@@ -23,7 +23,7 @@
         </article>
 
         <aside
-            class="!bg-[#FFFFFF] !rounded-[16px] !shadow-xl !w-full !max-w-[440px]
+            class="fx-card !bg-[#FFFFFF] !rounded-[16px] !shadow-xl !w-full !max-w-[440px]
             !p-[clamp(1.5rem,3vw,2.5rem)]"
         >
             <h2 class="!font-poppins !font-bold !text-[22px] !mb-[16px]">
