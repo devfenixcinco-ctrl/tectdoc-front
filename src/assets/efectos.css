@@ -855,3 +855,152 @@ body:has(.fx-producto-fondo) .v-application {
   transform: scaleX(-1);
   pointer-events: none;
 }
+
+/* =====================================================================
+   EFX-24: Listados de productos con el estilo de la ficha
+   Banda oscura arriba (la misma de la ficha), fondo claro y un panel
+   blanco con la cuadrícula de tarjetas
+   ===================================================================== */
+.listado {
+  width: min(96%, 1320px);
+  margin: 0 auto;
+  padding: 20px 0 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: 'Poppins', sans-serif;
+  color: #1A1A1A;
+}
+
+.listado-cabecera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(4px, 2vw, 24px) 0 0;
+  text-align: center;
+}
+
+.listado-titulo {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: clamp(32px, 4.2vw, 56px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* Ruta de navegación (artículos por vehículo) */
+.listado-migas {
+  color: #FFFFFF;
+  font-size: clamp(12px, 1.1vw, 15px);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.listado-migas .v-breadcrumbs-item--disabled,
+.listado-migas .v-breadcrumbs-divider {
+  color: #FFFFFF;
+  opacity: 1;
+}
+
+/* Barra de filtros sobre la banda */
+.listado-filtros {
+  display: grid;
+  grid-template-columns: repeat(var(--listado-cols, 5), minmax(0, 1fr));
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.listado-filtros-vehiculo {
+  --listado-cols: 3;
+}
+
+.listado-select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Panel blanco con los resultados */
+.listado-panel {
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  padding: clamp(14px, 2vw, 28px);
+}
+
+.listado-conteo {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #555555;
+}
+
+.listado-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 20px);
+}
+
+.listado-paginacion {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.listado-vacio {
+  margin: 0;
+  padding: 50px 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+@media (max-width: 1199px) {
+  .listado-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .listado-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .listado-filtros,
+  .listado-filtros-vehiculo { --listado-cols: 2; padding: 12px; gap: 10px; }
+  .listado-filtros > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* La banda de los listados es más alta en pantallas pequeñas: los filtros ocupan varias filas */
+@media (max-width: 767px) {
+  .fx-producto-fondo.fx-listado-fondo { height: 470px; }
+}
+
+/* Sin el espacio reservado para mensajes de ayuda: los campos quedan más juntos */
+.listado-filtros .v-input__details {
+  display: none;
+}
+
+/* Ruta de navegación de los listados: todo en blanco, sin subrayado rojo */
+.listado-migas {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0;
+}
+
+.listado-migas .v-breadcrumbs-item,
+.listado-migas .v-breadcrumbs-item--link,
+.listado-migas a {
+  color: #FFFFFF !important;
+  text-decoration: none !important;
+  padding: 0;
+}
+
+.listado-migas a:hover {
+  text-decoration: underline !important;
+}
+
+.listado-migas .v-breadcrumbs-divider {
+  padding: 0 8px;
+}

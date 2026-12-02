@@ -205,6 +205,7 @@
         "filter": "Filtros",
         "empty": "No hay repuestos disponibles",
         "loading": "Cargando repuestos...",
+        "results": "{n} resultados",
         "autoparts": "Autopartes",
         "search_by_group": "Búsqueda por grupo"
     },

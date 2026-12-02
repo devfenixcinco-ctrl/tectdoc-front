@@ -6,72 +6,24 @@
         :messages="$t('products.loading')"
     />
 
-    <!-- Seccion Inicial -->
-    <section 
-    >
-        <div 
-            class="fx-band !bg-[#000000] !h-[500px]"
-        >
-            <!-- Header -->
-            <Header />
+    <!-- Fondo decorativo de la página (banda oscura que se difumina hacia un fondo claro) -->
+    <div class="fx-producto-fondo fx-listado-fondo" aria-hidden="true" />
 
-            <!-- Formas decorativas -->
-            <img 
-                :src="Formas" 
-                alt="Formas"
-                class="!absolute !top-[-90px] !z-[1]
-                xl:!w-[250px]
-                md:!w-[200px]
-                max-sm:!w-[200px]"
-                style="transform: scaleX(-1) rotate(180deg);"
-            >
-        </div>
-    </section>    
+    <!-- Header -->
+    <Header />
 
-    <!-- Seccion Titulo y Filtros -->
-    <section
-        class=" !relative !z-[10] !flex !flex-col !gap-y-[40px] !items-center
-        2xl:!top-[-280px]
-        xl:!top-[-280px]
-        min-[1025px]:max-[1279px]:!top-[-280px]
-        max-[1024px]:!top-[-280px]
-        max-[500px]:!top-[-350px] max-[550px]:!gap-y-[50px]"
-    >
+    <main class="listado">
         <!-- Titulo -->
-        <h1
-            class="!font-poppins !text-white !font-bold !uppercase !text-center !leading-10
-            2xl:!text-[60px]
-            xl:!text-[50px]
-            max-[1024px]:!text-[70px]
-            max-[500px]:!text-[40px]"
-        >
-            {{ $t('products.autoparts') }}
-        </h1>
+        <div class="listado-cabecera">
+            <h1 class="listado-titulo">{{ $t('products.autoparts') }}</h1>
+        </div>
 
-        <!-- <SearchFiltros 
-            class="search-filtros"
-            customClass="2xl:!w-[300px] xl:!w-[270px] md:!w-[240px] max-sm:!w-[200px]"
-            :label="$t('search-card.label-name')"
-            :onChange="filterItemsQuery"
-            v-model="searchQuery"
-        /> -->
-
-        <!-- Contenedor filtros -->
-        <div
-            class="!flex !flex-row !items-center !justify-center !bg-[#FFFFFF] !bg-opacity-30 !backdrop-blur-sm !rounded-[12px]
-            2xl:!w-[70%] 2xl:!h-[100px] 2xl:!px-[80px] 2xl:!gap-[60px]
-            xl:!w-[85%] xl:!h-[100px] xl:!px-[70px] xl:!gap-[50px]
-            md:!w-[80%] md:!h-[70px] md:!px-[40px] md:!gap-[30px]
-            max-[500px]:!w-[90%] max-[500px]:!h-[250px] max-[500px]:!px-[40px] max-[500px]:!gap-[10px]
-            max-[500px]:!grid max-[500px]:!grid-cols-2 max-[500px]:!relative max-[500px]:!top-[-20px] !max-[500px]:!place-items-center"
-        >
+        <!-- Filtros -->
+        <div class="listado-filtros">
             <!-- Filtro por Marca -->
-            <SelectFiltros 
+            <SelectFiltros
                 v-model="brand"
-                customClass="2xl:!w-[100px] 2xl:!h-[58px]
-                xl:!w-[100px] xl:!h-[58px]
-                md:!w-[90px] md:!h-[40px]
-                max-[500px]:!w-[140px] max-[500px]:!h-[40px]"
+                customClass="listado-select"
                 :outlinedBorder="false"
                 :label="$t('filters.brand')"
                 :itemsSelect="brandsArray"
@@ -79,12 +31,9 @@
             />
 
             <!-- Filtro por Modelo -->
-            <SelectFiltros 
+            <SelectFiltros
                 v-model="model"
-                customClass="2xl:!w-[100px] 2xl:!h-[58px]
-                xl:!w-[100px] xl:!h-[58px]
-                md:!w-[90px] md:!h-[40px]
-                max-[500px]:!w-[140px] max-[500px]:!h-[40px]"
+                customClass="listado-select"
                 :outlinedBorder="false"
                 :label="$t('filters.model')"
                 :itemsSelect="modelsArray"
@@ -93,12 +42,9 @@
             />
 
             <!-- Filtro por Versión -->
-            <SelectFiltros 
+            <SelectFiltros
                 v-model="version"
-                customClass="2xl:!w-[100px] 2xl:!h-[58px]
-                xl:!w-[100px] xl:!h-[58px]
-                md:!w-[90px] md:!h-[40px]
-                max-[500px]:!w-[140px] max-[500px]:!h-[40px]"
+                customClass="listado-select"
                 :outlinedBorder="false"
                 :label="$t('filters.model-specific')"
                 :itemsSelect="versionsArray"
@@ -107,13 +53,10 @@
             />
 
             <!-- Filtro por Producto -->
-            <SelectFiltros 
+            <SelectFiltros
                 ref="fabriSelect"
-                v-model = "fabriProduct"
-                customClass="2xl:!w-[100px] 2xl:!h-[58px]
-                xl:!w-[100px] xl:!h-[58px]
-                md:!w-[90px] md:!h-[40px]
-                max-[500px]:!w-[140px] max-[500px]:!h-[40px]"
+                v-model="fabriProduct"
+                customClass="listado-select"
                 :outlinedBorder="false"
                 :label="$t('filters.product')"
                 :itemsSelect="fabricantes"
@@ -121,13 +64,10 @@
             />
 
             <!-- Filtro por Grupo -->
-            <SelectFiltros 
+            <SelectFiltros
                 ref="groupSelect"
                 v-model="group"
-                customClass="2xl:!w-[100px] 2xl:!h-[58px]
-                xl:!w-[100px] xl:!h-[58px]
-                md:!w-[40px] md:!h-[40px]
-                max-[500px]:!w-[140px] max-[500px]:!h-[40px]"
+                customClass="listado-select"
                 :outlinedBorder="false"
                 :label="$t('filters.group')"
                 :itemsSelect="assemblyGroups"
@@ -137,53 +77,47 @@
             />
         </div>
 
-        <!-- Contenedor de productos -->
-        <div 
-            v-if="totalPages > 0"
-            v-for="(row, rowIndex) in paginatedRows" 
-            :key="'row-' + rowIndex" 
-            class="!flex !flex-row !justify-center !gap-[90px]"
-        >
+        <!-- Resultados -->
+        <section class="listado-panel" :aria-label="$t('products.autoparts')">
+            <p v-if="!isLoading && filterArticles.length > 0" class="listado-conteo">
+                {{ $t('products.results', { n: filterArticles.length }) }}
+            </p>
+
             <!-- Componente card de productos -->
-            <CardProductsSearch 
-                v-for="(filterArticles) in row" 
-                :key="filterArticles.id" 
-                :images="filterArticles.img"
-                :name="filterArticles.name"
-                :fabri="filterArticles.fabriName"
-                :group="filterArticles.group"
-                :id="filterArticles.id"
-            />
-        </div>
+            <div v-if="totalPages > 0" class="listado-grid">
+                <CardProductsSearch
+                    v-for="articulo in paginatedArticles"
+                    :key="articulo.id"
+                    :images="articulo.img"
+                    :name="articulo.name"
+                    :fabri="articulo.fabriName"
+                    :group="articulo.group"
+                    :id="articulo.id"
+                />
+            </div>
 
-        <!-- Paginacion -->
-        <div class="text-center">
-            <v-pagination
-                v-if="totalPages > 1"
-                v-model="page"
-                :length="totalPages"
-                :total-visible="windowWidth < 768 ? 3 : 6"
-                class="!font-poppins"
-                rounded="circle"
-                next-icon="mdi-menu-right"
-                prev-icon="mdi-menu-left"
-            />
-        </div>
+            <!-- Paginacion -->
+            <div v-if="totalPages > 1" class="listado-paginacion">
+                <v-pagination
+                    v-model="page"
+                    :length="totalPages"
+                    :total-visible="windowWidth < 768 ? 3 : 6"
+                    class="!font-poppins"
+                    rounded="circle"
+                    next-icon="mdi-menu-right"
+                    prev-icon="mdi-menu-left"
+                />
+            </div>
 
-        <!-- Mensaje de no hay productos -->
-        <h1
-            v-if="totalPages === 0 && !isLoading"
-            class="!font-poppins !text-center !text-[20px] !font-bold !uppercase !text-[#000000] !leading-20 mt-[100px]
-            "
-        >
-            {{ $t('products.empty') }}
-        </h1>
-    </section>
+            <!-- Mensaje de no hay productos -->
+            <p v-if="totalPages === 0 && !isLoading" class="listado-vacio">
+                {{ $t('products.empty') }}
+            </p>
+        </section>
+    </main>
 
     <!-- Footer -->
-    <Footer
-        class="!mt-[-200px]"
-    />
+    <Footer />
 </template>
 
 <script setup>
@@ -194,7 +128,6 @@ import SelectFiltros from '../components/SelectFiltros.vue'
 
 import CardProductsSearch from '../components/CardProductsSearch.vue'
 
-import Formas from '../assets/images/formas-home.svg'
 import Header from '../components/sections/Header.vue'
 
 import Footer from '../components/sections/Footer.vue'
@@ -219,17 +152,9 @@ let disabledModel = ref(true)
 
 // Variable reactiva para la paginacion
 const page = ref(1)
-const perRow = computed(() => {
-  if (windowWidth.value < 768) return 1
-  if (windowWidth.value < 1025) return 2
-  return 3
-})
-
 // Variable reactiva para el numero de productos por pagina
 const perPage = computed(() => {
-  if (windowWidth.value < 768) return 5
-  if (windowWidth.value < 1025) return 8
-  return 9
+  return windowWidth.value < 768 ? 8 : 12
 })
 
 // Variable reactiva para el numero de paginas
@@ -244,15 +169,6 @@ const searchQuery = ref('')
 const paginatedArticles = computed(() => {
   const start = (page.value - 1) * perPage.value
   return filterArticles.value.slice(start, start + perPage.value)
-})
-
-// Variable reactiva para los articulos paginados por fila
-const paginatedRows = computed(() => {
-  const rows = []
-  for (let i = 0; i < paginatedArticles.value.length; i += perRow.value) {
-    rows.push(paginatedArticles.value.slice(i, i + perRow.value))
-  }
-  return rows
 })
 
 // Variables reactivas para los modelos
