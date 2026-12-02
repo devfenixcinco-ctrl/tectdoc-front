@@ -10,7 +10,7 @@
     >
         <!-- Contenedor de la imagen y la informacion del producto -->
         <div 
-            class="!bg-[#000000] 
+            class="fx-band !bg-[#000000] 
             2xl:!h-[500px]
             xl:!h-[400px]
             max-[1024px]:!h-[400px]

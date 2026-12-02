@@ -3,7 +3,7 @@
     <section 
     >
         <div 
-            class="!bg-[#000000] !h-[500px]"
+            class="fx-band !bg-[#000000] !h-[500px]"
         >
             <!-- Header -->
             <Header />

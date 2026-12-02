@@ -1,6 +1,6 @@
 <template>
     <section>
-        <div class="!bg-[#000000] !h-[300px]">
+        <div class="fx-band !bg-[#000000] !h-[300px]">
             <Header />
         </div>
     </section>

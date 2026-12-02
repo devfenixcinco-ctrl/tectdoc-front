@@ -595,3 +595,45 @@ img[alt="Formas"] {
 .filtros .v-field__append-inner .v-icon {
   transition: transform .3s cubic-bezier(.2, .7, .2, 1);
 }
+
+/* ============================================================
+   EFX-09 · Banda de cabecera de las páginas internas
+   Misma paleta (negro, rojo #FF4338, azul #0080BB) con una malla
+   de líneas, luces de color y un filo degradado en la base
+   ============================================================ */
+.fx-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.fx-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 90% at 12% 0%, rgba(255, 67, 56, .38), transparent 70%),
+    radial-gradient(55% 90% at 92% 100%, rgba(0, 128, 187, .42), transparent 70%),
+    url('./images/banda.webp') center / cover no-repeat;
+  animation: fx-banda-pan 24s ease-in-out infinite alternate;
+}
+.fx-band::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, #FF4338 25%, #0080BB 75%, transparent);
+  background-size: 200% 100%;
+  animation: fx-banda-filo 6s linear infinite;
+}
+@keyframes fx-banda-pan {
+  from { transform: scale(1.04) translateX(-1.5%); }
+  to   { transform: scale(1.08) translateX(1.5%); }
+}
+@keyframes fx-banda-filo {
+  from { background-position: 0 0; }
+  to   { background-position: 200% 0; }
+}
