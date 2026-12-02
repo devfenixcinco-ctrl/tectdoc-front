@@ -1,4 +1,11 @@
 <template>
+    <!-- Indicador de carga: evita mostrar "No hay repuestos" mientras llegan los productos -->
+    <PageLoader
+        :loading="isLoading"
+        :minDuration="500"
+        :messages="$t('products.loading')"
+    />
+
     <!-- Seccion Inicial -->
     <section 
     >
@@ -165,7 +172,7 @@
 
         <!-- Mensaje de no hay productos -->
         <h1
-            v-if="totalPages === 0"
+            v-if="totalPages === 0 && !isLoading"
             class="!font-poppins !text-center !text-[20px] !font-bold !uppercase !text-[#000000] !leading-20 mt-[100px]
             "
         >
@@ -191,6 +198,7 @@ import Formas from '../assets/images/formas-home.svg'
 import Header from '../components/sections/Header.vue'
 
 import Footer from '../components/sections/Footer.vue'
+import PageLoader from '../components/PageLoader.vue'
 
 import { useRoute, useRouter } from 'vue-router'
 const router = useRouter()
@@ -286,6 +294,9 @@ const brandsArray = Object.entries(brandsObj).map(([path]) => {
     const name = file.replace('.svg', '');
     return name;
 });
+
+// Mientras es true se muestra el indicador de carga y no el mensaje de "sin resultados"
+const isLoading = ref(true)
 
 // Lista de articulos
 const articles = ref([])
@@ -463,9 +474,13 @@ const handler = () => (windowWidth.value = window.innerWidth)
 
 // Funcion para obtener los modelos al montar el componente
 onMounted(async () => {
-    await getFabricantes();
-    await getArticles();
-    filterArticles.value = articles.value
+    try {
+        await getFabricantes();
+        await getArticles();
+        filterArticles.value = articles.value
+    } finally {
+        isLoading.value = false
+    }
 
     window.addEventListener('resize', handler)
 })

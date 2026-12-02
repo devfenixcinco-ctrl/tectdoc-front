@@ -149,7 +149,7 @@
 
         <!-- Mensaje de no hay articulos -->
         <h1
-            v-if="totalPages === 0 && !loading"
+            v-if="totalPages === 0 && !isLoading"
             class="!font-poppins !text-center !text-[20px] !font-bold !uppercase !text-[#000000] !relative !top-[20px]
             "
         >

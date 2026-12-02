@@ -204,6 +204,7 @@
     "products": {
         "filter": "Filters",
         "empty": "No spare parts available",
+        "loading": "Loading spare parts...",
         "autoparts": "Autoparts",
         "search_by_group": "Search by Group"
     },
