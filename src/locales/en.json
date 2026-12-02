@@ -214,6 +214,8 @@
         "mas-de": "More products from {marca}",
         "relacionados": "You may also like",
         "anterior": "Previous",
-        "siguiente": "Next"
+        "siguiente": "Next",
+        "pausar": "Pause automatic scrolling",
+        "reanudar": "Resume automatic scrolling"
     }
 }

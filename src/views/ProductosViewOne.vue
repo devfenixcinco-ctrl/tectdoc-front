@@ -393,6 +393,27 @@ async function buscarRecomendados(filtro, cantidad = 14) {
         .filter(tarjeta => tarjeta.conImagen && tarjeta.ref !== producto.value.partNumber)
 }
 
+// Tipos de repuesto (TecDoc) para que los carruseles no se vean todos iguales:
+// filtros, arranque y alternador de la misma marca, y carrocería, eléctrico y transmisión de cualquier marca
+const TIPOS_MISMA_MARCA = [8, 7, 9, 2, 4]
+const TIPOS_VARIADOS = [50, 20, 1, 34, 572, 5]
+
+// Pide pocos productos de cada tipo y los intercala, así se alternan repuestos distintos
+async function buscarVariados(tipos, filtroExtra = {}) {
+    const porTipo = 4
+    const listas = await Promise.all(
+        tipos.map(id => buscarRecomendados({ genericArticleIds: [id], ...filtroExtra }, porTipo).catch(() => []))
+    )
+
+    const mezclados = []
+    for (let i = 0; i < porTipo; i++) {
+        for (const lista of listas) {
+            if (lista[i]) mezclados.push(lista[i])
+        }
+    }
+    return mezclados
+}
+
 // Carga los tres carruseles sin bloquear la ficha: si uno falla, solo queda vacío
 async function getRecomendados() {
     const p = producto.value
@@ -401,21 +422,16 @@ async function getRecomendados() {
         return
     }
 
-    const [idPrincipal, idSecundario] = p.genericIds
+    const [idPrincipal] = p.genericIds
     const [a, b, c] = await Promise.allSettled([
         idPrincipal ? buscarRecomendados({ genericArticleIds: [idPrincipal] }) : Promise.resolve([]),
-        p.supplierId ? buscarRecomendados({ dataSupplierIds: [p.supplierId] }) : Promise.resolve([]),
-        // Se piden más porque muchos coinciden con los del primer carrusel y se descartan
-        idSecundario ? buscarRecomendados({ genericArticleIds: [idSecundario] }, 40) : Promise.resolve([])
+        p.supplierId ? buscarVariados(TIPOS_MISMA_MARCA, { dataSupplierIds: [p.supplierId] }) : Promise.resolve([]),
+        buscarVariados(TIPOS_VARIADOS)
     ])
 
-    similares.value = a.status === 'fulfilled' ? a.value.slice(0, 10) : []
-    mismaMarca.value = b.status === 'fulfilled' ? b.value.slice(0, 10) : []
-    // Un mismo artículo suele estar en varios tipos de repuesto: no se repiten los del primer carrusel
-    const yaMostrados = new Set(similares.value.map(tarjeta => tarjeta.ref))
-    relacionados.value = c.status === 'fulfilled'
-        ? c.value.filter(tarjeta => !yaMostrados.has(tarjeta.ref)).slice(0, 10)
-        : []
+    similares.value = a.status === 'fulfilled' ? a.value.slice(0, 12) : []
+    mismaMarca.value = b.status === 'fulfilled' ? b.value.slice(0, 12) : []
+    relacionados.value = c.status === 'fulfilled' ? c.value.slice(0, 12) : []
     cargandoRecomendados.value = false
 }
 

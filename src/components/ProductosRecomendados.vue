@@ -1,13 +1,34 @@
 <template>
-    <!-- Carrusel de productos recomendados (estilo marketplace) -->
+    <!-- Carrusel de productos recomendados (estilo marketplace) con desplazamiento automático en bucle -->
     <section
         v-if="cargando || productos.length > 0"
         class="rec-seccion"
         :aria-label="titulo"
     >
-        <h2 class="rec-titulo">{{ titulo }}</h2>
+        <div class="rec-cabecera">
+            <h2 class="rec-titulo">{{ titulo }}</h2>
 
-        <div class="rec-contenedor">
+            <!-- Pausa del movimiento automático (accesibilidad) -->
+            <button
+                v-if="!cargando && animable"
+                type="button"
+                class="rec-pausa"
+                :aria-label="pausado ? $t('single-products.reanudar') : $t('single-products.pausar')"
+                :title="pausado ? $t('single-products.reanudar') : $t('single-products.pausar')"
+                @click="pausado = !pausado"
+            >
+                <i :class="pausado ? 'mdi mdi-play' : 'mdi mdi-pause'" />
+            </button>
+        </div>
+
+        <div
+            class="rec-contenedor"
+            @mouseenter="encima = true"
+            @mouseleave="encima = false"
+            @focusin="encima = true"
+            @focusout="encima = false"
+            @touchstart.passive="pausarTemporal(6000)"
+        >
             <button
                 v-show="!cargando && productos.length > 3"
                 type="button"
@@ -31,15 +52,18 @@
                     </div>
                 </template>
 
+                <!-- Las copias después de la primera solo sirven para que el bucle no tenga huecos -->
                 <router-link
-                    v-for="producto in productos"
+                    v-for="producto in lista"
                     v-else
-                    :key="producto.ref"
+                    :key="producto.clave"
                     :to="{ name: 'product-one', params: { id: producto.ref } }"
                     class="rec-tarjeta fx-tile"
+                    :aria-hidden="producto.copia > 0 ? 'true' : null"
+                    :tabindex="producto.copia > 0 ? -1 : null"
                 >
                     <div class="rec-imagen">
-                        <img :src="producto.img" :alt="producto.titulo" loading="lazy" />
+                        <img :src="producto.img" :alt="producto.copia > 0 ? '' : producto.titulo" loading="lazy" />
                     </div>
                     <div class="rec-info">
                         <span class="rec-marca">{{ producto.marca }}</span>
@@ -63,9 +87,9 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 
-defineProps({
+const props = defineProps({
     titulo: {
         type: String,
         required: true
@@ -80,13 +104,154 @@ defineProps({
     }
 })
 
+// Velocidad del desplazamiento automático (píxeles por segundo)
+const VELOCIDAD = 40
+
 const fila = ref(null)
 
-// Desplaza la fila casi un ancho completo hacia un lado
-function mover(direccion) {
-    if (!fila.value) return
-    fila.value.scrollBy({ left: direccion * fila.value.clientWidth * 0.85, behavior: 'smooth' })
+// Estado del movimiento automático
+const pausado = ref(false)
+const encima = ref(false)
+const copias = ref(1)
+
+// Quien prefiere menos movimiento no ve el desplazamiento automático
+const reducirMovimiento = typeof window !== 'undefined'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// Se mueve solo si hay suficientes productos para repetirlos en bucle
+const animable = computed(() => !reducirMovimiento && props.productos.length >= 4)
+
+// Productos repetidos las veces necesarias para que el bucle no deje huecos
+const lista = computed(() => {
+    const total = animable.value ? copias.value : 1
+    const resultado = []
+    for (let copia = 0; copia < total; copia++) {
+        props.productos.forEach(producto => {
+            resultado.push({ ...producto, copia, clave: `${producto.ref}-${copia}` })
+        })
+    }
+    return resultado
+})
+
+let cuadro = 0
+let ultimoTiempo = 0
+let posicion = 0
+let ultimaFijada = 0
+let anchoBucle = 0
+let pausaHasta = 0
+let enPantalla = false
+let observador = null
+
+function pausarTemporal(ms) {
+    pausaHasta = performance.now() + ms
 }
+
+// Mide cuánto ocupa una vuelta completa y cuántas copias hacen falta para cubrir la fila
+async function medir() {
+    if (!animable.value || props.cargando || !fila.value) return
+
+    copias.value = 1
+    await nextTick()
+
+    const tarjetas = fila.value.querySelectorAll('.rec-tarjeta')
+    if (tarjetas.length < 2) return
+
+    const ultima = tarjetas[tarjetas.length - 1]
+    const separacion = parseFloat(getComputedStyle(fila.value).columnGap) || 0
+    const anchoVuelta = ultima.offsetLeft + ultima.offsetWidth - tarjetas[0].offsetLeft + separacion
+
+    // Con (copias - 1) vueltas por encima del ancho visible el bucle siempre tiene a dónde avanzar
+    copias.value = Math.max(2, Math.ceil(fila.value.clientWidth / anchoVuelta) + 1)
+    await nextTick()
+
+    const total = props.productos.length
+    const todas = fila.value.querySelectorAll('.rec-tarjeta')
+    anchoBucle = todas[total] ? todas[total].offsetLeft - todas[0].offsetLeft : 0
+    posicion = fila.value.scrollLeft
+    ultimaFijada = fila.value.scrollLeft
+}
+
+// Un cuadro de animación: avanza la fila y vuelve al inicio cuando termina una vuelta
+function paso(tiempo) {
+    cuadro = requestAnimationFrame(paso)
+    const delta = Math.min(tiempo - ultimoTiempo, 64)
+    ultimoTiempo = tiempo
+
+    const el = fila.value
+    if (!el || !anchoBucle || !enPantalla) return
+
+    // Si la fila se movió por otro medio (flechas, rueda, dedo), se continúa desde ahí
+    if (Math.abs(el.scrollLeft - ultimaFijada) > 1.5) {
+        posicion = el.scrollLeft
+        ultimaFijada = el.scrollLeft
+        pausarTemporal(3000)
+    }
+
+    if (pausado.value || encima.value || performance.now() < pausaHasta) return
+
+    posicion += VELOCIDAD * delta / 1000
+
+    // Al terminar una vuelta se regresa a la misma posición de la primera copia (se ve igual)
+    if (posicion >= anchoBucle) {
+        posicion -= anchoBucle
+    }
+    el.scrollLeft = posicion
+    ultimaFijada = el.scrollLeft
+}
+
+// Desplaza la fila casi un ancho completo hacia un lado, también en bucle hacia atrás
+function mover(direccion) {
+    const el = fila.value
+    if (!el) return
+
+    pausarTemporal(4000)
+
+    // Cerca de un extremo se salta a la misma posición de la otra copia para poder seguir en bucle
+    if (anchoBucle) {
+        if (direccion < 0 && el.scrollLeft < el.clientWidth) {
+            el.scrollLeft += anchoBucle
+        } else if (direccion > 0 && el.scrollLeft >= anchoBucle) {
+            el.scrollLeft -= anchoBucle
+        }
+        posicion = el.scrollLeft
+        ultimaFijada = el.scrollLeft
+    }
+
+    el.scrollBy({ left: direccion * el.clientWidth * 0.85, behavior: 'smooth' })
+}
+
+// Reinicia las medidas cuando llegan los productos o cambia el ancho de la ventana
+watch(() => [props.cargando, props.productos.length], medir, { flush: 'post' })
+
+let temporizadorAjuste = null
+function alAjustar() {
+    clearTimeout(temporizadorAjuste)
+    temporizadorAjuste = setTimeout(medir, 250)
+}
+
+onMounted(() => {
+    medir()
+    window.addEventListener('resize', alAjustar)
+
+    // Solo se anima mientras la sección está a la vista
+    if (fila.value && 'IntersectionObserver' in window) {
+        observador = new IntersectionObserver(entradas => {
+            enPantalla = entradas[0].isIntersecting
+        })
+        observador.observe(fila.value)
+    } else {
+        enPantalla = true
+    }
+
+    cuadro = requestAnimationFrame(paso)
+})
+
+onBeforeUnmount(() => {
+    cancelAnimationFrame(cuadro)
+    window.removeEventListener('resize', alAjustar)
+    clearTimeout(temporizadorAjuste)
+    observador?.disconnect()
+})
 </script>
 
 <style scoped>
@@ -98,12 +263,41 @@ function mover(direccion) {
     font-family: 'Poppins', sans-serif;
 }
 
+.rec-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
 .rec-titulo {
-    margin: 0 0 18px;
+    margin: 0;
     font-size: clamp(18px, 1.6vw, 22px);
     font-weight: 600;
     color: #000000;
     letter-spacing: -.01em;
+}
+
+.rec-pausa {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #DDDDDD;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: #555555;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color .2s, color .2s;
+}
+
+.rec-pausa:hover {
+    border-color: #0080BB;
+    color: #0080BB;
 }
 
 .rec-contenedor {
@@ -114,7 +308,6 @@ function mover(direccion) {
     display: flex;
     gap: 14px;
     overflow-x: auto;
-    scroll-snap-type: x proximity;
     padding: 4px 2px 12px;
     scrollbar-width: none;
 }
@@ -126,7 +319,6 @@ function mover(direccion) {
 .rec-tarjeta {
     flex: none;
     width: clamp(160px, 15vw, 224px);
-    scroll-snap-align: start;
     border: 1px solid #EAEAEA;
     border-radius: 10px;
     background: #FFFFFF;

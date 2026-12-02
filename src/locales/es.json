@@ -214,6 +214,8 @@
         "mas-de": "Más productos de {marca}",
         "relacionados": "También te puede interesar",
         "anterior": "Anterior",
-        "siguiente": "Siguiente"
+        "siguiente": "Siguiente",
+        "pausar": "Pausar desplazamiento automático",
+        "reanudar": "Reanudar desplazamiento automático"
     }
 }
