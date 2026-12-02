@@ -523,3 +523,75 @@ img[alt="Formas"] {
   transform: scale(1.07);
   filter: drop-shadow(0 0 14px rgba(80, 90, 255, .8));
 }
+
+/* =====================================================================
+   EFX-08: Efecto al desplegar las opciones de los selectores
+   ===================================================================== */
+@keyframes fx-drop {
+  from { opacity: 0; transform: translateY(-12px) scale(.985); clip-path: inset(0 0 100% 0 round 8px); }
+  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 8px); }
+}
+
+@keyframes fx-item {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* El menú baja desde el selector como una cortina y proyecta una sombra suave */
+.select-filtros {
+  transform-origin: top center;
+}
+
+.select-filtros .v-list {
+  animation: fx-drop .4s cubic-bezier(.2, .8, .2, 1) both;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .55);
+  scrollbar-width: thin;
+  scrollbar-color: #FF4338 transparent;
+}
+
+.select-filtros .v-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.select-filtros .v-list::-webkit-scrollbar-thumb {
+  background: #FF4338;
+  border-radius: 8px;
+}
+
+/* Las opciones entran una tras otra (la primera hija es el espaciador del scroll virtual) */
+.select-filtros .v-list-item {
+  position: relative;
+  animation: fx-item .35s cubic-bezier(.2, .7, .2, 1) backwards;
+  transition: transform .2s, background-color .2s, box-shadow .2s;
+}
+
+.select-filtros .v-list-item:nth-child(2) { animation-delay: .04s; }
+.select-filtros .v-list-item:nth-child(3) { animation-delay: .07s; }
+.select-filtros .v-list-item:nth-child(4) { animation-delay: .10s; }
+.select-filtros .v-list-item:nth-child(5) { animation-delay: .13s; }
+.select-filtros .v-list-item:nth-child(6) { animation-delay: .16s; }
+.select-filtros .v-list-item:nth-child(7) { animation-delay: .19s; }
+.select-filtros .v-list-item:nth-child(8) { animation-delay: .22s; }
+.select-filtros .v-list-item:nth-child(9) { animation-delay: .25s; }
+.select-filtros .v-list-item:nth-child(10) { animation-delay: .28s; }
+.select-filtros .v-list-item:nth-child(11) { animation-delay: .31s; }
+.select-filtros .v-list-item:nth-child(12) { animation-delay: .34s; }
+.select-filtros .v-list-item:nth-child(n+13) { animation-delay: .37s; }
+
+/* Opción bajo el mouse: barra roja a la izquierda, fondo suave y desplazamiento */
+.select-filtros .v-list-item:hover {
+  transform: translateX(6px);
+  background-color: rgba(255, 67, 56, .1);
+  box-shadow: inset 4px 0 0 #FF4338;
+}
+
+/* Opción seleccionada: misma barra pero en azul de la marca */
+.select-filtros .v-list-item--active {
+  background-color: rgba(0, 128, 187, .1);
+  box-shadow: inset 4px 0 0 #0080BB;
+}
+
+/* El icono de la flecha gira al abrir */
+.filtros .v-field__append-inner .v-icon {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+}
