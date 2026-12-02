@@ -597,6 +597,7 @@
   <!-- Seccion Oportunidades -->
   <section
     id="oportunities"
+    class="relative"
   >
     <!-- Contenedor de contenido -->
     <div
@@ -611,15 +612,7 @@
       <img 
         :src="Formas" 
         alt="Formas"
-        class="!absolute !z-[2] scale-x-[-1]
-        2xl:!top-[2582px] 2xl:!left-[1550px]
-        xl:!top-[2025px] xl:!left-[995px]
-        max-[1024px]:!top-[2165px] max-[1024px]:!left-[725px] max-[1024px]:!w-[300px]
-        max-[820px]:!top-[3205px] max-[820px]:!left-[554px] max-[820px]:!w-[250px]
-        max-[768px]:!top-[3200px] max-[768px]:!left-[520px] max-[768px]:!w-[250px]
-        max-[500px]:!top-[3500px] max-[500px]:!left-[225px] max-[500px]:!w-[210px]
-        max-[400px]:!top-[2760px] max-[400px]:!left-[160px] max-[400px]:!w-[200px]
-        max-[350px]:!top-[2850px] max-[350px]:!left-[140px] max-[350px]:!w-[180px]"
+        class="fx-formas-home"
       >
 
       <!-- Subtitulo -->

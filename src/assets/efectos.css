@@ -835,3 +835,22 @@ body:has(.fx-producto-fondo) .v-application {
     height: 80px !important;
   }
 }
+
+/* =====================================================================
+   EFX-20: Formas decorativas de la sección final de la home
+   Se anclan a la esquina inferior derecha de la sección (antes llevaban
+   coordenadas fijas de la página y se desplazaban al cambiar el alto).
+   El ancho crece con la pantalla; la parte visible de la imagen es su
+   tercio inferior, por eso baja un 30 % de su ancho hacia el pie de página
+   ===================================================================== */
+.fx-formas-home {
+  --fx-formas-w: clamp(130px, 22vw, 356px);
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--fx-formas-w) * -0.3);
+  z-index: 2;
+  width: var(--fx-formas-w);
+  max-width: none;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
