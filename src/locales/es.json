@@ -96,7 +96,19 @@
             "terms": "Términos y condiciones",
             "cookie_settings": "Configurar cookies",
             "cookies_policy": "Política de cookies"
-        }
+        },
+        "description": "Catálogo de autopartes con información técnica de TecDoc para encontrar el repuesto exacto de su vehículo.",
+        "titles": {
+            "navigation": "Navegación",
+            "solutions": "Soluciones",
+            "legal": "Legal",
+            "contact": "Contacto"
+        },
+        "help": "¿No encuentra un repuesto? Escríbanos y le ayudamos a ubicarlo.",
+        "whatsapp": "WhatsApp",
+        "contact_form": "Formulario de contacto",
+        "rights": "Todos los derechos reservados.",
+        "back_to_top": "Volver arriba"
     },
     "buttons": {
         "why-fenix": "Buscar repuesto",
@@ -128,7 +140,7 @@
         "initial-text": "Tu tienda en línea experta en autopartes,\ndonde siempre encuentras el repuesto que necesitas.",
         "nav": {
             "search-auto-part": "Buscar autoparte",
-            "why-fenix":"¿Por qué Fenix?",
+            "why-fenix": "¿Por qué Fenix?",
             "sell-oportunities": "Oportunidades de venta"
         },
         "featured": {

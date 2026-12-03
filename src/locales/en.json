@@ -96,7 +96,19 @@
             "terms": "Terms and Conditions",
             "cookie_settings": "Cookie settings",
             "cookies_policy": "Cookie Policy"
-        }
+        },
+        "description": "Auto parts catalogue with TecDoc technical data to find the exact part for your vehicle.",
+        "titles": {
+            "navigation": "Navigation",
+            "solutions": "Solutions",
+            "legal": "Legal",
+            "contact": "Contact"
+        },
+        "help": "Can't find a part? Write to us and we'll help you find it.",
+        "whatsapp": "WhatsApp",
+        "contact_form": "Contact form",
+        "rights": "All rights reserved.",
+        "back_to_top": "Back to top"
     },
     "buttons": {
         "why-fenix": "Search spare part",
@@ -128,7 +140,7 @@
         "initial-text": "Your online expert in spare parts store,\nwhere you always find the spare part you need.",
         "nav": {
             "search-auto-part": "Search spare part",
-            "why-fenix":"Why Fenix?",
+            "why-fenix": "Why Fenix?",
             "sell-oportunities": "Sales Opportunities"
         },
         "featured": {
