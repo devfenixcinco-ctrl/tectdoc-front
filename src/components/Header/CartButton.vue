@@ -44,8 +44,35 @@
                 </div>
 
                 <template v-else>
+                    <!-- Marcar o desmarcar todos -->
+                    <div v-if="items.length > 1" class="mini-cart__todos">
+                        <label class="mini-cart__casilla">
+                            <input
+                                type="checkbox"
+                                :checked="todos"
+                                :indeterminate="algunos"
+                                @change="selectAll($event.target.checked)"
+                            >
+                            {{ $t('cart.select_all') }}
+                        </label>
+                        <span>{{ $t('cart.selected', { count: selectedItems.length, total: items.length }) }}</span>
+                    </div>
+
                     <ul class="mini-cart__lista">
-                        <li v-for="item in items" :key="`${item.brand}-${item.ref}`" class="mini-cart__item">
+                        <li
+                            v-for="item in items"
+                            :key="`${item.brand}-${item.ref}`"
+                            class="mini-cart__item"
+                            :class="{ 'mini-cart__item--fuera': !item.selected }"
+                        >
+                            <input
+                                type="checkbox"
+                                class="mini-cart__check"
+                                :checked="item.selected"
+                                :aria-label="$t('cart.select_item', { name: item.name || item.ref })"
+                                @change="setSelected(item, $event.target.checked)"
+                            >
+
                             <router-link :to="ficha(item)" class="mini-cart__imagen" @click="cerrar">
                                 <img :src="item.image || ImagenDefault" :alt="item.name || item.ref" loading="lazy">
                             </router-link>
@@ -79,9 +106,20 @@
                     </ul>
 
                     <div class="mini-cart__acciones">
-                        <router-link :to="{ name: 'quote' }" class="mini-cart__boton mini-cart__boton--principal" @click="cerrar">
-                            {{ $t('cart.request_quote') }}
+                        <router-link
+                            v-if="selectedItems.length > 0"
+                            :to="{ name: 'quote' }"
+                            class="mini-cart__boton mini-cart__boton--principal"
+                            @click="cerrar"
+                        >
+                            {{ $t('cart.request_selected', { count: selectedItems.length }) }}
                         </router-link>
+                        <template v-else>
+                            <p class="mini-cart__aviso">{{ $t('cart.none_selected') }}</p>
+                            <span class="mini-cart__boton mini-cart__boton--principal mini-cart__boton--inactivo" aria-disabled="true">
+                                {{ $t('cart.request_selected', { count: 0 }) }}
+                            </span>
+                        </template>
                         <router-link :to="{ name: 'cart' }" class="mini-cart__boton" @click="cerrar">
                             {{ $t('cart.view') }}
                         </router-link>
@@ -93,11 +131,20 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import ImagenDefault from '../../assets/images/default.jpg'
 import QuantityStepper from '../QuantityStepper.vue'
-import { MAX_QUANTITY, cartCount, cartItems, removeFromCart, setQuantity } from '../../services/cart'
+import {
+    MAX_QUANTITY,
+    cartCount,
+    cartItems,
+    removeFromCart,
+    selectAll,
+    selectedItems,
+    setQuantity,
+    setSelected
+} from '../../services/cart'
 
 defineProps({
     oscuro: {
@@ -108,6 +155,9 @@ defineProps({
 
 const items = cartItems
 const abierto = ref(false)
+
+const todos = computed(() => selectedItems.value.length === items.value.length)
+const algunos = computed(() => selectedItems.value.length > 0 && !todos.value)
 
 const ficha = (item) => `/product/${encodeURIComponent(item.id)}`
 
@@ -232,7 +282,7 @@ function cerrar() {
 
 .mini-cart__item {
     display: grid;
-    grid-template-columns: 56px 1fr auto;
+    grid-template-columns: auto 56px 1fr auto;
     align-items: start;
     gap: 12px;
     padding: 14px 0;
@@ -240,6 +290,64 @@ function cerrar() {
 
 .mini-cart__item + .mini-cart__item {
     border-top: 1px solid #EEEEEE;
+}
+
+/* Casillas de selección */
+.mini-cart__check,
+.mini-cart__casilla input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #FF4338;
+    cursor: pointer;
+}
+
+.mini-cart__check {
+    align-self: center;
+}
+
+.mini-cart__todos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 20px;
+    border-bottom: 1px solid #EEEEEE;
+    font-size: 12px;
+    color: #666666;
+}
+
+.mini-cart__casilla {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1A1A1A;
+    cursor: pointer;
+}
+
+/* Repuesto sin marcar: se queda en el carrito pero no se cotiza */
+.mini-cart__item--fuera .mini-cart__imagen,
+.mini-cart__item--fuera .mini-cart__nombre,
+.mini-cart__item--fuera .mini-cart__ref {
+    opacity: 0.5;
+}
+
+.mini-cart__aviso {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    color: #C62828;
+}
+
+.mini-cart__boton--inactivo,
+.mini-cart__boton--inactivo:hover {
+    border-color: #E0E0E0;
+    background: #E0E0E0;
+    color: #8A8A8A;
+    cursor: not-allowed;
 }
 
 .mini-cart__imagen {

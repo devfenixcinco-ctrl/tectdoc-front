@@ -85,7 +85,7 @@ import { api } from '../services/api'
 import { getAttribution } from '../services/attribution'
 import { clientConfig, clientId } from '../services/config'
 import { hasConsent } from '../services/cookieConsent'
-import { clearCart, ecommerceItems } from '../services/cart'
+import { ecommerceItems, removeQuoted } from '../services/cart'
 
 const props = defineProps({
     // Segmento preseleccionado (páginas por público): fabricante, distribuidor o taller
@@ -191,9 +191,9 @@ async function submit() {
             items: props.items?.length ? ecommerceItems(props.items) : null
         }))
 
-        // La solicitud ya lleva los repuestos: el carrito queda vacío
+        // Los repuestos cotizados salen del carrito; los que no se marcaron se quedan
         if (props.items?.length) {
-            clearCart()
+            removeQuoted(props.items)
         }
         router.push({ name: 'thanks' })
     } catch (e) {

@@ -7,7 +7,8 @@ import { trackEvent } from './analytics'
 // formulario, que llega a HubSpot con la lista de repuestos.
 //
 // Se guarda en el navegador (localStorage), así se mantiene al volver al sitio, y se
-// sincroniza entre pestañas. Los eventos siguen el comercio electrónico de GA4
+// sincroniza entre pestañas. Cada repuesto tiene una casilla ("selected"): solo los marcados
+// van en la solicitud, y al enviarla salen del carrito; los demás se quedan guardados. Los eventos siguen el comercio electrónico de GA4
 // (add_to_cart, remove_from_cart, view_cart, begin_checkout, purchase) sin valor ni moneda.
 
 const KEY = 'fenix_cart'
@@ -19,7 +20,12 @@ const state = reactive({ items: load() })
 function load() {
   try {
     const items = JSON.parse(localStorage.getItem(KEY))
-    return Array.isArray(items) ? items.filter((item) => item?.ref && item.quantity > 0) : []
+    return Array.isArray(items)
+      ? items
+        .filter((item) => item?.ref && item.quantity > 0)
+        // Los guardados antes de existir la casilla se toman como marcados
+        .map((item) => ({ ...item, selected: item.selected !== false }))
+      : []
   } catch {
     return []
   }
@@ -56,6 +62,9 @@ function track(event, items) {
 
 export const cartItems = computed(() => state.items)
 
+// Repuestos marcados para cotizar
+export const selectedItems = computed(() => state.items.filter((item) => item.selected))
+
 // Total de unidades, para el contador del encabezado
 export const cartCount = computed(() => state.items.reduce((total, item) => total + item.quantity, 0))
 
@@ -70,6 +79,8 @@ export function addToCart(product, quantity = 1) {
 
   if (existing) {
     existing.quantity = clampQuantity(existing.quantity + amount)
+    // Si lo vuelve a agregar es porque lo quiere cotizar
+    existing.selected = true
   } else {
     if (state.items.length >= MAX_ITEMS) {
       return false
@@ -83,6 +94,7 @@ export function addToCart(product, quantity = 1) {
       brand: product.brand || '',
       image: product.image || '',
       quantity: amount,
+      selected: true,
     })
   }
 
@@ -110,13 +122,36 @@ export function removeFromCart(item) {
   }
 }
 
-export function clearCart() {
-  state.items = []
+export function setSelected(item, selected) {
+  const target = state.items.find((entry) => entry === item)
+
+  if (target) {
+    target.selected = Boolean(selected)
+    save()
+  }
+}
+
+// Marca o desmarca todos los repuestos
+export function selectAll(selected) {
+  state.items.forEach((item) => {
+    item.selected = Boolean(selected)
+  })
   save()
 }
 
-export function trackCartEvent(event) {
-  if (state.items.length > 0) {
-    track(event, state.items)
+// Quita del carrito los repuestos que ya se enviaron en una solicitud. Los que quedan se
+// vuelven a marcar, listos para una próxima cotización
+export function removeQuoted(items) {
+  const quoted = new Set(items.map((item) => `${item.brand}|${item.ref}`))
+
+  state.items = state.items
+    .filter((item) => !quoted.has(`${item.brand}|${item.ref}`))
+    .map((item) => ({ ...item, selected: true }))
+  save()
+}
+
+export function trackCartEvent(event, items = state.items) {
+  if (items.length > 0) {
+    track(event, items)
   }
 }

@@ -24,8 +24,35 @@
                 </v-btn>
             </div>
 
-            <ul v-else class="carrito-items">
-                <li v-for="item in items" :key="`${item.brand}-${item.ref}`" class="carrito-item">
+            <!-- Marcar o desmarcar todos -->
+            <div v-if="items.length > 1" class="carrito-todos">
+                <label class="carrito-casilla">
+                    <input
+                        type="checkbox"
+                        :checked="todos"
+                        :indeterminate="algunos"
+                        @change="selectAll($event.target.checked)"
+                    >
+                    {{ $t('cart.select_all') }}
+                </label>
+                <span>{{ $t('cart.selected', { count: selectedItems.length, total: items.length }) }}</span>
+            </div>
+
+            <ul v-if="items.length > 0" class="carrito-items">
+                <li
+                    v-for="item in items"
+                    :key="`${item.brand}-${item.ref}`"
+                    class="carrito-item"
+                    :class="{ 'carrito-item--fuera': !item.selected }"
+                >
+                    <input
+                        type="checkbox"
+                        class="carrito-check"
+                        :checked="item.selected"
+                        :aria-label="$t('cart.select_item', { name: item.name || item.ref })"
+                        @change="setSelected(item, $event.target.checked)"
+                    >
+
                     <router-link :to="`/product/${encodeURIComponent(item.id)}`" class="carrito-imagen">
                         <img :src="item.image || ImagenDefault" :alt="item.name || item.ref" loading="lazy">
                     </router-link>
@@ -64,16 +91,18 @@
         <!-- Resumen -->
         <aside v-if="items.length > 0" class="fx-card carrito-resumen">
             <h2>{{ $t('cart.summary') }}</h2>
-            <p class="carrito-total">{{ $t('cart.units', { count: cartCount }, cartCount) }}</p>
+            <p class="carrito-total">{{ $t('cart.units_selected', { count: unidades }, unidades) }}</p>
+            <p v-if="selectedItems.length === 0" class="carrito-aviso">{{ $t('cart.none_selected') }}</p>
             <p class="carrito-nota">{{ $t('cart.note', { company: empresa }) }}</p>
 
             <v-btn
                 :to="{ name: 'quote' }"
+                :disabled="selectedItems.length === 0"
                 variant="flat"
                 block
                 class="fx-btn carrito-boton !bg-[#FF4338] !text-white !normal-case !font-poppins"
             >
-                {{ $t('cart.request_quote') }}
+                {{ $t('cart.request_selected', { count: selectedItems.length }) }}
             </v-btn>
             <v-btn
                 :to="{ name: 'catalogo' }"
@@ -96,11 +125,25 @@ import Header from '../components/sections/Header.vue'
 import Footer from '../components/sections/Footer.vue'
 import ImagenDefault from '../assets/images/default.jpg'
 import QuantityStepper from '../components/QuantityStepper.vue'
-import { MAX_QUANTITY, cartCount, cartItems, removeFromCart, setQuantity, trackCartEvent } from '../services/cart'
+import {
+    MAX_QUANTITY,
+    cartItems,
+    removeFromCart,
+    selectAll,
+    selectedItems,
+    setQuantity,
+    setSelected,
+    trackCartEvent
+} from '../services/cart'
 import { clientConfig } from '../services/config'
 
 const items = cartItems
 const empresa = computed(() => clientConfig.footer?.company || clientConfig.name || '')
+
+const todos = computed(() => selectedItems.value.length === items.value.length)
+const algunos = computed(() => selectedItems.value.length > 0 && !todos.value)
+// Unidades de los repuestos marcados, las que van en la solicitud
+const unidades = computed(() => selectedItems.value.reduce((total, item) => total + item.quantity, 0))
 
 onMounted(() => trackCartEvent('view_cart'))
 </script>
@@ -182,11 +225,54 @@ onMounted(() => trackCartEvent('view_cart'))
 
 .carrito-item {
     display: grid;
-    grid-template-columns: 72px 1fr auto auto;
+    grid-template-columns: auto 72px 1fr auto auto;
     align-items: center;
     gap: 16px;
     padding: 16px 0;
     border-top: 1px solid #EEEEEE;
+}
+
+/* Casillas de selección */
+.carrito-check,
+.carrito-casilla input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #FF4338;
+    cursor: pointer;
+}
+
+.carrito-todos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 0 14px;
+    font-size: 14px;
+    color: #666666;
+}
+
+.carrito-casilla {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    color: #1A1A1A;
+    cursor: pointer;
+}
+
+/* Repuesto sin marcar: se queda en el carrito pero no se cotiza */
+.carrito-item--fuera .carrito-imagen,
+.carrito-item--fuera .carrito-datos {
+    opacity: 0.5;
+}
+
+.carrito-aviso {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #C62828;
 }
 
 .carrito-imagen {
@@ -247,7 +333,7 @@ onMounted(() => trackCartEvent('view_cart'))
 
 @media (max-width: 767px) {
     .carrito-item {
-        grid-template-columns: 64px 1fr auto;
+        grid-template-columns: auto 64px 1fr auto;
         gap: 12px;
     }
 
@@ -258,7 +344,7 @@ onMounted(() => trackCartEvent('view_cart'))
 
     /* La cantidad pasa a su propia fila, bajo los datos del repuesto */
     .carrito-cantidad {
-        grid-column: 2 / 3;
+        grid-column: 3 / 4;
         grid-row: 2;
     }
 

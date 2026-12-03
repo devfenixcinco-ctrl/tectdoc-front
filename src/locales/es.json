@@ -226,7 +226,7 @@
     },
     "cart": {
         "title": "Carrito de cotización",
-        "intro": "Estos son los repuestos que quiere cotizar. Ajuste las cantidades y envíe la solicitud.",
+        "intro": "Marque los repuestos que quiere cotizar, ajuste las cantidades y envíe la solicitud. Los que no marque se quedan guardados en el carrito.",
         "empty": "Su carrito está vacío. Busque un repuesto en el catálogo y agréguelo para cotizarlo.",
         "browse": "Ir al catálogo",
         "ref": "Ref.",
@@ -244,11 +244,17 @@
         "full": "Su carrito ya tiene el máximo de repuestos.",
         "view": "Ver carrito",
         "close": "Cerrar",
+        "select_all": "Seleccionar todos",
+        "selected": "{count} de {total} seleccionados",
+        "select_item": "Incluir {name} en la cotización",
+        "units_selected": "{count} unidad a cotizar | {count} unidades a cotizar",
+        "request_selected": "Solicitar cotización ({count})",
+        "none_selected": "Marque al menos un repuesto para cotizar.",
         "header_label": "Carrito de cotización, vacío | Carrito de cotización, {count} unidad | Carrito de cotización, {count} unidades"
     },
     "quote": {
         "title": "Solicitar cotización",
-        "intro": "Déjenos sus datos y un asesor de {company} le enviará la cotización de los repuestos de su carrito.",
+        "intro": "Déjenos sus datos y un asesor de {company} le enviará la cotización de los repuestos que marcó en su carrito.",
         "summary": "Repuestos a cotizar",
         "edit_cart": "Editar carrito"
     },

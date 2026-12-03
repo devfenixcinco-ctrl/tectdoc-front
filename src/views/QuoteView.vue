@@ -5,7 +5,7 @@
         </div>
     </section>
 
-    <!-- Solicitud de cotización: formulario de contacto con los repuestos del carrito -->
+    <!-- Solicitud de cotización: formulario de contacto con los repuestos marcados en el carrito -->
     <section v-if="items.length > 0" class="solicitud">
         <article class="fx-card solicitud-formulario">
             <h1 class="solicitud-titulo">{{ $t('quote.title') }}</h1>
@@ -43,21 +43,21 @@ import { useRouter } from 'vue-router'
 import Header from '../components/sections/Header.vue'
 import Footer from '../components/sections/Footer.vue'
 import ContactForm from '../components/ContactForm.vue'
-import { cartItems, trackCartEvent } from '../services/cart'
+import { selectedItems, trackCartEvent } from '../services/cart'
 import { clientConfig } from '../services/config'
 
 const router = useRouter()
-const items = cartItems
+const items = selectedItems
 const empresa = computed(() => clientConfig.footer?.company || clientConfig.name || '')
 
 onMounted(() => {
-    // Sin repuestos no hay nada que cotizar: vuelve al carrito (que muestra cómo llenarlo)
+    // Sin repuestos marcados no hay nada que cotizar: vuelve al carrito para elegirlos
     if (items.value.length === 0) {
         router.replace({ name: 'cart' })
         return
     }
 
-    trackCartEvent('begin_checkout')
+    trackCartEvent('begin_checkout', items.value)
 })
 </script>
 

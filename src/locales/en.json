@@ -226,7 +226,7 @@
     },
     "cart": {
         "title": "Quote cart",
-        "intro": "These are the parts you want a quote for. Adjust the quantities and send the request.",
+        "intro": "Check the parts you want a quote for, adjust the quantities and send the request. Unchecked parts stay saved in your cart.",
         "empty": "Your cart is empty. Find a part in the catalog and add it to get a quote.",
         "browse": "Go to the catalog",
         "ref": "Ref.",
@@ -244,11 +244,17 @@
         "full": "Your cart already has the maximum number of parts.",
         "view": "View cart",
         "close": "Close",
+        "select_all": "Select all",
+        "selected": "{count} of {total} selected",
+        "select_item": "Include {name} in the quote",
+        "units_selected": "{count} unit to quote | {count} units to quote",
+        "request_selected": "Request quote ({count})",
+        "none_selected": "Check at least one part to request a quote.",
         "header_label": "Quote cart, empty | Quote cart, {count} unit | Quote cart, {count} units"
     },
     "quote": {
         "title": "Request a quote",
-        "intro": "Leave us your details and a {company} advisor will send you a quote for the parts in your cart.",
+        "intro": "Leave us your details and a {company} advisor will send you a quote for the parts you checked in your cart.",
         "summary": "Parts to quote",
         "edit_cart": "Edit cart"
     },
