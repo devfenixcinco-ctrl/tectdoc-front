@@ -231,6 +231,8 @@
         "browse": "Ir al catálogo",
         "ref": "Ref.",
         "quantity": "Cantidad",
+        "decrease": "Disminuir cantidad",
+        "increase": "Aumentar cantidad",
         "remove": "Quitar {name} del carrito",
         "summary": "Resumen",
         "units": "{count} unidad | {count} unidades",
@@ -251,7 +253,7 @@
     },
     "single-products": {
         "cotizar-titulo": "¿Necesita este repuesto?",
-        "cotizar-texto": "Cotícelo sin compromiso: un asesor de {company} le confirma disponibilidad, precio y tiempo de entrega con distribuidores confiables.",
+        "cotizar-texto": "Agréguelo al carrito y un asesor de {company} le confirma precio, disponibilidad y tiempo de entrega.",
         "cotizar-whatsapp": "Cotizar por WhatsApp",
         "cotizar-mensaje": "Hola, quiero cotizar el repuesto {nombre}, referencia {ref} de {marca}.",
         "datos-titulo": "Información técnica oficial.",

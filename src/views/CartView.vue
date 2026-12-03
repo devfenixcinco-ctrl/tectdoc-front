@@ -41,16 +41,11 @@
                     </div>
 
                     <div class="carrito-cantidad">
-                        <v-number-input
+                        <QuantityStepper
+                            class="stepper--sm"
                             :model-value="item.quantity"
-                            :min="1"
                             :max="MAX_QUANTITY"
                             :label="$t('cart.quantity')"
-                            control-variant="split"
-                            density="compact"
-                            variant="outlined"
-                            hide-details
-                            inset
                             @update:model-value="setQuantity(item, $event)"
                         />
                     </div>
@@ -100,6 +95,7 @@ import { computed, onMounted } from 'vue'
 import Header from '../components/sections/Header.vue'
 import Footer from '../components/sections/Footer.vue'
 import ImagenDefault from '../assets/images/default.jpg'
+import QuantityStepper from '../components/QuantityStepper.vue'
 import { MAX_QUANTITY, cartCount, cartItems, removeFromCart, setQuantity, trackCartEvent } from '../services/cart'
 import { clientConfig } from '../services/config'
 
@@ -186,7 +182,7 @@ onMounted(() => trackCartEvent('view_cart'))
 
 .carrito-item {
     display: grid;
-    grid-template-columns: 72px 1fr 150px auto;
+    grid-template-columns: 72px 1fr auto auto;
     align-items: center;
     gap: 16px;
     padding: 16px 0;
@@ -264,7 +260,6 @@ onMounted(() => trackCartEvent('view_cart'))
     .carrito-cantidad {
         grid-column: 2 / 3;
         grid-row: 2;
-        max-width: 150px;
     }
 
     .carrito-resumen {

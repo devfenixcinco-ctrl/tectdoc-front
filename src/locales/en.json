@@ -231,6 +231,8 @@
         "browse": "Go to the catalog",
         "ref": "Ref.",
         "quantity": "Quantity",
+        "decrease": "Decrease quantity",
+        "increase": "Increase quantity",
         "remove": "Remove {name} from the cart",
         "summary": "Summary",
         "units": "{count} unit | {count} units",
@@ -251,7 +253,7 @@
     },
     "single-products": {
         "cotizar-titulo": "Need this part?",
-        "cotizar-texto": "Get a free quote: a {company} advisor will confirm availability, price and delivery time with trusted distributors.",
+        "cotizar-texto": "Add it to the cart and a {company} advisor will confirm price, availability and delivery time.",
         "cotizar-whatsapp": "Get a quote on WhatsApp",
         "cotizar-mensaje": "Hello, I would like a quote for the part {nombre}, reference {ref} by {marca}.",
         "datos-titulo": "Official technical data.",

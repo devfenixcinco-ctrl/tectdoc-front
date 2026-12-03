@@ -9,7 +9,7 @@ import { aliases } from 'vuetify/iconsets/mdi'
 // Mantiene las mismas clases ("mdi mdi-star", y los íconos de Vuetify), así que las
 // plantillas no cambian. Los íconos se detectan al compilar buscando "mdi-..." en src/
 // y en los alias internos de Vuetify; al agregar uno nuevo basta con volver a compilar
-// (en desarrollo, reiniciar `npm run dev`).
+// (en desarrollo se regenera solo al guardar el archivo).
 
 const ID = 'virtual:mdi-icons.css'
 const RESOLVED_ID = '\0' + ID
@@ -54,13 +54,31 @@ function buildCss(srcDir) {
 }
 
 export default function mdiIcons({ srcDir = 'src' } = {}) {
+  // Íconos incluidos en el CSS servido, para saber si un cambio agrega uno nuevo
+  let served = ''
+
   return {
     name: 'mdi-icons',
     resolveId(id) {
       return id === ID ? RESOLVED_ID : null
     },
     load(id) {
-      return id === RESOLVED_ID ? buildCss(srcDir) : null
+      if (id !== RESOLVED_ID) return null
+      served = usedIcons(srcDir).join(',')
+      return buildCss(srcDir)
+    },
+    // En desarrollo: si al guardar un archivo aparece un ícono nuevo, se regenera el CSS
+    // sin reiniciar el servidor (antes se veía un cuadrado en lugar del ícono)
+    handleHotUpdate({ file, server, modules }) {
+      if (!['.vue', '.js', '.ts'].includes(extname(file)) || usedIcons(srcDir).join(',') === served) {
+        return
+      }
+
+      const mod = server.moduleGraph.getModuleById(RESOLVED_ID)
+      if (!mod) return
+
+      server.moduleGraph.invalidateModule(mod)
+      return [...modules, mod]
     }
   }
 }

@@ -79,52 +79,50 @@
                  pago). El repuesto se agrega al carrito de cotización o se cotiza por WhatsApp -->
             <aside v-if="producto" class="ficha-compra">
                 <div class="ficha-compra-caja">
-                    <div class="ficha-compra-bloque">
-                        <i class="mdi mdi-file-document-edit-outline ficha-icono-verde" />
-                        <div>
-                            <p class="ficha-verde">{{ $t('single-products.cotizar-titulo') }}</p>
-                            <p class="ficha-gris">{{ $t('single-products.cotizar-texto', { company: empresa }) }}</p>
-                        </div>
+                    <div>
+                        <p class="ficha-compra-titulo">{{ $t('single-products.cotizar-titulo') }}</p>
+                        <p class="ficha-gris">{{ $t('single-products.cotizar-texto', { company: empresa }) }}</p>
                     </div>
 
-                    <v-number-input
-                        v-model="cantidad"
-                        :min="1"
-                        :max="MAX_QUANTITY"
-                        :label="$t('cart.quantity')"
-                        control-variant="split"
-                        density="compact"
-                        variant="outlined"
-                        hide-details
-                        inset
-                    />
-
-                    <v-btn
-                        variant="flat"
-                        prepend-icon="mdi-cart-plus"
-                        class="fx-btn ficha-boton !font-poppins !font-medium !normal-case !bg-[#FF4338] !text-[#FFFFFF]"
-                        @click="agregarAlCarrito"
-                    >
-                        {{ $t('cart.add') }}
-                    </v-btn>
+                    <!-- Cantidad y botón en la misma fila -->
+                    <div class="ficha-agregar">
+                        <QuantityStepper v-model="cantidad" :max="MAX_QUANTITY" :label="$t('cart.quantity')" />
+                        <v-btn
+                            variant="flat"
+                            prepend-icon="mdi-cart-plus"
+                            class="fx-btn ficha-boton ficha-boton-carrito"
+                            @click="agregarAlCarrito"
+                        >
+                            {{ $t('cart.add') }}
+                        </v-btn>
+                    </div>
 
                     <!-- Confirmación con acceso al carrito -->
-                    <p v-if="agregado" class="ficha-agregado" role="status">
-                        <i :class="['mdi', agregado === 'lleno' ? 'mdi-alert-circle' : 'mdi-check-circle']" aria-hidden="true" />
-                        {{ $t(agregado === 'lleno' ? 'cart.full' : 'cart.added') }}
-                        <router-link :to="{ name: 'cart' }">{{ $t('cart.view') }}</router-link>
-                    </p>
+                    <Transition name="ficha-aviso">
+                        <p
+                            v-if="agregado"
+                            :key="avisoId"
+                            class="ficha-agregado"
+                            :class="{ 'ficha-agregado--lleno': agregado === 'lleno' }"
+                            role="status"
+                        >
+                            <i :class="['mdi', agregado === 'lleno' ? 'mdi-alert-circle' : 'mdi-check-circle']" aria-hidden="true" />
+                            <span>{{ $t(agregado === 'lleno' ? 'cart.full' : 'cart.added') }}</span>
+                            <router-link :to="{ name: 'cart' }">{{ $t('cart.view') }}</router-link>
+                        </p>
+                    </Transition>
 
+                    <!-- Alternativa: cotizar al instante por WhatsApp -->
                     <v-btn
                         v-if="whatsappCotizacion"
                         :href="whatsappCotizacion"
                         target="_blank"
                         rel="noopener"
                         variant="outlined"
-                        prepend-icon="mdi-whatsapp"
-                        class="fx-btn ficha-boton !font-poppins !font-medium !normal-case !text-[#FF4338]"
+                        class="fx-btn ficha-boton ficha-boton-whatsapp"
                         @click="trackEvent('click_whatsapp', { page: route.name })"
                     >
+                        <i class="mdi mdi-whatsapp" aria-hidden="true" />
                         {{ $t('single-products.cotizar-whatsapp') }}
                     </v-btn>
 
@@ -220,6 +218,7 @@ import NotFoundView from './NotFoundView.vue'
 import { trackEvent } from '../services/analytics'
 import { clientConfig } from '../services/config'
 import { MAX_QUANTITY, addToCart } from '../services/cart'
+import QuantityStepper from '../components/QuantityStepper.vue'
 
 import Header from '../components/sections/Header.vue'
 import Footer from '../components/sections/Footer.vue'
@@ -260,6 +259,8 @@ const empresa = computed(() => clientConfig.footer?.company || clientConfig.name
 // Carrito de cotización: cantidad elegida y confirmación ('ok' o 'lleno') tras agregar
 const cantidad = ref(1)
 const agregado = ref(null)
+// Cambia en cada clic para repetir la animación del aviso
+const avisoId = ref(0)
 
 function agregarAlCarrito() {
     const p = producto.value
@@ -273,6 +274,7 @@ function agregarAlCarrito() {
     }, cantidad.value)
 
     agregado.value = ok ? 'ok' : 'lleno'
+    avisoId.value++
     cantidad.value = 1
 }
 
@@ -672,7 +674,7 @@ onMounted(async () => {
 
 /* Caja de compra */
 .ficha-compra {
-    flex: 0 1 340px;
+    flex: 0 1 360px;
     min-width: 280px;
     padding: 20px 24px 24px 0;
     box-sizing: border-box;
@@ -687,23 +689,11 @@ onMounted(async () => {
     gap: 14px;
 }
 
-.ficha-compra-bloque {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-}
-
-.ficha-icono-verde {
-    font-size: 26px;
-    color: #0A8F54;
-    line-height: 1;
-}
-
-.ficha-verde {
+.ficha-compra-titulo {
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
-    color: #0A8F54;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1A1A1A;
 }
 
 .ficha-gris {
@@ -713,24 +703,80 @@ onMounted(async () => {
     color: #666666;
 }
 
+.ficha-agregar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Si no cabe junto a la cantidad, el botón pasa debajo a todo el ancho */
+.ficha-boton.ficha-boton-carrito {
+    flex: 1 1 auto;
+    width: auto !important;
+    padding: 0 14px !important;
+    font-size: 14px !important;
+    background: #FF4338 !important;
+    color: #FFFFFF !important;
+}
+
+.ficha-boton-carrito :deep(.v-btn__prepend) {
+    margin-inline-end: 6px;
+}
+
+.ficha-boton-whatsapp {
+    gap: 8px;
+    border-color: #D0D0D0 !important;
+    color: #1A1A1A !important;
+}
+
+.ficha-boton-whatsapp .mdi-whatsapp {
+    font-size: 20px;
+    color: #25D366;
+}
+
 .ficha-agregado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
     margin: 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #E8F6EE;
     font-size: 13px;
-    line-height: 1.5;
-    color: #0A8F54;
+    line-height: 1.4;
+    color: #0A6B40;
+}
+
+.ficha-agregado--lleno {
+    background: #FDF1E6;
+    color: #9A4B00;
 }
 
 .ficha-agregado a {
-    margin-left: 4px;
+    margin-left: auto;
     font-weight: 600;
     color: #0080BB;
+}
+
+.ficha-aviso-enter-active {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ficha-aviso-enter-from {
+    opacity: 0;
+    transform: translateY(-4px);
 }
 
 .ficha-boton {
     width: 100%;
     height: 44px !important;
     border-radius: 6px !important;
-    font-size: 16px !important;
+    font-family: 'Poppins', sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
 }
 
 .ficha-confianza {
