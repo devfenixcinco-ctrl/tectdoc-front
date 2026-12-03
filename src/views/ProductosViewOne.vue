@@ -75,75 +75,60 @@
                 </template>
             </div>
 
-            <!-- Caja de compra -->
+            <!-- Caja de cotización: el sitio es un catálogo sin venta directa (no hay carrito
+                 ni pago), así que el repuesto se cotiza con un asesor por WhatsApp o formulario -->
             <aside v-if="producto" class="ficha-compra">
                 <div class="ficha-compra-caja">
                     <div class="ficha-compra-bloque">
-                        <i class="mdi mdi-truck-delivery-outline ficha-icono-verde" />
+                        <i class="mdi mdi-file-document-edit-outline ficha-icono-verde" />
                         <div>
-                            <p class="ficha-verde">{{ $t('single-products.entrega-estimada-title') }}</p>
-                            <p class="ficha-gris">
-                                {{ $t('single-products.entrega-estimada-subtitle', {
-                                    initialDayName: dayNameTresDias,
-                                    initialDay: dayNumberTresDias,
-                                    initialMonth: monthNameTresDias,
-                                    finalDayName: dayNameCincoDias,
-                                    finalDay: dayNumberCincoDias,
-                                    finalMonth: monthNameCincoDias
-                                }) }}
-                            </p>
+                            <p class="ficha-verde">{{ $t('single-products.cotizar-titulo') }}</p>
+                            <p class="ficha-gris">{{ $t('single-products.cotizar-texto', { company: empresa }) }}</p>
                         </div>
                     </div>
 
-                    <!-- Seleccionar cantidad -->
-                    <SelectNumber />
+                    <v-btn
+                        v-if="whatsappCotizacion"
+                        :href="whatsappCotizacion"
+                        target="_blank"
+                        rel="noopener"
+                        variant="flat"
+                        prepend-icon="mdi-whatsapp"
+                        class="fx-btn ficha-boton !font-poppins !font-medium !normal-case !bg-[#FF4338] !text-[#FFFFFF]"
+                        @click="trackEvent('click_whatsapp', { page: route.name })"
+                    >
+                        {{ $t('single-products.cotizar-whatsapp') }}
+                    </v-btn>
 
-                    <!-- Boton de comprar -->
-                    <ButtonGeneral
-                        variante="tonal"
-                        class="ficha-boton !font-poppins !font-medium !normal-case !bg-[#FF4338] !text-[#FFFFFF]"
-                        :label="$t('buttons.buy')"
-                    />
-
-                    <!-- Boton de agregar al carrito -->
-                    <ButtonGeneral
-                        variante="outlined"
-                        class="ficha-boton !font-poppins !font-medium !normal-case !text-[#FF4338]"
-                        :label="$t('buttons.products')"
-                    />
-
-                    <!-- Botones de compartir y guardar -->
-                    <div class="ficha-acciones">
-                        <LittleButton
-                            icon_line="mdi mdi-share-outline"
-                            icon_fill="mdi mdi-share"
-                            :selectable="false"
-                        />
-                        <LittleButton
-                            icon_line="mdi mdi-cards-heart-outline"
-                            icon_fill="mdi mdi-cards-heart"
-                            :selectable="true"
-                        />
-                    </div>
+                    <v-btn
+                        :to="{ name: 'contact' }"
+                        variant="outlined"
+                        class="fx-btn ficha-boton !font-poppins !font-medium !normal-case !text-[#FF4338]"
+                    >
+                        {{ $t('single-products.cotizar-formulario') }}
+                    </v-btn>
 
                     <ul class="ficha-confianza">
                         <li>
-                            <i class="mdi mdi-shield-check-outline" />
+                            <i class="mdi mdi-database-check-outline" />
                             <span>
-                                <strong>{{ $t('single-products.texto-protegida-inicio') }}</strong>
-                                {{ $t('single-products.texto-protegida-final') }}
+                                <strong>{{ $t('single-products.datos-titulo') }}</strong>
+                                {{ $t('single-products.datos-texto') }}
                             </span>
                         </li>
                         <li>
-                            <i class="mdi mdi-clock-check-outline" />
+                            <i class="mdi mdi-car-cog" />
                             <span>
-                                <strong>{{ $t('single-products.garantia-title') }}</strong>
-                                {{ $t('single-products.garantia-subtitle') }}
+                                <strong>{{ $t('single-products.revise-titulo') }}</strong>
+                                {{ $t('single-products.revise-texto') }}
                             </span>
                         </li>
                         <li>
-                            <i class="mdi mdi-storefront-outline" />
-                            <span>{{ $t('single-products.observaciones-subtitle') }}</span>
+                            <i class="mdi mdi-handshake-outline" />
+                            <span>
+                                <strong>{{ $t('single-products.proveedores-titulo') }}</strong>
+                                {{ $t('single-products.proveedores-texto') }}
+                            </span>
                         </li>
                     </ul>
                 </div>
@@ -213,11 +198,11 @@ import { tecdoc } from '../services/tecdoc'
 import { setPageTitle } from '../services/pageTracking'
 import NotFoundView from './NotFoundView.vue'
 import { trackEvent } from '../services/analytics'
+import { clientConfig } from '../services/config'
 
 import Header from '../components/sections/Header.vue'
 import Footer from '../components/sections/Footer.vue'
 
-import LittleButton from '../components/LittleButtonsProduct.vue'
 import ProductosRecomendados from '../components/ProductosRecomendados.vue'
 import { aTarjeta } from '../services/productCards'
 
@@ -225,14 +210,12 @@ import ImagenDefault from '../assets/images/default.jpg'
 
 import PageLoader from '../components/PageLoader.vue'
 
-import SelectNumber from '../components/SelectNumber.vue'
-import ButtonGeneral from '../components/ButtonGeneral.vue'
 
 import { useRoute } from 'vue-router'
 
 import { useI18n } from 'vue-i18n'
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 
 const route = useRoute()
 
@@ -249,6 +232,27 @@ const notFound = ref(false)
 
 // Producto que se está mostrando
 const producto = computed(() => infoProduct.value[0] || null)
+
+// Nombre del cliente para los textos de la caja de cotización
+const empresa = computed(() => clientConfig.footer?.company || clientConfig.name || '')
+
+// Cotización por WhatsApp con el nombre, la referencia y la marca del repuesto ya escritos.
+// Sin número configurado queda solo el formulario.
+const whatsappCotizacion = computed(() => {
+    const numero = String(clientConfig.whatsapp || '').replace(/\D/g, '')
+
+    if (!numero || !producto.value) {
+        return null
+    }
+
+    const mensaje = t('single-products.cotizar-mensaje', {
+        nombre: producto.value.name,
+        ref: producto.value.partNumber,
+        marca: producto.value.fabriName
+    })
+
+    return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`
+})
 
 // Imagen que se ve en grande dentro de la galería
 const imagenActiva = ref(0)
@@ -423,34 +427,6 @@ async function getRecomendados() {
     relacionados.value = c.status === 'fulfilled' ? c.value.slice(0, 12) : []
     cargandoRecomendados.value = false
 }
-
-// Cálculo de las fechas para la entrega estimada
-const fechaHoy = ref(new Date())
-
-const fechaTresDias = ref(new Date(fechaHoy.value))
-fechaTresDias.value.setDate(fechaTresDias.value.getDate() + 3)
-
-const fechaCincoDias = ref(new Date(fechaHoy.value))
-fechaCincoDias.value.setDate(fechaCincoDias.value.getDate() + 5)
-
-const dayNumberTresDias = fechaTresDias.value.getDate()
-const dayNumberCincoDias = fechaCincoDias.value.getDate()
-
-const dayNameTresDias = computed(() =>
-  new Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(fechaTresDias.value)
-)
-
-const monthNameTresDias = computed(() =>
-  new Intl.DateTimeFormat(locale.value, { month: 'long' }).format(fechaTresDias.value)
-)
-
-const dayNameCincoDias = computed(() =>
-  new Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(fechaCincoDias.value)
-)
-
-const monthNameCincoDias = computed(() =>
-  new Intl.DateTimeFormat(locale.value, { month: 'long' }).format(fechaCincoDias.value)
-)
 
 // Llamar a la función para obtener la información del producto cuando el componente se monta
 onMounted(async () => {
@@ -702,11 +678,6 @@ onMounted(async () => {
     height: 44px !important;
     border-radius: 6px !important;
     font-size: 16px !important;
-}
-
-.ficha-acciones {
-    display: flex;
-    gap: 10px;
 }
 
 .ficha-confianza {

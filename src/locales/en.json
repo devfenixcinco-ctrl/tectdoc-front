@@ -113,8 +113,6 @@
     "buttons": {
         "why-fenix": "Search spare part",
         "see-requests-parts": "See spare parts requests",
-        "products": "Add",
-        "buy": "Buy",
         "catalogo": "See Items"
     },
     "search-card": {
@@ -227,15 +225,18 @@
         "search_by_group": "Search by Group"
     },
     "single-products": {
-        "texto-protegida-inicio": "Purchase protected.",
-        "texto-protegida-final": "Your purchases 100% safe.",
+        "cotizar-titulo": "Need this part?",
+        "cotizar-texto": "Get a free quote: a {company} advisor will confirm availability, price and delivery time with trusted distributors.",
+        "cotizar-whatsapp": "Get a quote on WhatsApp",
+        "cotizar-formulario": "Get a quote by form",
+        "cotizar-mensaje": "Hello, I would like a quote for the part {nombre}, reference {ref} by {marca}.",
+        "datos-titulo": "Official technical data.",
+        "datos-texto": "Data from the TecAlliance TecDoc catalog.",
+        "revise-titulo": "Check compatibility.",
+        "revise-texto": "Confirm the equivalent references before requesting a quote.",
+        "proveedores-titulo": "Trusted suppliers.",
+        "proveedores-texto": "We connect you with distributors that have the part.",
         "part-number": "Part Number:",
-        "entrega-estimada-title": "Estimated delivery:",
-        "entrega-estimada-subtitle": "Between {initialDayName} {initialDay} of {initialMonth} and {finalDayName} {finalDay} of {finalMonth}.",
-        "garantia-title": "Guarantee:",
-        "garantia-subtitle": "30 days of guarantee. Guarantee only applies to default manufacturing.",
-        "observaciones-title": "Observations:",
-        "observaciones-subtitle": "We do not accept returns at the store.",
         "ruta": "Breadcrumb",
         "catalogo": "Catalog",
         "marca": "Brand",

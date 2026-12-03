@@ -113,8 +113,6 @@
     "buttons": {
         "why-fenix": "Buscar repuesto",
         "see-requests-parts": "Ver solicitudes de repuestos",
-        "products": "Agregar",
-        "buy": "Comprar",
         "catalogo": "Ver Articulos"
     },
     "search-card": {
@@ -227,15 +225,18 @@
         "search_by_group": "Búsqueda por grupo"
     },
     "single-products": {
-        "texto-protegida-inicio": "Compra protegida.",
-        "texto-protegida-final": "Tus compras 100% seguras.",
+        "cotizar-titulo": "¿Necesita este repuesto?",
+        "cotizar-texto": "Cotícelo sin compromiso: un asesor de {company} le confirma disponibilidad, precio y tiempo de entrega con distribuidores confiables.",
+        "cotizar-whatsapp": "Cotizar por WhatsApp",
+        "cotizar-formulario": "Cotizar por formulario",
+        "cotizar-mensaje": "Hola, quiero cotizar el repuesto {nombre}, referencia {ref} de {marca}.",
+        "datos-titulo": "Información técnica oficial.",
+        "datos-texto": "Datos del catálogo TecDoc de TecAlliance.",
+        "revise-titulo": "Revise la compatibilidad.",
+        "revise-texto": "Confirme las referencias equivalentes antes de cotizar.",
+        "proveedores-titulo": "Proveedores confiables.",
+        "proveedores-texto": "Le conectamos con distribuidores que tienen el repuesto.",
         "part-number": "Número de parte:",
-        "entrega-estimada-title": "Entrega estimada:",
-        "entrega-estimada-subtitle": "Entre el día {initialDayName} {initialDay} de {initialMonth} y el {finalDayName} {finalDay} de {finalMonth}.",
-        "garantia-title": "Garantia:",
-        "garantia-subtitle": "30 dias de garantía. Garantía aplica únicamente por defectos de fabricación.",
-        "observaciones-title": "Observaciones:",
-        "observaciones-subtitle": "No aceptamos retiro en tienda.",
         "ruta": "Ruta de navegación",
         "catalogo": "Catálogo",
         "marca": "Marca",
