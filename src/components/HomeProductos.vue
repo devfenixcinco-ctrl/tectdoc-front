@@ -27,7 +27,11 @@
                             :title="categoria.nombre"
                             @click="medirCategoria(categoria.nombre)"
                         >
-                            <span class="hp-cat-icono"><i :class="categoria.icono" aria-hidden="true" /></span>
+                            <span class="hp-cat-icono">
+                                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                                    <path :d="categoria.icono" fill="currentColor" />
+                                </svg>
+                            </span>
                             <span class="hp-cat-nombre">{{ categoria.nombre }}</span>
                         </router-link>
 
@@ -129,6 +133,43 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { clientConfig } from '../services/config'
 import { tecdoc } from '../services/tecdoc'
+import {
+    mdiCarBattery,
+    mdiCarBrakeAbs,
+    mdiCarClutch,
+    mdiCarDoor,
+    mdiCarElectricOutline,
+    mdiCarLightHigh,
+    mdiCarSeat,
+    mdiCarSeatHeater,
+    mdiCarTractionControl,
+    mdiCogOutline,
+    mdiCoolantTemperature,
+    mdiEngineOutline,
+    mdiFan,
+    mdiFlashOutline,
+    mdiFlaskOutline,
+    mdiFuel,
+    mdiGarageVariant,
+    mdiGasStationOutline,
+    mdiGauge,
+    mdiNut,
+    mdiPackageVariantClosed,
+    mdiPuzzleOutline,
+    mdiRadio,
+    mdiShieldCar,
+    mdiSnowflake,
+    mdiSteering,
+    mdiTire,
+    mdiTools,
+    mdiTowTruck,
+    mdiTruckOutline,
+    mdiTruckTrailer,
+    mdiWeatherFog,
+    mdiWeatherWindy,
+    mdiWiper,
+    mdiWrenchOutline
+} from '@mdi/js'
 import { trackEvent } from '../services/analytics'
 import { buscarTarjetasPorReferencias } from '../services/productCards'
 import ProductosRecomendados from './ProductosRecomendados.vue'
@@ -136,45 +177,46 @@ import ProductoTarjeta from './ProductoTarjeta.vue'
 
 const { t } = useI18n()
 
-// Icono de cada categoría principal del catálogo (por su id de grupo en TecDoc, que no
-// cambia con el idioma). Las que no estén aquí usan un engranaje.
+// Icono de cada categoría principal del catálogo (trazado SVG de Material Design Icons),
+// por su id de grupo en TecDoc, que no cambia con el idioma. Las que no estén aquí usan
+// un engranaje.
 const ICONOS = {
-    705103: 'mdi mdi-puzzle-outline',          // Accesorios
-    701187: 'mdi mdi-snowflake',               // Aire acondicionado
-    700292: 'mdi mdi-gas-station-outline',     // Alimentación de combustible
-    705095: 'mdi mdi-package-variant-closed',  // Aseguramiento de la carga
-    701230: 'mdi mdi-truck-outline',           // Cabina del conductor
-    701240: 'mdi mdi-fan',                     // Calefacción / ventilación
-    700202: 'mdi mdi-car-door',                // Carrocería
-    700302: 'mdi mdi-steering',                // Dirección
-    701287: 'mdi mdi-tow-truck',               // Dispositivo de remolque
-    700294: 'mdi mdi-car-clutch',              // Embrague
-    700332: 'mdi mdi-car-seat',                // Equipamiento del habitáculo
-    703527: 'mdi mdi-garage-variant',          // Equipamiento para taller
-    700203: 'mdi mdi-car-brake-abs',           // Frenos
-    704170: 'mdi mdi-wrench-outline',          // Herramientas
-    704415: 'mdi mdi-tools',                   // Herramientas especiales
-    703521: 'mdi mdi-car-electric-outline',    // Híbrido
-    700201: 'mdi mdi-car-light-high',          // Iluminación / señalización
-    700286: 'mdi mdi-gauge',                   // Instrumentos
-    701273: 'mdi mdi-wiper',                   // Limpieza de cristales
-    705972: 'mdi mdi-engine-outline',          // Motor
-    705705: 'mdi mdi-truck-trailer',           // Piezas para remolque
-    700180: 'mdi mdi-nut',                     // Piezas normalizadas / consumibles
-    701253: 'mdi mdi-fuel',                    // Preparación de la mezcla
-    700001: 'mdi mdi-flask-outline',           // Productos químicos
-    701304: 'mdi mdi-coolant-temperature',     // Refrigeración
-    703042: 'mdi mdi-tire',                    // Ruedas / neumáticos
-    703524: 'mdi mdi-weather-windy',           // Sistema de aire comprimido
-    705160: 'mdi mdi-flash-outline',           // Encendido / incandescencia
-    701281: 'mdi mdi-weather-fog',             // Sistema de escape
-    700200: 'mdi mdi-car-battery',             // Sistema eléctrico
-    700283: 'mdi mdi-car-seat-heater',         // Sistemas de confort
-    700289: 'mdi mdi-radio',                   // Información y comunicación
-    700310: 'mdi mdi-shield-car',              // Sistemas de seguridad
-    700305: 'mdi mdi-car-traction-control'     // Tracción a las ruedas
+    705103: mdiPuzzleOutline,          // Accesorios
+    701187: mdiSnowflake,               // Aire acondicionado
+    700292: mdiGasStationOutline,     // Alimentación de combustible
+    705095: mdiPackageVariantClosed,  // Aseguramiento de la carga
+    701230: mdiTruckOutline,           // Cabina del conductor
+    701240: mdiFan,                     // Calefacción / ventilación
+    700202: mdiCarDoor,                // Carrocería
+    700302: mdiSteering,                // Dirección
+    701287: mdiTowTruck,               // Dispositivo de remolque
+    700294: mdiCarClutch,              // Embrague
+    700332: mdiCarSeat,                // Equipamiento del habitáculo
+    703527: mdiGarageVariant,          // Equipamiento para taller
+    700203: mdiCarBrakeAbs,           // Frenos
+    704170: mdiWrenchOutline,          // Herramientas
+    704415: mdiTools,                   // Herramientas especiales
+    703521: mdiCarElectricOutline,    // Híbrido
+    700201: mdiCarLightHigh,          // Iluminación / señalización
+    700286: mdiGauge,                   // Instrumentos
+    701273: mdiWiper,                   // Limpieza de cristales
+    705972: mdiEngineOutline,          // Motor
+    705705: mdiTruckTrailer,           // Piezas para remolque
+    700180: mdiNut,                     // Piezas normalizadas / consumibles
+    701253: mdiFuel,                    // Preparación de la mezcla
+    700001: mdiFlaskOutline,           // Productos químicos
+    701304: mdiCoolantTemperature,     // Refrigeración
+    703042: mdiTire,                    // Ruedas / neumáticos
+    703524: mdiWeatherWindy,           // Sistema de aire comprimido
+    705160: mdiFlashOutline,           // Encendido / incandescencia
+    701281: mdiWeatherFog,             // Sistema de escape
+    700200: mdiCarBattery,             // Sistema eléctrico
+    700283: mdiCarSeatHeater,         // Sistemas de confort
+    700289: mdiRadio,                   // Información y comunicación
+    700310: mdiShieldCar,              // Sistemas de seguridad
+    700305: mdiCarTractionControl     // Tracción a las ruedas
 }
-const ICONO_GENERICO = 'mdi mdi-cog-outline'
+const ICONO_GENERICO = mdiCogOutline
 
 // Subcategorías que se ven en cada tarjeta antes de "Mostrar todo"
 const SUBCATEGORIAS = 6
@@ -185,7 +227,7 @@ const todasCategorias = ref(false)
 
 // Al inicio se ven dos filas en escritorio y unas pocas en el celular
 const anchoVentana = ref(typeof window !== 'undefined' ? window.innerWidth : 1280)
-const limiteCategorias = computed(() => (anchoVentana.value < 640 ? 4 : 12))
+const limiteCategorias = computed(() => (anchoVentana.value < 768 ? 4 : 12))
 const categoriasVisibles = computed(() =>
     todasCategorias.value ? categorias.value : categorias.value.slice(0, limiteCategorias.value)
 )
@@ -384,8 +426,25 @@ onBeforeUnmount(() => {
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    /* Columnas fijas por ancho (6, 4, 3, 2 o 1): las 12 primeras llenan filas completas */
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: clamp(10px, 1.4vw, 20px);
+}
+
+@media (max-width: 1599px) {
+    .hp-cuadricula-cat { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1199px) {
+    .hp-cuadricula-cat { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+    .hp-cuadricula-cat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 479px) {
+    .hp-cuadricula-cat { grid-template-columns: minmax(0, 1fr); }
 }
 
 .hp-cat {
@@ -440,6 +499,8 @@ onBeforeUnmount(() => {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    /* Nombres con barra (Calefacción/Ventilación) también pasan a la segunda línea */
+    overflow-wrap: anywhere;
 }
 
 .hp-cat-cabecera:hover .hp-cat-nombre {
@@ -603,11 +664,11 @@ onBeforeUnmount(() => {
     background: #F2F2F2;
 }
 
-/* Desde 1024px aparecen los botones laterales fijos a la derecha: el contenido ocupa todo
-   el ancho y solo deja libre a la derecha el espacio de esos botones */
+/* Desde 1024px aparecen los botones laterales fijos a la derecha: se deja su ancho libre
+   a ambos lados para que el contenido quede centrado y sin taparse, sin límite de ancho */
 @media (min-width: 1024px) {
     .hp-contenedor {
-        padding-right: calc(clamp(95px, 6vw, 120px) + clamp(1rem, 4vw, 4rem) + 1.5rem);
+        padding-inline: calc(clamp(95px, 6vw, 120px) + clamp(1rem, 4vw, 4rem) + 1rem);
     }
 }
 
