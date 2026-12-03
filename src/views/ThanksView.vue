@@ -69,6 +69,17 @@ onMounted(() => {
         user_data: userData
     })
 
+    // Solicitud enviada desde el carrito de cotización: es la "compra" del sitio (sin
+    // valor, porque no hay precios). transaction_id evita contarla dos veces en GA4.
+    if (lead.items?.length) {
+        trackEvent('purchase', {
+            ecommerce: {
+                transaction_id: lead.event_id || `lead-${lead.id}`,
+                items: lead.items
+            }
+        })
+    }
+
     // Los datos del usuario no se guardan más de lo necesario: se borran de la sesión
     // y del modelo de datos de GTM una vez enviado el evento
     sessionStorage.setItem('fenix_last_lead', JSON.stringify({ ...lead, user_data: null }))

@@ -224,11 +224,35 @@
         "autoparts": "Autoparts",
         "search_by_group": "Search by Group"
     },
+    "cart": {
+        "title": "Quote cart",
+        "intro": "These are the parts you want a quote for. Adjust the quantities and send the request.",
+        "empty": "Your cart is empty. Find a part in the catalog and add it to get a quote.",
+        "browse": "Go to the catalog",
+        "ref": "Ref.",
+        "quantity": "Quantity",
+        "remove": "Remove {name} from the cart",
+        "summary": "Summary",
+        "units": "{count} unit | {count} units",
+        "note": "This is not a purchase: a {company} advisor will confirm availability, price and delivery time.",
+        "request_quote": "Request a quote",
+        "keep_browsing": "Keep browsing",
+        "add": "Add to cart",
+        "added": "Added to the cart.",
+        "full": "Your cart already has the maximum number of parts.",
+        "view": "View cart",
+        "header_label": "Quote cart, empty | Quote cart, {count} unit | Quote cart, {count} units"
+    },
+    "quote": {
+        "title": "Request a quote",
+        "intro": "Leave us your details and a {company} advisor will send you a quote for the parts in your cart.",
+        "summary": "Parts to quote",
+        "edit_cart": "Edit cart"
+    },
     "single-products": {
         "cotizar-titulo": "Need this part?",
         "cotizar-texto": "Get a free quote: a {company} advisor will confirm availability, price and delivery time with trusted distributors.",
         "cotizar-whatsapp": "Get a quote on WhatsApp",
-        "cotizar-formulario": "Get a quote by form",
         "cotizar-mensaje": "Hello, I would like a quote for the part {nombre}, reference {ref} by {marca}.",
         "datos-titulo": "Official technical data.",
         "datos-texto": "Data from the TecAlliance TecDoc catalog.",

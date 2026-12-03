@@ -113,6 +113,9 @@
                     :countriesFlags="countriesFlagsLanguage"
                     type="language"
                 />
+
+                <!-- Carrito de cotización -->
+                <CartButton class="ml-[clamp(.5rem,.8vw,.8rem)]" />
             </div>
 
             <div
@@ -133,6 +136,9 @@
                     :countriesFlags="countriesFlagsLanguage"
                     type="language"
                 />
+                <!-- Carrito de cotización -->
+                <CartButton />
+
                 <!-- Hamburger Menu para MOBILE -->
                 <img 
                     :src="Hamburger" 
@@ -149,20 +155,6 @@
                 />
             </div>
 
-            <!-- Boton de navegación - Carrito de compra -->
-            <!-- <ButtonsHeader
-                customClass="!bg-opacity-50
-                2xl:!min-w-[45px] 2xl:!min-h-[45px] 2xl:!rounded-[200px] 2xl:!absolute 2xl:!right-[40px] 2xl:!p-[0px]
-                xl:!min-w-[38px] xl:!min-h-[38px] xl:!rounded-[200px] xl:!absolute xl:!right-[30px] xl:!p-[0px]
-                md:!min-w-[35px] md:!min-h-[29px] md:!rounded-[500px] md:!absolute md:!right-[30px] md:!p-[0px]
-                max-[1024px]:!hidden
-                max-sm:!hidden"
-                customClassIcon="2xl:!w-[19px]
-                xl:!w-[16px]
-                md:!w-[14px]
-                max-sm:!hidden"
-                :icon_img="Cart"
-            /> -->
 
         </div>
     </header>
@@ -225,7 +217,7 @@ import Search from '../Header/Search.vue';
 
 import ButtonsHeader from '../Header/ButtonsHeaders.vue';
 import Catalogo from '../../assets/icons/header-icon.svg';
-import Cart from '../../assets/icons/header-cart.svg';
+import CartButton from '../Header/CartButton.vue';
 
 // Variable reactiva para el menú lateral
 const menu = ref(false)
@@ -240,6 +232,7 @@ const items = [
     { title: 'Fabricantes', icon: 'mdi-factory', route: { name: 'audience-manufacturers' } },
     { title: 'Distribuidores', icon: 'mdi-truck-delivery-outline', route: { name: 'audience-distributors' } },
     { title: 'Talleres', icon: 'mdi-wrench-outline', route: { name: 'audience-workshops' } },
+    { title: 'Carrito de cotización', icon: 'mdi-cart-outline', route: { name: 'cart' } },
     { title: 'Contacto', icon: 'mdi-email-outline', route: { name: 'contact' } }
 ]
 

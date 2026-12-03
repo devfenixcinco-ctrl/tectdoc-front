@@ -32,7 +32,7 @@ function robots(allowIndexing) {
 const SPA_SECTIONS = [
   'catalogo', 'product', 'vehicles', 'politica-de-privacidad', 'politica-de-cookies',
   'terminos-y-condiciones',
-  'contacto', 'gracias', 'fabricantes', 'distribuidores', 'talleres',
+  'contacto', 'gracias', 'carrito', 'fabricantes', 'distribuidores', 'talleres',
 ]
 
 // Cuando el build se publica como sitio estático (VITE_BASE "/"), genera el .htaccess

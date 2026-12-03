@@ -75,8 +75,8 @@
                 </template>
             </div>
 
-            <!-- Caja de cotización: el sitio es un catálogo sin venta directa (no hay carrito
-                 ni pago), así que el repuesto se cotiza con un asesor por WhatsApp o formulario -->
+            <!-- Caja de cotización: el sitio es un catálogo sin venta directa (no hay precios ni
+                 pago). El repuesto se agrega al carrito de cotización o se cotiza por WhatsApp -->
             <aside v-if="producto" class="ficha-compra">
                 <div class="ficha-compra-caja">
                     <div class="ficha-compra-bloque">
@@ -87,25 +87,45 @@
                         </div>
                     </div>
 
+                    <v-number-input
+                        v-model="cantidad"
+                        :min="1"
+                        :max="MAX_QUANTITY"
+                        :label="$t('cart.quantity')"
+                        control-variant="split"
+                        density="compact"
+                        variant="outlined"
+                        hide-details
+                        inset
+                    />
+
+                    <v-btn
+                        variant="flat"
+                        prepend-icon="mdi-cart-plus"
+                        class="fx-btn ficha-boton !font-poppins !font-medium !normal-case !bg-[#FF4338] !text-[#FFFFFF]"
+                        @click="agregarAlCarrito"
+                    >
+                        {{ $t('cart.add') }}
+                    </v-btn>
+
+                    <!-- Confirmación con acceso al carrito -->
+                    <p v-if="agregado" class="ficha-agregado" role="status">
+                        <i :class="['mdi', agregado === 'lleno' ? 'mdi-alert-circle' : 'mdi-check-circle']" aria-hidden="true" />
+                        {{ $t(agregado === 'lleno' ? 'cart.full' : 'cart.added') }}
+                        <router-link :to="{ name: 'cart' }">{{ $t('cart.view') }}</router-link>
+                    </p>
+
                     <v-btn
                         v-if="whatsappCotizacion"
                         :href="whatsappCotizacion"
                         target="_blank"
                         rel="noopener"
-                        variant="flat"
+                        variant="outlined"
                         prepend-icon="mdi-whatsapp"
-                        class="fx-btn ficha-boton !font-poppins !font-medium !normal-case !bg-[#FF4338] !text-[#FFFFFF]"
+                        class="fx-btn ficha-boton !font-poppins !font-medium !normal-case !text-[#FF4338]"
                         @click="trackEvent('click_whatsapp', { page: route.name })"
                     >
                         {{ $t('single-products.cotizar-whatsapp') }}
-                    </v-btn>
-
-                    <v-btn
-                        :to="{ name: 'contact' }"
-                        variant="outlined"
-                        class="fx-btn ficha-boton !font-poppins !font-medium !normal-case !text-[#FF4338]"
-                    >
-                        {{ $t('single-products.cotizar-formulario') }}
                     </v-btn>
 
                     <ul class="ficha-confianza">
@@ -199,6 +219,7 @@ import { setPageTitle } from '../services/pageTracking'
 import NotFoundView from './NotFoundView.vue'
 import { trackEvent } from '../services/analytics'
 import { clientConfig } from '../services/config'
+import { MAX_QUANTITY, addToCart } from '../services/cart'
 
 import Header from '../components/sections/Header.vue'
 import Footer from '../components/sections/Footer.vue'
@@ -235,6 +256,25 @@ const producto = computed(() => infoProduct.value[0] || null)
 
 // Nombre del cliente para los textos de la caja de cotización
 const empresa = computed(() => clientConfig.footer?.company || clientConfig.name || '')
+
+// Carrito de cotización: cantidad elegida y confirmación ('ok' o 'lleno') tras agregar
+const cantidad = ref(1)
+const agregado = ref(null)
+
+function agregarAlCarrito() {
+    const p = producto.value
+
+    const ok = addToCart({
+        ref: p.partNumber,
+        id: idProduct.value,
+        name: p.name,
+        brand: p.fabriName,
+        image: p.images?.[0] || ''
+    }, cantidad.value)
+
+    agregado.value = ok ? 'ok' : 'lleno'
+    cantidad.value = 1
+}
 
 // Cotización por WhatsApp con el nombre, la referencia y la marca del repuesto ya escritos.
 // Sin número configurado queda solo el formulario.
@@ -671,6 +711,19 @@ onMounted(async () => {
     font-size: 13px;
     line-height: 1.5;
     color: #666666;
+}
+
+.ficha-agregado {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #0A8F54;
+}
+
+.ficha-agregado a {
+    margin-left: 4px;
+    font-weight: 600;
+    color: #0080BB;
 }
 
 .ficha-boton {

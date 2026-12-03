@@ -85,11 +85,17 @@ import { api } from '../services/api'
 import { getAttribution } from '../services/attribution'
 import { clientConfig, clientId } from '../services/config'
 import { hasConsent } from '../services/cookieConsent'
+import { clearCart, ecommerceItems } from '../services/cart'
 
 const props = defineProps({
     // Segmento preseleccionado (páginas por público): fabricante, distribuidor o taller
     segment: {
         type: String,
+        default: null
+    },
+    // Repuestos del carrito de cotización que acompañan la solicitud
+    items: {
+        type: Array,
         default: null
     }
 })
@@ -166,6 +172,9 @@ async function submit() {
             consent_text: `${t('consent.label', { company })} ${t('consent.policy_link')}.`,
             ...attribution,
             ...metaData(attribution),
+            items: props.items?.length
+                ? props.items.map(({ ref, name, brand, quantity }) => ({ ref, name, brand, quantity }))
+                : undefined,
             page_uri: window.location.href,
             page_name: document.title
         })
@@ -177,8 +186,15 @@ async function submit() {
             // Identificador compartido entre el Pixel y la API de Conversiones de Meta (ANA-02)
             event_id: response.data.event_id,
             // Correo y teléfono cifrados (SHA-256) para las conversiones mejoradas (ANA-03)
-            user_data: response.data.user_data || null
+            user_data: response.data.user_data || null,
+            // Repuestos cotizados: la página de agradecimiento los mide como purchase
+            items: props.items?.length ? ecommerceItems(props.items) : null
         }))
+
+        // La solicitud ya lleva los repuestos: el carrito queda vacío
+        if (props.items?.length) {
+            clearCart()
+        }
         router.push({ name: 'thanks' })
     } catch (e) {
         console.log(e)

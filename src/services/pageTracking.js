@@ -46,6 +46,10 @@ function routeTitle(route, t) {
       return t('page_titles.contact')
     case 'thanks':
       return t('page_titles.thanks')
+    case 'cart':
+      return t('cart.title')
+    case 'quote':
+      return t('quote.title')
     case 'not-found':
       return t('page_titles.not_found')
     default:

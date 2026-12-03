@@ -224,11 +224,35 @@
         "autoparts": "Autopartes",
         "search_by_group": "Búsqueda por grupo"
     },
+    "cart": {
+        "title": "Carrito de cotización",
+        "intro": "Estos son los repuestos que quiere cotizar. Ajuste las cantidades y envíe la solicitud.",
+        "empty": "Su carrito está vacío. Busque un repuesto en el catálogo y agréguelo para cotizarlo.",
+        "browse": "Ir al catálogo",
+        "ref": "Ref.",
+        "quantity": "Cantidad",
+        "remove": "Quitar {name} del carrito",
+        "summary": "Resumen",
+        "units": "{count} unidad | {count} unidades",
+        "note": "No es una compra: un asesor de {company} le confirmará disponibilidad, precio y tiempo de entrega.",
+        "request_quote": "Solicitar cotización",
+        "keep_browsing": "Seguir buscando",
+        "add": "Agregar al carrito",
+        "added": "Agregado al carrito.",
+        "full": "Su carrito ya tiene el máximo de repuestos.",
+        "view": "Ver carrito",
+        "header_label": "Carrito de cotización, vacío | Carrito de cotización, {count} unidad | Carrito de cotización, {count} unidades"
+    },
+    "quote": {
+        "title": "Solicitar cotización",
+        "intro": "Déjenos sus datos y un asesor de {company} le enviará la cotización de los repuestos de su carrito.",
+        "summary": "Repuestos a cotizar",
+        "edit_cart": "Editar carrito"
+    },
     "single-products": {
         "cotizar-titulo": "¿Necesita este repuesto?",
         "cotizar-texto": "Cotícelo sin compromiso: un asesor de {company} le confirma disponibilidad, precio y tiempo de entrega con distribuidores confiables.",
         "cotizar-whatsapp": "Cotizar por WhatsApp",
-        "cotizar-formulario": "Cotizar por formulario",
         "cotizar-mensaje": "Hola, quiero cotizar el repuesto {nombre}, referencia {ref} de {marca}.",
         "datos-titulo": "Información técnica oficial.",
         "datos-texto": "Datos del catálogo TecDoc de TecAlliance.",
