@@ -544,6 +544,12 @@ onBeforeUnmount(() => clearInterval(intervalo))
     .ft-marca {
         flex-direction: column;
         align-items: flex-start;
+        gap: 14px;
+    }
+
+    /* En columna, la base de 280px de las tabletas se volvería altura vacía */
+    .ft-descripcion {
+        flex: none;
     }
 
     .ft-logo {
