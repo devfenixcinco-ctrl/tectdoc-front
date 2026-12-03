@@ -142,7 +142,12 @@ async function submit() {
         })
 
         // La página de agradecimiento mide la conversión una sola vez por envío
-        sessionStorage.setItem('fenix_last_lead', JSON.stringify({ id: response.data.id, segment: response.data.segment }))
+        sessionStorage.setItem('fenix_last_lead', JSON.stringify({
+            id: response.data.id,
+            segment: response.data.segment,
+            // Correo y teléfono cifrados (SHA-256) para las conversiones mejoradas (ANA-03)
+            user_data: response.data.user_data || null
+        }))
         router.push({ name: 'thanks' })
     } catch (e) {
         console.log(e)
