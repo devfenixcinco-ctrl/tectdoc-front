@@ -243,6 +243,7 @@
         "added": "Added to the cart.",
         "full": "Your cart already has the maximum number of parts.",
         "view": "View cart",
+        "close": "Close",
         "header_label": "Quote cart, empty | Quote cart, {count} unit | Quote cart, {count} units"
     },
     "quote": {

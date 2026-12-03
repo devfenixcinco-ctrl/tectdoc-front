@@ -243,6 +243,7 @@
         "added": "Agregado al carrito.",
         "full": "Su carrito ya tiene el máximo de repuestos.",
         "view": "Ver carrito",
+        "close": "Cerrar",
         "header_label": "Carrito de cotización, vacío | Carrito de cotización, {count} unidad | Carrito de cotización, {count} unidades"
     },
     "quote": {
