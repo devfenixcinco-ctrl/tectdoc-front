@@ -167,8 +167,9 @@ import {
 import { trackEvent } from '../services/analytics'
 import { buscarTarjetasPorReferencias } from '../services/productCards'
 import ProductosRecomendados from './ProductosRecomendados.vue'
+import CATEGORIAS_EN from '../locales/categorias-en.json'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // Icono de cada categoría principal del catálogo (trazado SVG de Material Design Icons),
 // por su id de grupo en TecDoc, que no cambia con el idioma. Las que no estén aquí usan
@@ -214,7 +215,8 @@ const ICONO_GENERICO = mdiCogOutline
 // Subcategorías que se ven en cada tarjeta antes de "Mostrar todo"
 const SUBCATEGORIAS = 6
 
-const categorias = ref([])
+// Nodos del árbol tal como los devuelve TecDoc (en español)
+const arbol = ref([])
 const cargandoCategorias = ref(true)
 const todasCategorias = ref(false)
 
@@ -225,10 +227,34 @@ const categoriasVisibles = computed(() =>
     todasCategorias.value ? categorias.value : categorias.value.slice(0, limiteCategorias.value)
 )
 
-const porNombre = (a, b) => a.nombre.localeCompare(b.nombre)
+const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, locale.value)
 
-// Árbol de grupos de productos del catálogo (el mismo de la portada de TecDoc): las
-// categorías principales y, dentro de cada una, sus subcategorías
+// TecDoc solo entrega los nombres en español (la licencia no incluye inglés), así que en
+// inglés se usa la traducción propia por id de grupo y, si falta, el nombre de TecDoc
+const nombreGrupo = (nodo) =>
+    (locale.value === 'en' && CATEGORIAS_EN[nodo.assemblyGroupNodeId]) || nodo.assemblyGroupName
+
+// Categorías principales y, dentro de cada una, sus subcategorías, en el idioma de la página
+const categorias = computed(() => {
+    const hijos = new Map()
+    arbol.value.forEach(nodo => {
+        if (!nodo.parentNodeId) return
+        if (!hijos.has(nodo.parentNodeId)) hijos.set(nodo.parentNodeId, [])
+        hijos.get(nodo.parentNodeId).push({ id: nodo.assemblyGroupNodeId, nombre: nombreGrupo(nodo) })
+    })
+
+    return arbol.value
+        .filter(nodo => !nodo.parentNodeId)
+        .map(nodo => ({
+            id: nodo.assemblyGroupNodeId,
+            nombre: nombreGrupo(nodo),
+            icono: ICONOS[nodo.assemblyGroupNodeId] || ICONO_GENERICO,
+            subcategorias: (hijos.get(nodo.assemblyGroupNodeId) || []).sort(porNombre)
+        }))
+        .sort(porNombre)
+})
+
+// Árbol de grupos de productos del catálogo (el mismo de la portada de TecDoc)
 async function cargarCategorias() {
     try {
         const response = await tecdoc({
@@ -244,23 +270,7 @@ async function cargarCategorias() {
             }
         })
 
-        const nodos = response.data.assemblyGroupFacets?.counts || []
-        const hijos = new Map()
-        nodos.forEach(nodo => {
-            if (!nodo.parentNodeId) return
-            if (!hijos.has(nodo.parentNodeId)) hijos.set(nodo.parentNodeId, [])
-            hijos.get(nodo.parentNodeId).push({ id: nodo.assemblyGroupNodeId, nombre: nodo.assemblyGroupName })
-        })
-
-        categorias.value = nodos
-            .filter(nodo => !nodo.parentNodeId)
-            .map(nodo => ({
-                id: nodo.assemblyGroupNodeId,
-                nombre: nodo.assemblyGroupName,
-                icono: ICONOS[nodo.assemblyGroupNodeId] || ICONO_GENERICO,
-                subcategorias: (hijos.get(nodo.assemblyGroupNodeId) || []).sort(porNombre)
-            }))
-            .sort(porNombre)
+        arbol.value = response.data.assemblyGroupFacets?.counts || []
     } catch (error) {
         console.log(error)
     } finally {
