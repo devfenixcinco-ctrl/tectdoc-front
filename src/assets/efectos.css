@@ -1015,11 +1015,6 @@ body:has(.fx-producto-fondo) .v-application {
   align-items: start;
 }
 
-.listado-cuerpo > .fl {
-  position: sticky;
-  top: 16px;
-}
-
 /* Barra de filtros del vehículo: tres campos, o solo la búsqueda libre */
 .listado-filtros-3 { --listado-cols: 3; }
 .listado-filtros-busqueda {
@@ -1035,7 +1030,6 @@ body:has(.fx-producto-fondo) .v-application {
 
 @media (max-width: 1023px) {
   .listado-cuerpo { grid-template-columns: minmax(0, 1fr); }
-  .listado-cuerpo > .fl { position: static; }
 }
 
 @media (max-width: 767px) {

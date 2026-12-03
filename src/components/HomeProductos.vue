@@ -205,8 +205,6 @@ onBeforeUnmount(() => {
 }
 
 .hp-contenedor {
-    max-width: 1400px;
-    margin: 0 auto;
     padding: 0 clamp(1rem, 4vw, 4rem);
 }
 
@@ -390,10 +388,11 @@ onBeforeUnmount(() => {
     background: #F2F2F2;
 }
 
-/* Desde 1024px aparecen los botones laterales fijos: se deja su ancho libre a ambos lados para no taparlos con el contenido */
+/* Desde 1024px aparecen los botones laterales fijos a la derecha: el contenido ocupa todo
+   el ancho y solo deja libre a la derecha el espacio de esos botones */
 @media (min-width: 1024px) {
     .hp-contenedor {
-        padding-inline: calc(clamp(95px, 6vw, 120px) + clamp(1rem, 4vw, 4rem) + 1rem);
+        padding-right: calc(clamp(95px, 6vw, 120px) + clamp(1rem, 4vw, 4rem) + 1.5rem);
     }
 }
 
