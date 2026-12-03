@@ -221,10 +221,9 @@ async function getArticles() {
                 "assemblyGroupNodeIds": [
                     search.value
                 ],
+                // Todos los artículos del grupo y sus subgrupos (no solo los universales),
+                // igual que las cantidades del árbol de categorías de la portada
                 "includeAll": true,
-                "linkageTargetCountry": localStorage.getItem('country'),
-                "linkageTargetId": 0,
-                "linkageTargetType": "U",
                 "perPage": 1000,
                 "page": 1
             } 
@@ -258,54 +257,15 @@ async function getArticles() {
                 return acc;
             }, {})
         );
-        const searchText = text.value?.toLowerCase();
-
-        function matchScore(groupName, search) {
-            const gWords = groupName.split(/[\s,\/]+/).filter(w => w.length > 3);
-            const sWords = search.split(/[\s,\/]+/).filter(w => w.length > 3);
-            
-            const forwardMatches = sWords.filter(w => groupName.includes(w)).length;
-            const backwardMatches = gWords.filter(w => search.includes(w)).length;
-
-            const forwardScore = sWords.length ? forwardMatches / sWords.length : 0;
-            const backwardScore = gWords.length ? backwardMatches / gWords.length : 0;
-
-            return Math.max(forwardScore, backwardScore);
-        }
-
-        const matchedGroup = assemblyGroups.value
-            .filter(g => {
-                const gText = g.group.toLowerCase();
-                return gText.includes(searchText) ||
-                    searchText.includes(gText) ||
-                    matchScore(gText, searchText) >= 0.5 
-            })
-            .sort((a, b) => {
-                const aText = a.group.toLowerCase();
-                const bText = b.group.toLowerCase();
-
-                if (aText === searchText) return -1;
-                if (bText === searchText) return 1;
-
-                const aContains = aText.includes(searchText);
-                const bContains = bText.includes(searchText);
-                if (aContains && !bContains) return -1;
-                if (!aContains && bContains) return 1;
-
-                // Desempate por score de palabras
-                const scoreA = matchScore(aText, searchText);
-                const scoreB = matchScore(bText, searchText);
-                if (scoreA !== scoreB) return scoreB - scoreA;
-
-                return Math.abs(aText.length - searchText.length) - Math.abs(bText.length - searchText.length);
-            })
-            [0] ?? null;
+        // El grupo abierto queda marcado en los filtros solo si es uno de los grupos de los
+        // artículos (una subcategoría final). Si es una categoría con subgrupos se muestran todos.
+        const grupoAbierto = assemblyGroups.value.find(g => String(g.idGroup) === String(search.value)) ?? null;
 
         group.value = null;
 
         await nextTick();
 
-        group.value = matchedGroup ?? null;
+        group.value = grupoAbierto;
     } catch (error) {
         console.log(error);
     }

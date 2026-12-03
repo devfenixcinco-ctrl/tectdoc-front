@@ -1,29 +1,60 @@
 <template>
     <div ref="raiz" class="hp-raiz">
         <!-- Explora por categoría -->
-        <section id="categorias" class="hp-categorias" :aria-label="$t('home.featured.categories-title')">
+        <section
+            v-if="cargandoCategorias || categorias.length > 0"
+            id="categorias"
+            class="hp-categorias"
+            :aria-label="$t('home.featured.categories-title')"
+        >
             <div class="hp-contenedor">
                 <div class="hp-encabezado">
                     <span class="hp-subtitulo">{{ $t('home.featured.categories-kicker') }}</span>
                     <h2 class="hp-titulo">{{ $t('home.featured.categories-title') }}</h2>
                 </div>
 
-                <ul class="hp-cuadricula-cat">
-                    <li v-for="categoria in categorias" :key="categoria.clave">
+                <!-- Marcadores mientras llegan las categorías -->
+                <div v-if="cargandoCategorias" class="hp-cuadricula-cat" aria-hidden="true">
+                    <div v-for="n in limiteCategorias" :key="n" class="hp-cat hp-cat-esqueleto" />
+                </div>
+
+                <!-- Categorías del catálogo de TecDoc con sus subcategorías -->
+                <ul v-else class="hp-cuadricula-cat">
+                    <li v-for="categoria in categoriasVisibles" :key="categoria.id" class="hp-cat">
                         <router-link
-                            :to="{ name: 'products', params: { search: $t(`home.featured.categories.${categoria.clave}.search`), type: 'Nombre de articulo' } }"
-                            class="hp-cat fx-tile"
-                            @click="medirCategoria(categoria.clave)"
+                            :to="rutaGrupo(categoria)"
+                            class="hp-cat-cabecera"
+                            :title="categoria.nombre"
+                            @click="medirCategoria(categoria.nombre)"
                         >
-                            <span class="hp-cat-icono">
-                                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path :d="categoria.icono" />
-                                </svg>
-                            </span>
-                            <span class="hp-cat-nombre">{{ $t(`home.featured.categories.${categoria.clave}.label`) }}</span>
+                            <span class="hp-cat-icono"><i :class="categoria.icono" aria-hidden="true" /></span>
+                            <span class="hp-cat-nombre">{{ categoria.nombre }}</span>
+                        </router-link>
+
+                        <ul v-if="categoria.subcategorias.length" class="hp-cat-sub">
+                            <li v-for="sub in categoria.subcategorias.slice(0, SUBCATEGORIAS)" :key="sub.id">
+                                <router-link :to="rutaGrupo(sub)" @click="medirCategoria(sub.nombre)">
+                                    {{ sub.nombre }}
+                                </router-link>
+                            </li>
+                        </ul>
+
+                        <router-link
+                            v-if="categoria.subcategorias.length > SUBCATEGORIAS"
+                            :to="rutaGrupo(categoria)"
+                            class="hp-cat-todo"
+                        >
+                            {{ $t('home.featured.show-all') }}
                         </router-link>
                     </li>
                 </ul>
+
+                <div v-if="!cargandoCategorias && categorias.length > limiteCategorias" class="hp-cat-mas">
+                    <button type="button" class="hp-ver-todo" @click="todasCategorias = !todasCategorias">
+                        {{ todasCategorias ? $t('home.featured.fewer-categories') : $t('home.featured.all-categories', { n: categorias.length }) }}
+                        <i :class="todasCategorias ? 'mdi mdi-chevron-up' : 'mdi mdi-chevron-down'" aria-hidden="true" />
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -97,6 +128,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { clientConfig } from '../services/config'
+import { tecdoc } from '../services/tecdoc'
 import { trackEvent } from '../services/analytics'
 import { buscarTarjetasPorReferencias } from '../services/productCards'
 import ProductosRecomendados from './ProductosRecomendados.vue'
@@ -104,15 +136,109 @@ import ProductoTarjeta from './ProductoTarjeta.vue'
 
 const { t } = useI18n()
 
-// Categorías de la portada: icono (trazo SVG de 24x24) y textos en el idioma (home.featured.categories)
-const categorias = [
-    { clave: 'brakes', icono: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3M12 18v3M3 12h3M18 12h3' },
-    { clave: 'filters', icono: 'M7 4h10v3H7zM6 7h12v13H6zM9 11h6M9 15h6' },
-    { clave: 'suspension', icono: 'M8 3h8M8 21h8M9 3l6 4-6 4 6 4-6 4' },
-    { clave: 'engine', icono: 'M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1' },
-    { clave: 'electrical', icono: 'M13 2L5 14h6l-1 8 8-12h-6z' },
-    { clave: 'transmission', icono: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4' }
-]
+// Icono de cada categoría principal del catálogo (por su id de grupo en TecDoc, que no
+// cambia con el idioma). Las que no estén aquí usan un engranaje.
+const ICONOS = {
+    705103: 'mdi mdi-puzzle-outline',          // Accesorios
+    701187: 'mdi mdi-snowflake',               // Aire acondicionado
+    700292: 'mdi mdi-gas-station-outline',     // Alimentación de combustible
+    705095: 'mdi mdi-package-variant-closed',  // Aseguramiento de la carga
+    701230: 'mdi mdi-truck-outline',           // Cabina del conductor
+    701240: 'mdi mdi-fan',                     // Calefacción / ventilación
+    700202: 'mdi mdi-car-door',                // Carrocería
+    700302: 'mdi mdi-steering',                // Dirección
+    701287: 'mdi mdi-tow-truck',               // Dispositivo de remolque
+    700294: 'mdi mdi-car-clutch',              // Embrague
+    700332: 'mdi mdi-car-seat',                // Equipamiento del habitáculo
+    703527: 'mdi mdi-garage-variant',          // Equipamiento para taller
+    700203: 'mdi mdi-car-brake-abs',           // Frenos
+    704170: 'mdi mdi-wrench-outline',          // Herramientas
+    704415: 'mdi mdi-tools',                   // Herramientas especiales
+    703521: 'mdi mdi-car-electric-outline',    // Híbrido
+    700201: 'mdi mdi-car-light-high',          // Iluminación / señalización
+    700286: 'mdi mdi-gauge',                   // Instrumentos
+    701273: 'mdi mdi-wiper',                   // Limpieza de cristales
+    705972: 'mdi mdi-engine-outline',          // Motor
+    705705: 'mdi mdi-truck-trailer',           // Piezas para remolque
+    700180: 'mdi mdi-nut',                     // Piezas normalizadas / consumibles
+    701253: 'mdi mdi-fuel',                    // Preparación de la mezcla
+    700001: 'mdi mdi-flask-outline',           // Productos químicos
+    701304: 'mdi mdi-coolant-temperature',     // Refrigeración
+    703042: 'mdi mdi-tire',                    // Ruedas / neumáticos
+    703524: 'mdi mdi-weather-windy',           // Sistema de aire comprimido
+    705160: 'mdi mdi-flash-outline',           // Encendido / incandescencia
+    701281: 'mdi mdi-weather-fog',             // Sistema de escape
+    700200: 'mdi mdi-car-battery',             // Sistema eléctrico
+    700283: 'mdi mdi-car-seat-heater',         // Sistemas de confort
+    700289: 'mdi mdi-radio',                   // Información y comunicación
+    700310: 'mdi mdi-shield-car',              // Sistemas de seguridad
+    700305: 'mdi mdi-car-traction-control'     // Tracción a las ruedas
+}
+const ICONO_GENERICO = 'mdi mdi-cog-outline'
+
+// Subcategorías que se ven en cada tarjeta antes de "Mostrar todo"
+const SUBCATEGORIAS = 6
+
+const categorias = ref([])
+const cargandoCategorias = ref(true)
+const todasCategorias = ref(false)
+
+// Al inicio se ven dos filas en escritorio y unas pocas en el celular
+const anchoVentana = ref(typeof window !== 'undefined' ? window.innerWidth : 1280)
+const limiteCategorias = computed(() => (anchoVentana.value < 640 ? 4 : 12))
+const categoriasVisibles = computed(() =>
+    todasCategorias.value ? categorias.value : categorias.value.slice(0, limiteCategorias.value)
+)
+
+const porNombre = (a, b) => a.nombre.localeCompare(b.nombre)
+
+// Árbol de grupos de productos del catálogo (el mismo de la portada de TecDoc): las
+// categorías principales y, dentro de cada una, sus subcategorías
+async function cargarCategorias() {
+    try {
+        const response = await tecdoc({
+            "getArticles": {
+                "articleCountry": localStorage.getItem('country'),
+                "perPage": 0,
+                "page": 1,
+                "assemblyGroupFacetOptions": {
+                    "enabled": true,
+                    "assemblyGroupType": "U",
+                    "includeCompleteTree": true
+                }
+            }
+        })
+
+        const nodos = response.data.assemblyGroupFacets?.counts || []
+        const hijos = new Map()
+        nodos.forEach(nodo => {
+            if (!nodo.parentNodeId) return
+            if (!hijos.has(nodo.parentNodeId)) hijos.set(nodo.parentNodeId, [])
+            hijos.get(nodo.parentNodeId).push({ id: nodo.assemblyGroupNodeId, nombre: nodo.assemblyGroupName })
+        })
+
+        categorias.value = nodos
+            .filter(nodo => !nodo.parentNodeId)
+            .map(nodo => ({
+                id: nodo.assemblyGroupNodeId,
+                nombre: nodo.assemblyGroupName,
+                icono: ICONOS[nodo.assemblyGroupNodeId] || ICONO_GENERICO,
+                subcategorias: (hijos.get(nodo.assemblyGroupNodeId) || []).sort(porNombre)
+            }))
+            .sort(porNombre)
+    } catch (error) {
+        console.log(error)
+    } finally {
+        cargandoCategorias.value = false
+    }
+}
+
+// Listado de productos de un grupo (y de sus subgrupos)
+const rutaGrupo = (grupo) => ({ name: 'products-group-page', params: { search: grupo.id, text: grupo.nombre } })
+
+function alAjustar() {
+    anchoVentana.value = window.innerWidth
+}
 
 const raiz = ref(null)
 
@@ -146,8 +272,8 @@ async function cargarProductos() {
     }
 }
 
-function medirCategoria(clave) {
-    trackEvent('select_content', { content_type: 'home_category', item_id: clave })
+function medirCategoria(nombre) {
+    trackEvent('select_content', { content_type: 'home_category', item_id: nombre })
 }
 
 function medirProducto(lista, producto) {
@@ -178,6 +304,9 @@ function irABuscador() {
 let observador = null
 
 onMounted(() => {
+    cargarCategorias()
+    window.addEventListener('resize', alAjustar)
+
     if (!('IntersectionObserver' in window) || !raiz.value) {
         cargarProductos()
         return
@@ -194,6 +323,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
     observador?.disconnect()
+    window.removeEventListener('resize', alAjustar)
 })
 </script>
 
@@ -248,50 +378,135 @@ onBeforeUnmount(() => {
     color: #000000;
 }
 
-/* Categorías */
+/* Categorías: tarjetas con la categoría y sus subcategorías (como el catálogo de TecDoc) */
 .hp-cuadricula-cat {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: clamp(10px, 1.4vw, 20px);
 }
 
 .hp-cat {
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: 12px;
-    padding: clamp(16px, 2vw, 26px) 10px;
+    padding: 18px;
     border: 1px solid #EAEAEA;
     border-radius: 12px;
     background: #FFFFFF;
+    transition: border-color .25s, box-shadow .25s;
+}
+
+.hp-cat:hover {
+    border-color: #D0D0D0;
+    box-shadow: 0 10px 24px -16px rgba(0, 0, 0, .35);
+}
+
+.hp-cat-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     color: #1A1A1A;
     text-decoration: none;
 }
 
 .hp-cat-icono {
-    width: 58px;
-    height: 58px;
+    flex: none;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: #F3F4F7;
     color: #000000;
+    font-size: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: background-color .3s, color .3s;
 }
 
-.hp-cat:hover .hp-cat-icono {
+.hp-cat-cabecera:hover .hp-cat-icono {
     background: #FF4338;
     color: #FFFFFF;
 }
 
 .hp-cat-nombre {
+    min-width: 0;
     font-size: 15px;
-    font-weight: 500;
-    text-align: center;
+    font-weight: 600;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.hp-cat-cabecera:hover .hp-cat-nombre {
+    color: #0080BB;
+}
+
+.hp-cat-sub {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hp-cat-sub a {
+    display: block;
+    position: relative;
+    padding-left: 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #555555;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hp-cat-sub a::before {
+    content: '›';
+    position: absolute;
+    left: 2px;
+    color: #999999;
+}
+
+.hp-cat-sub a:hover {
+    color: #0080BB;
+}
+
+.hp-cat-todo {
+    margin-top: auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0080BB;
+    text-decoration: none;
+}
+
+.hp-cat-todo:hover {
+    text-decoration: underline;
+}
+
+.hp-cat-esqueleto {
+    height: 210px;
+    background: #F6F6F6;
+    border-color: #F0F0F0;
+}
+
+.hp-cat-mas {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(16px, 2vw, 24px);
+}
+
+.hp-cat-mas .hp-ver-todo {
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
 }
 
 /* "Ver todo el catálogo" dentro de la cabecera del carrusel */
@@ -397,7 +612,6 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 1023px) {
-    .hp-cuadricula-cat { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .hp-cuadricula-prod { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -408,6 +622,5 @@ onBeforeUnmount(() => {
     }
 
     .hp-banner-boton { width: 100%; }
-    .hp-cat-icono { width: 50px; height: 50px; }
 }
 </style>

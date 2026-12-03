@@ -134,14 +134,9 @@
         "featured": {
             "categories-kicker": "Autopartes",
             "categories-title": "Explora por categoría",
-            "categories": {
-                "brakes": { "label": "Frenos", "search": "Frenos" },
-                "filters": { "label": "Filtros", "search": "Filtros" },
-                "suspension": { "label": "Suspensión", "search": "Suspensión" },
-                "engine": { "label": "Motor", "search": "Motor" },
-                "electrical": { "label": "Eléctrico", "search": "Eléctrico" },
-                "transmission": { "label": "Transmisión", "search": "Transmisión" }
-            },
+            "show-all": "Mostrar todo",
+            "all-categories": "Ver todas las categorías ({n})",
+            "fewer-categories": "Ver menos categorías",
             "featured-kicker": "Selección Fenix",
             "featured-title": "Productos destacados",
             "see-all": "Ver todo el catálogo",

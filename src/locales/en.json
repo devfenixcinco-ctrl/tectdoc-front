@@ -134,14 +134,9 @@
         "featured": {
             "categories-kicker": "Spare parts",
             "categories-title": "Browse by category",
-            "categories": {
-                "brakes": { "label": "Brakes", "search": "Frenos" },
-                "filters": { "label": "Filters", "search": "Filtros" },
-                "suspension": { "label": "Suspension", "search": "Suspensión" },
-                "engine": { "label": "Engine", "search": "Motor" },
-                "electrical": { "label": "Electrical", "search": "Eléctrico" },
-                "transmission": { "label": "Transmission", "search": "Transmisión" }
-            },
+            "show-all": "Show all",
+            "all-categories": "See all categories ({n})",
+            "fewer-categories": "See fewer categories",
             "featured-kicker": "Fenix selection",
             "featured-title": "Featured products",
             "see-all": "See the full catalog",
