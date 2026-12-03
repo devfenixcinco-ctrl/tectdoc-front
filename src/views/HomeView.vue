@@ -709,6 +709,12 @@ const seccionClara = computed(() => SECCIONES_CLARAS.includes(activeSection.valu
 // Efectos: las secciones aparecen suavemente al hacer scroll (ver assets/efectos.css)
 useReveal([
   { selector: '#categorias .hp-encabezado > *', step: 0.1 },
+  // Contenido del inicio que llega de la API (categorías y productos destacados)
+  { selector: '#categorias .hp-cuadricula-cat > li.hp-cat', step: 0.06 },
+  { selector: '#categorias .hp-cat-mas', step: 0 },
+  { selector: '#destacados .rec-cabecera > *, #destacados-marca .rec-cabecera > *', step: 0.1 },
+  { selector: '#destacados-marca .hp-banner', step: 0 },
+  { selector: '#destacados .rec-contenedor, #destacados-marca .rec-contenedor', step: 0 },
   { selector: '#why-fenix > div > div:first-child > *', step: 0.12 },
   { selector: '#why-fenix .card-home', step: 0.15 },
   { selector: '#why-fenix .card-home li', step: 0.09 },
