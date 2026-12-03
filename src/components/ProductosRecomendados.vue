@@ -30,6 +30,9 @@
             </div>
         </div>
 
+        <!-- Contenido opcional entre el encabezado y las tarjetas (por ejemplo un banner) -->
+        <slot name="intermedio" />
+
         <div
             class="rec-contenedor"
             @mouseenter="encima = true"

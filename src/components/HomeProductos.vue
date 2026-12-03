@@ -95,34 +95,28 @@
             :aria-label="tituloMarca"
         >
             <div class="hp-contenedor">
-                <div class="hp-encabezado">
-                    <span class="hp-subtitulo">{{ $t('home.featured.brand-kicker') }}</span>
-                    <h2 class="hp-titulo">{{ tituloMarca }}</h2>
-                </div>
-
-                <div class="hp-banner">
-                    <div class="hp-banner-textos">
-                        <span class="hp-banner-kicker">{{ $t('home.featured.banner-kicker') }}</span>
-                        <h3 class="hp-banner-titulo">{{ $t('home.featured.banner-title') }}</h3>
-                        <p class="hp-banner-texto">{{ $t('home.featured.banner-text') }}</p>
-                    </div>
-                    <button type="button" class="hp-banner-boton" @click="irABuscador">
-                        {{ $t('home.featured.banner-button') }}
-                    </button>
-                </div>
-
-                <div class="hp-cuadricula-prod">
-                    <template v-if="cargandoMarca">
-                        <div v-for="n in 4" :key="n" class="hp-esqueleto" aria-hidden="true" />
+                <!-- Carrusel en bucle, con el banner de búsqueda por vehículo sobre las tarjetas -->
+                <ProductosRecomendados
+                    :titulo="tituloMarca"
+                    :subtitulo="$t('home.featured.brand-kicker')"
+                    :productos="productosMarca"
+                    :cargando="cargandoMarca"
+                    plano
+                    @seleccionar="medirProducto('marca', $event)"
+                >
+                    <template #intermedio>
+                        <div class="hp-banner">
+                            <div class="hp-banner-textos">
+                                <span class="hp-banner-kicker">{{ $t('home.featured.banner-kicker') }}</span>
+                                <h3 class="hp-banner-titulo">{{ $t('home.featured.banner-title') }}</h3>
+                                <p class="hp-banner-texto">{{ $t('home.featured.banner-text') }}</p>
+                            </div>
+                            <button type="button" class="hp-banner-boton" @click="irABuscador">
+                                {{ $t('home.featured.banner-button') }}
+                            </button>
+                        </div>
                     </template>
-                    <ProductoTarjeta
-                        v-for="producto in productosMarca"
-                        v-else
-                        :key="producto.ref"
-                        :producto="producto"
-                        @seleccionar="medirProducto('marca', $event)"
-                    />
-                </div>
+                </ProductosRecomendados>
             </div>
         </section>
     </div>
@@ -173,7 +167,6 @@ import {
 import { trackEvent } from '../services/analytics'
 import { buscarTarjetasPorReferencias } from '../services/productCards'
 import ProductosRecomendados from './ProductosRecomendados.vue'
-import ProductoTarjeta from './ProductoTarjeta.vue'
 
 const { t } = useI18n()
 
@@ -651,29 +644,12 @@ onBeforeUnmount(() => {
     transform: translateY(-2px);
 }
 
-/* Productos de la marca */
-.hp-cuadricula-prod {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(10px, 1.4vw, 20px);
-}
-
-.hp-esqueleto {
-    height: 300px;
-    border-radius: 10px;
-    background: #F2F2F2;
-}
-
 /* Desde 1024px aparecen los botones laterales fijos a la derecha: se deja su ancho libre
    a ambos lados para que el contenido quede centrado y sin taparse, sin límite de ancho */
 @media (min-width: 1024px) {
     .hp-contenedor {
         padding-inline: calc(clamp(95px, 6vw, 120px) + clamp(1rem, 4vw, 4rem) + 1rem);
     }
-}
-
-@media (max-width: 1023px) {
-    .hp-cuadricula-prod { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 639px) {
