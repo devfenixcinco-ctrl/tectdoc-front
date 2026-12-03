@@ -31,6 +31,7 @@ function robots(allowIndexing) {
 // direcciones devuelven la app con estado 200; las demás responden 404 (FUNC-05).
 const SPA_SECTIONS = [
   'catalogo', 'product', 'vehicles', 'politica-de-privacidad', 'politica-de-cookies',
+  'terminos-y-condiciones',
   'contacto', 'gracias', 'fabricantes', 'distribuidores', 'talleres',
 ]
 

@@ -38,7 +38,7 @@ import { api } from '../services/api'
 import { clientId } from '../services/config'
 import { setPageTitle } from '../services/pageTracking'
 
-// "privacidad" o "cookies"
+// "privacidad", "cookies" o "terminos"
 const props = defineProps({
     policy: {
         type: String,

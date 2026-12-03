@@ -31,6 +31,7 @@ const routes = [
   { path: '/vehicles/search/:query/:brand/:idBrand/:model/:idModel/articles/:car/:idCar', name: 'vehicles-articles-query', component: VehiclesArticles },
   { path: '/politica-de-privacidad', name: 'privacy-policy', component: LegalView, props: { policy: 'privacidad' }, meta: { asyncTitle: true } },
   { path: '/politica-de-cookies', name: 'cookies-policy', component: LegalView, props: { policy: 'cookies' }, meta: { asyncTitle: true } },
+  { path: '/terminos-y-condiciones', name: 'terms', component: LegalView, props: { policy: 'terminos' }, meta: { asyncTitle: true } },
   { path: '/contacto', name: 'contact', component: ContactView },
   { path: '/gracias', name: 'thanks', component: ThanksView },
   { path: '/fabricantes', name: 'audience-manufacturers', component: AudienceView, props: { page: 'fabricantes', segment: 'fabricante' }, meta: { asyncTitle: true } },
