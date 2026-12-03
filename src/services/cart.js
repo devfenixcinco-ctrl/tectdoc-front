@@ -4,7 +4,7 @@ import { trackEvent } from './analytics'
 
 // Carrito de cotización: repuestos que el usuario quiere cotizar con un asesor. No hay
 // precios ni pago (TecDoc no trae precios): la "compra" es enviar la solicitud con el
-// formulario, que llega a HubSpot con la lista de repuestos.
+// formulario, que guarda el lead con la lista de repuestos.
 //
 // Se guarda en el navegador (localStorage), así se mantiene al volver al sitio, y se
 // sincroniza entre pestañas. Cada repuesto tiene una casilla ("selected"): solo los marcados

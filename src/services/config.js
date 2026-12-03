@@ -1,7 +1,7 @@
 import { reactive } from 'vue'
 import { api } from './api'
 
-// Configuración pública del cliente (país, idioma, GTM, WhatsApp, pie de página, HubSpot)
+// Configuración pública del cliente (país, idioma, GTM, WhatsApp, pie de página)
 export const clientConfig = reactive({})
 
 export function clientId() {

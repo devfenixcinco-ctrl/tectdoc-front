@@ -1,5 +1,5 @@
 <template>
-    <!-- Formulario de contacto (CRM-01): el backend registra el consentimiento y envía el lead a HubSpot -->
+    <!-- Formulario de contacto (CRM-01): el backend registra el consentimiento y guarda el lead -->
     <v-form
         ref="form"
         class="contact-form !flex !flex-col !gap-[6px]"
@@ -83,7 +83,7 @@ import { useRouter } from 'vue-router'
 import ConsentCheckbox from './ConsentCheckbox.vue'
 import { api } from '../services/api'
 import { getAttribution } from '../services/attribution'
-import { clientConfig, clientId } from '../services/config'
+import { clientId } from '../services/config'
 import { hasConsent } from '../services/cookieConsent'
 import { ecommerceItems, removeQuoted } from '../services/cart'
 
@@ -164,12 +164,9 @@ async function submit() {
     sending.value = true
 
     try {
-        const company = clientConfig.footer?.company || clientConfig.name
         const attribution = getAttribution()
         const response = await api.post(`/leads/${clientId()}`, {
             ...fields,
-            // Texto exacto de la casilla que aceptó el usuario
-            consent_text: `${t('consent.label', { company })} ${t('consent.policy_link')}.`,
             ...attribution,
             ...metaData(attribution),
             items: props.items?.length
