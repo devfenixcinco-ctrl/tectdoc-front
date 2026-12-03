@@ -34,6 +34,12 @@
                     </button>
                 </div>
 
+                <!-- Aviso para deshacer "Eliminar" -->
+                <div v-if="removedCount > 0" class="mini-cart__deshacer" role="status">
+                    <span>{{ $t('cart.removed', { count: removedCount }, removedCount) }}</span>
+                    <button type="button" @click="undoRemove">{{ $t('cart.undo') }}</button>
+                </div>
+
                 <!-- Carrito vacío -->
                 <div v-if="items.length === 0" class="mini-cart__vacio">
                     <i class="mdi mdi-cart-outline" aria-hidden="true" />
@@ -55,7 +61,15 @@
                             >
                             {{ $t('cart.select_all') }}
                         </label>
-                        <span>{{ $t('cart.selected', { count: selectedItems.length, total: items.length }) }}</span>
+                        <button
+                            type="button"
+                            class="mini-cart__eliminar"
+                            :disabled="selectedItems.length === 0"
+                            @click="removeSelected"
+                        >
+                            <i class="mdi mdi-delete-outline" aria-hidden="true" />
+                            {{ todos ? $t('cart.remove_all') : $t('cart.remove_short', { count: selectedItems.length }) }}
+                        </button>
                     </div>
 
                     <ul class="mini-cart__lista">
@@ -140,10 +154,13 @@ import {
     cartCount,
     cartItems,
     removeFromCart,
+    removeSelected,
+    removedCount,
     selectAll,
     selectedItems,
     setQuantity,
-    setSelected
+    setSelected,
+    undoRemove
 } from '../../services/cart'
 
 defineProps({
@@ -327,6 +344,51 @@ function cerrar() {
     cursor: pointer;
 }
 
+.mini-cart__eliminar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #C62828;
+    transition: background 0.15s ease;
+}
+
+.mini-cart__eliminar i {
+    font-size: 16px;
+}
+
+.mini-cart__eliminar:hover:not(:disabled) {
+    background: #FDECEA;
+}
+
+.mini-cart__eliminar:disabled {
+    color: #BBBBBB;
+    cursor: not-allowed;
+}
+
+.mini-cart__deshacer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 20px;
+    background: #F4F4F4;
+    font-size: 13px;
+}
+
+.mini-cart__deshacer button {
+    flex: none;
+    font-weight: 700;
+    color: #0080BB;
+}
+
+.mini-cart__deshacer button:hover {
+    text-decoration: underline;
+}
+
 /* Repuesto sin marcar: se queda en el carrito pero no se cotiza */
 .mini-cart__item--fuera .mini-cart__imagen,
 .mini-cart__item--fuera .mini-cart__nombre,
@@ -342,8 +404,9 @@ function cerrar() {
     color: #C62828;
 }
 
-.mini-cart__boton--inactivo,
-.mini-cart__boton--inactivo:hover {
+/* Va antes que --principal en el archivo: necesita más especificidad para ganarle */
+.mini-cart__boton.mini-cart__boton--inactivo,
+.mini-cart__boton.mini-cart__boton--inactivo:hover {
     border-color: #E0E0E0;
     background: #E0E0E0;
     color: #8A8A8A;

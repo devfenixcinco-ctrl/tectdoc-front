@@ -11,6 +11,12 @@
             <h1 class="carrito-titulo">{{ $t('cart.title') }}</h1>
             <p v-if="items.length > 0" class="carrito-intro">{{ $t('cart.intro') }}</p>
 
+            <!-- Aviso para deshacer "Eliminar seleccionados" -->
+            <div v-if="removedCount > 0" class="carrito-deshacer" role="status">
+                <span>{{ $t('cart.removed', { count: removedCount }, removedCount) }}</span>
+                <button type="button" @click="undoRemove">{{ $t('cart.undo') }}</button>
+            </div>
+
             <!-- Carrito vacío -->
             <div v-if="items.length === 0" class="carrito-vacio">
                 <i class="mdi mdi-cart-outline" aria-hidden="true" />
@@ -35,7 +41,18 @@
                     >
                     {{ $t('cart.select_all') }}
                 </label>
-                <span>{{ $t('cart.selected', { count: selectedItems.length, total: items.length }) }}</span>
+                <div class="carrito-todos__acciones">
+                    <span>{{ $t('cart.selected', { count: selectedItems.length, total: items.length }) }}</span>
+                    <button
+                        type="button"
+                        class="carrito-eliminar"
+                        :disabled="selectedItems.length === 0"
+                        @click="removeSelected"
+                    >
+                        <i class="mdi mdi-delete-outline" aria-hidden="true" />
+                        {{ todos ? $t('cart.remove_all') : $t('cart.remove_selected', { count: selectedItems.length }) }}
+                    </button>
+                </div>
             </div>
 
             <ul v-if="items.length > 0" class="carrito-items">
@@ -129,11 +146,14 @@ import {
     MAX_QUANTITY,
     cartItems,
     removeFromCart,
+    removeSelected,
+    removedCount,
     selectAll,
     selectedItems,
     setQuantity,
     setSelected,
-    trackCartEvent
+    trackCartEvent,
+    undoRemove
 } from '../services/cart'
 import { clientConfig } from '../services/config'
 
@@ -260,6 +280,61 @@ onMounted(() => trackCartEvent('view_cart'))
     font-weight: 600;
     color: #1A1A1A;
     cursor: pointer;
+}
+
+.carrito-todos__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+}
+
+.carrito-eliminar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #C62828;
+    transition: background 0.15s ease;
+}
+
+.carrito-eliminar i {
+    font-size: 18px;
+}
+
+.carrito-eliminar:hover:not(:disabled) {
+    background: #FDECEA;
+}
+
+.carrito-eliminar:disabled {
+    color: #BBBBBB;
+    cursor: not-allowed;
+}
+
+.carrito-deshacer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #F4F4F4;
+    font-size: 14px;
+    color: #1A1A1A;
+}
+
+.carrito-deshacer button {
+    flex: none;
+    font-weight: 700;
+    color: #0080BB;
+}
+
+.carrito-deshacer button:hover {
+    text-decoration: underline;
 }
 
 /* Repuesto sin marcar: se queda en el carrito pero no se cotiza */

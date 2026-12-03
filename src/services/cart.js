@@ -17,6 +17,17 @@ export const MAX_QUANTITY = 999
 
 const state = reactive({ items: load() })
 
+// Último "Eliminar seleccionados", para poder deshacerlo unos segundos
+const UNDO_MS = 10000
+const undo = reactive({ count: 0, previous: null })
+let undoTimer = null
+
+function clearUndo() {
+  clearTimeout(undoTimer)
+  undo.count = 0
+  undo.previous = null
+}
+
 function load() {
   try {
     const items = JSON.parse(localStorage.getItem(KEY))
@@ -31,14 +42,17 @@ function load() {
   }
 }
 
+// Guarda el carrito; cualquier otro cambio cancela el deshacer pendiente
 function save() {
   localStorage.setItem(KEY, JSON.stringify(state.items))
+  clearUndo()
 }
 
 // Otra pestaña cambió el carrito
 window.addEventListener('storage', (event) => {
   if (event.key === KEY) {
     state.items = load()
+    clearUndo()
   }
 })
 
@@ -137,6 +151,41 @@ export function selectAll(selected) {
     item.selected = Boolean(selected)
   })
   save()
+}
+
+// Repuestos quitados con "Eliminar seleccionados" que aún se pueden recuperar
+export const removedCount = computed(() => undo.count)
+
+// Quita todos los repuestos marcados (si están todos, vacía el carrito)
+export function removeSelected() {
+  const selected = state.items.filter((item) => item.selected)
+
+  if (selected.length === 0) {
+    return
+  }
+
+  const previous = state.items.map((item) => ({ ...item }))
+  state.items = state.items.filter((item) => !item.selected)
+  save()
+  track('remove_from_cart', selected)
+
+  undo.previous = previous
+  undo.count = selected.length
+  undoTimer = setTimeout(clearUndo, UNDO_MS)
+}
+
+// Devuelve al carrito lo quitado con "Eliminar seleccionados"
+export function undoRemove() {
+  if (!undo.previous) {
+    return
+  }
+
+  const kept = new Set(state.items.map((item) => `${item.brand}|${item.ref}`))
+  const restored = undo.previous.filter((item) => !kept.has(`${item.brand}|${item.ref}`))
+
+  state.items = undo.previous
+  save()
+  track('add_to_cart', restored)
 }
 
 // Quita del carrito los repuestos que ya se enviaron en una solicitud. Los que quedan se

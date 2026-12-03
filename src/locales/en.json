@@ -250,6 +250,11 @@
         "units_selected": "{count} unit to quote | {count} units to quote",
         "request_selected": "Request quote ({count})",
         "none_selected": "Check at least one part to request a quote.",
+        "remove_selected": "Remove selected ({count})",
+        "remove_short": "Remove ({count})",
+        "remove_all": "Empty cart",
+        "removed": "{count} part removed from your cart. | {count} parts removed from your cart.",
+        "undo": "Undo",
         "header_label": "Quote cart, empty | Quote cart, {count} unit | Quote cart, {count} units"
     },
     "quote": {

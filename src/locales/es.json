@@ -250,6 +250,11 @@
         "units_selected": "{count} unidad a cotizar | {count} unidades a cotizar",
         "request_selected": "Solicitar cotización ({count})",
         "none_selected": "Marque al menos un repuesto para cotizar.",
+        "remove_selected": "Eliminar seleccionados ({count})",
+        "remove_short": "Eliminar ({count})",
+        "remove_all": "Vaciar carrito",
+        "removed": "Se quitó {count} repuesto del carrito. | Se quitaron {count} repuestos del carrito.",
+        "undo": "Deshacer",
         "header_label": "Carrito de cotización, vacío | Carrito de cotización, {count} unidad | Carrito de cotización, {count} unidades"
     },
     "quote": {
