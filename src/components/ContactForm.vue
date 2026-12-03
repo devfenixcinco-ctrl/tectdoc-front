@@ -84,6 +84,7 @@ import ConsentCheckbox from './ConsentCheckbox.vue'
 import { api } from '../services/api'
 import { getAttribution } from '../services/attribution'
 import { clientConfig, clientId } from '../services/config'
+import { hasConsent } from '../services/cookieConsent'
 
 const props = defineProps({
     // Segmento preseleccionado (páginas por público): fabricante, distribuidor o taller
@@ -115,6 +116,32 @@ const segments = computed(() => ['fabricante', 'distribuidor', 'taller'].map(val
     title: t(`contact.segments.${value}`)
 })))
 
+function readCookie(name) {
+    return document.cookie.split('; ').find(row => row.startsWith(`${name}=`))?.slice(name.length + 1) || null
+}
+
+// Datos para la API de Conversiones de Meta (ANA-02), solo con la publicidad aceptada:
+// las cookies del Pixel (_fbp, _fbc) y, si la visita llegó desde un anuncio de Meta y el
+// Pixel aún no creó _fbc, el fbclid de la página de entrada en el formato de Meta.
+function metaData(attribution) {
+    if (!hasConsent('ad_storage')) {
+        return { ad_consent: false }
+    }
+
+    let fbc = readCookie('_fbc')
+
+    if (!fbc && attribution.landing_page) {
+        try {
+            const fbclid = new URL(attribution.landing_page).searchParams.get('fbclid')
+            fbc = fbclid ? `fb.1.${Date.now()}.${fbclid}` : null
+        } catch {
+            fbc = null
+        }
+    }
+
+    return { ad_consent: true, fbp: readCookie('_fbp'), fbc }
+}
+
 // Reglas de validación de los campos
 const required = value => !!value || t('contact.required')
 const max = length => value => !value || value.length <= length || t('contact.too_long', { length })
@@ -132,11 +159,13 @@ async function submit() {
 
     try {
         const company = clientConfig.footer?.company || clientConfig.name
+        const attribution = getAttribution()
         const response = await api.post(`/leads/${clientId()}`, {
             ...fields,
             // Texto exacto de la casilla que aceptó el usuario
             consent_text: `${t('consent.label', { company })} ${t('consent.policy_link')}.`,
-            ...getAttribution(),
+            ...attribution,
+            ...metaData(attribution),
             page_uri: window.location.href,
             page_name: document.title
         })
@@ -145,6 +174,8 @@ async function submit() {
         sessionStorage.setItem('fenix_last_lead', JSON.stringify({
             id: response.data.id,
             segment: response.data.segment,
+            // Identificador compartido entre el Pixel y la API de Conversiones de Meta (ANA-02)
+            event_id: response.data.event_id,
             // Correo y teléfono cifrados (SHA-256) para las conversiones mejoradas (ANA-03)
             user_data: response.data.user_data || null
         }))

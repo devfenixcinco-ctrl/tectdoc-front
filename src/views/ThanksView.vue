@@ -61,7 +61,13 @@ onMounted(() => {
     // Conversiones mejoradas de Google Ads (ANA-03): correo y teléfono ya cifrados por el
     // backend. Solo se pasan a GTM si el usuario permitió compartir datos con fines publicitarios.
     const userData = hasConsent('ad_user_data') && lead.user_data ? lead.user_data : undefined
-    const sent = trackEvent('generate_lead', { segment: lead.segment, lead_id: lead.id, user_data: userData })
+    // event_id: el Pixel de Meta lo usa como eventID para no duplicar el Lead que envía el backend
+    const sent = trackEvent('generate_lead', {
+        segment: lead.segment,
+        lead_id: lead.id,
+        event_id: lead.event_id,
+        user_data: userData
+    })
 
     // Los datos del usuario no se guardan más de lo necesario: se borran de la sesión
     // y del modelo de datos de GTM una vez enviado el evento
