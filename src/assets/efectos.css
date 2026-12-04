@@ -224,11 +224,8 @@ header .v-btn:hover::after {
   animation: fx-sheen .9s ease;
 }
 
-header img.logo-base {
-  transition: opacity .4s ease, transform .35s cubic-bezier(.2, .7, .2, 1), filter .35s;
-}
-
-header img.logo-base:hover {
+/* El logo (LogoAlterno) crece, gira un poco y brilla al pasar el mouse */
+header .logo-alterno:hover img.logo-visible {
   transform: scale(1.08) rotate(-2deg);
   filter: drop-shadow(0 0 12px rgba(255, 255, 255, .7));
 }
@@ -495,11 +492,7 @@ img[alt="Formas"] {
   transform-origin: left;
 }
 
-.fx-footer img.logo-base {
-  transition: opacity .4s ease, transform .4s, filter .4s;
-}
-
-.fx-footer img.logo-base:hover {
+.fx-footer .logo-alterno:hover img.logo-visible {
   transform: scale(1.07);
   filter: drop-shadow(0 0 14px rgba(80, 90, 255, .8));
 }
