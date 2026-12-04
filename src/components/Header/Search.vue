@@ -29,7 +29,7 @@
                     offsetY: true,
                     maxHeight: 200,
                     closeOnContentClick: false,
-                    contentClass: 'custom-select-menu'
+                    contentClass: 'custom-select-menu select-filtros'
                 }"
                 return-object
                 @update:modelValue="onSelect"
@@ -146,6 +146,14 @@ function onPrependClick() {
     backdrop-filter:blur(4px);
 
     box-shadow:0 4px 12px rgba(0,0,0,.25);
+
+}
+
+/* Usa la animación de los selectores de filtros (select-filtros) pero sin su alto
+   mínimo: aquí solo hay tres criterios */
+.custom-select-menu.select-filtros .v-list{
+
+    min-height:0!important;
 
 }
 
