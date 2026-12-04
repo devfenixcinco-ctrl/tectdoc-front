@@ -45,16 +45,17 @@
                     max-[1024px]:!w-[250px] max-[1024px]:!h-[250px]"
                     @click="goToModel(brand.name)"
                 >
-                    <img 
-                        :src="brand.image" 
-                        alt="brand" 
+                    <img
+                        :src="logoFallido.has(brand.id) ? LOGO_GENERICO : brand.image"
+                        alt="brand"
                         loading="lazy"
+                        @error="logoFallido.add(brand.id)"
                         class="2xl:!max-w-[230px] 2xl:!max-h-[230px]
                         xl:!max-w-[230px] xl:!max-h-[230px]
                         max-[1024px]:!max-w-[200px] max-[1024px]:!max-h-[200px]"
                     />
                     <h1
-                        v-if="brand.image === 'https://cdn.iconscout.com/icon/free/png-256/free-car-icon-svg-download-png-7930436.png?f=webp&w=128'"
+                        v-if="brand.image === LOGO_GENERICO || logoFallido.has(brand.id)"
                         class="!text-[#000000] !font-poppins !font-bold !uppercase !text-center !leading-10"
                     >
                         {{ brand.name }}
@@ -67,7 +68,7 @@
 
 <script setup>
 import { api, tecdoc } from '../services/tecdoc'
-import { onMounted, computed, ref, watch } from 'vue';
+import { onMounted, computed, ref, watch, reactive } from 'vue';
 import PageLoader from '../components/PageLoader.vue'
 
 import { useRouter } from 'vue-router'
@@ -86,6 +87,11 @@ const props = defineProps({
 
 let brandsArray = ref([])
 const isLoading = ref(true)
+
+// Logo genérico de las marcas sin imagen propia (se muestra con el nombre debajo).
+// También reemplaza los logos externos que no cargan, por ejemplo si el sitio de la marca cae.
+const LOGO_GENERICO = 'https://cdn.iconscout.com/icon/free/png-256/free-car-icon-svg-download-png-7930436.png?f=webp&w=128'
+const logoFallido = reactive(new Set())
 
 let brandsArrayAll = ref([])
 
