@@ -48,7 +48,16 @@ const routes = [
 
 const router = createRouter({
   history: createWebHistory(),
-  routes
+  routes,
+  // Al pasar a otra página se empieza desde arriba. Con atrás/adelante se vuelve a
+  // donde estaba, y si solo cambian los parámetros de búsqueda de la misma página
+  // (filtros, paginación) se mantiene la posición.
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash) return { el: to.hash }
+    if (to.path !== from.path) return { top: 0 }
+    return false
+  }
 })
 
 export default router
