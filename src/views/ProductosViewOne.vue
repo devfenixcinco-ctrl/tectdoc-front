@@ -183,26 +183,30 @@
             </div>
         </section>
 
-        <!-- Productos similares (mismo tipo de repuesto) -->
-        <ProductosRecomendados
-            :titulo="$t('single-products.similares')"
-            :productos="similares"
-            :cargando="cargandoRecomendados"
-        />
+        <!-- Los carruseles aparecen cuando ya está la ficha: si se mostraran mientras carga,
+             quedarían arriba y la ficha los empujaría hacia abajo al llegar (CLS, PERF-01) -->
+        <template v-if="!isLoading">
+            <!-- Productos similares (mismo tipo de repuesto) -->
+            <ProductosRecomendados
+                :titulo="$t('single-products.similares')"
+                :productos="similares"
+                :cargando="cargandoRecomendados"
+            />
 
-        <!-- Más productos de la misma marca -->
-        <ProductosRecomendados
-            :titulo="$t('single-products.mas-de', { marca: producto?.fabriName || '' })"
-            :productos="mismaMarca"
-            :cargando="cargandoRecomendados"
-        />
+            <!-- Más productos de la misma marca -->
+            <ProductosRecomendados
+                :titulo="$t('single-products.mas-de', { marca: producto?.fabriName || '' })"
+                :productos="mismaMarca"
+                :cargando="cargandoRecomendados"
+            />
 
-        <!-- Otros repuestos relacionados -->
-        <ProductosRecomendados
-            :titulo="$t('single-products.relacionados')"
-            :productos="relacionados"
-            :cargando="cargandoRecomendados"
-        />
+            <!-- Otros repuestos relacionados -->
+            <ProductosRecomendados
+                :titulo="$t('single-products.relacionados')"
+                :productos="relacionados"
+                :cargando="cargandoRecomendados"
+            />
+        </template>
     </main>
 
     <!-- Footer -->
@@ -543,9 +547,11 @@ onMounted(async () => {
     gap: 16px;
 }
 
+/* Recuadro mientras carga: mismo alto que la foto principal, para que la ficha no salte
+   al llegar la imagen (CLS, PERF-01) */
 .ficha-galeria-vacia {
     flex: 1;
-    min-height: 420px;
+    min-height: 460px;
     border-radius: 8px;
     background: #F2F2F2;
 }
@@ -929,7 +935,7 @@ onMounted(async () => {
     }
 
     .ficha-galeria-vacia {
-        min-height: 280px;
+        min-height: 300px;
     }
 
     .ficha-miniaturas {
