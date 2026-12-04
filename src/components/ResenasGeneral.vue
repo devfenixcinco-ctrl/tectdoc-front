@@ -59,12 +59,12 @@ const year = date.getFullYear()
 const month = ('0' + (date.getMonth() + 1)).slice(-2);
 const day = date.getDate() - 2
 
-// Obtener una ciudad y un estado aleatorio de Colombia. La lista (~150 KB) se carga
-// aparte para no hacer más pesado el paquete inicial de la página
+// Obtener una ciudad y un estado aleatorio de Colombia. La lista (solo nombre y
+// departamento, ~50 KB) se carga aparte para no hacer más pesado el paquete inicial
 const city = ref('')
 const state = ref('')
 
-import('../assets/javascript/colombia.js').then(({ default: CiudadesColombia }) => {
+import('../assets/javascript/ciudades-colombia.js').then(({ default: CiudadesColombia }) => {
     city.value = CiudadesColombia[Math.floor(Math.random() * CiudadesColombia.length)].name
     state.value = CiudadesColombia[Math.floor(Math.random() * CiudadesColombia.length)].state_name
 })
