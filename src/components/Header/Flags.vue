@@ -209,6 +209,10 @@ watch(selected, (newVal, oldVal) => {
     border-radius:50%;
     object-fit:cover;
 
+    /* Las banderas son cuadradas: así ocupan su alto antes de cargar y la cabecera no
+       crece 4 px al llegar la imagen, que movía toda la página (CLS, PERF-01) */
+    aspect-ratio:1 / 1;
+
 }
 
 .circular-select :deep(.v-field){
