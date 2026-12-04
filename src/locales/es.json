@@ -280,6 +280,8 @@
         "marca": "Marca",
         "ref": "Ref.",
         "ver-imagen": "Ver imagen {n}",
+        "previous-image": "Foto anterior",
+        "next-image": "Foto siguiente",
         "que-saber": "Lo que tienes que saber de este producto",
         "ver-todas": "Ver todas las características",
         "caracteristicas": "Características del producto",

@@ -280,6 +280,8 @@
         "marca": "Brand",
         "ref": "Ref.",
         "ver-imagen": "View image {n}",
+        "previous-image": "Previous photo",
+        "next-image": "Next photo",
         "que-saber": "What you need to know about this product",
         "ver-todas": "See all features",
         "caracteristicas": "Product features",
