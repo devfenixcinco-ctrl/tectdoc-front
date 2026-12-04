@@ -27,9 +27,10 @@
         <template #item="{ item, props }">
             <v-list-item
                 v-bind="props"
-                :title="item.raw[itemText]"
+                :title="item.title"
             >
-                <template #append>
+                <!-- Las listas de texto (como las marcas por logo) no tienen valor aparte que mostrar -->
+                <template v-if="typeof item.raw === 'object'" #append>
                     <span class="text-caption text-grey">{{ item.raw[itemValue] }}</span>
                 </template>
             </v-list-item>
