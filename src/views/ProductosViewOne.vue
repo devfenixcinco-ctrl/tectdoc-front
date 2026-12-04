@@ -14,7 +14,7 @@
     <!-- Header -->
     <Header />
 
-    <main class="ficha">
+    <main class="ficha" :class="{ 'ficha-cargando': isLoading }">
         <!-- Ruta de navegación -->
         <nav class="ficha-migas" :aria-label="$t('single-products.ruta')">
             <router-link to="/catalogo">{{ $t('single-products.catalogo') }}</router-link>
@@ -495,6 +495,12 @@ onMounted(async () => {
     gap: 16px;
     font-family: 'Poppins', sans-serif;
     color: #1A1A1A;
+}
+
+/* Mientras carga, la ficha ocupa al menos una pantalla: así el pie de página no queda a la
+   vista y no salta hacia abajo cuando llega el producto (CLS, PERF-01) */
+.ficha-cargando {
+    min-height: 100vh;
 }
 
 /* Ruta de navegación sobre la banda oscura */
