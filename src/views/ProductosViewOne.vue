@@ -930,12 +930,21 @@ onMounted(async () => {
         justify-content: center;
     }
 
+    /* Alto fijo de la foto en celular: así el recuadro de carga mide lo mismo y la
+       información no salta al llegar la imagen (CLS, PERF-01) */
     .ficha-imagen-principal {
+        flex: none;
         height: 300px;
     }
 
+    .ficha-imagen-principal img {
+        max-height: 100%;
+    }
+
+    /* Foto (300 px) + separación (16 px) + fila de miniaturas (64 px) */
     .ficha-galeria-vacia {
-        min-height: 300px;
+        flex: none;
+        min-height: 380px;
     }
 
     .ficha-miniaturas {
