@@ -120,5 +120,18 @@ export default defineConfig(({ mode }) => {
       apacheConfig(base, allowIndexing)
     ],
     assetsInclude: ['**/*.svg'],
+    build: {
+      rollupOptions: {
+        output: {
+          // Nombres de archivo solo en ASCII ("CITROËN" → "CITROEN"): el extractor de ZIP
+          // de cPanel daña los nombres con acentos y la imagen deja de cargar
+          assetFileNames: (asset) => {
+            const nombre = (asset.names?.[0] ?? asset.name ?? 'asset').replace(/\.[^.]+$/, '')
+            const ascii = nombre.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]/g, '_')
+            return `assets/${ascii}-[hash][extname]`
+          }
+        }
+      }
+    },
   }
 })
