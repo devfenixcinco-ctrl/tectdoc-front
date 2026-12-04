@@ -1,10 +1,11 @@
 <template>
     <!-- Modelo de la marca -->
     <div
-        class="!bg-[#F3F3F3] !border-[1px] !px-[20px] !cursor-pointer !h-[60px]
+        class="fx-tile !bg-[#F3F3F3] !border-[1px] !px-[20px] !cursor-pointer !h-[60px]
         !border-[#D9D9D9] !rounded-[5px] !shadow-md !flex !items-center !gap-[35px]
         2xl:!w-[500px]
         xl:!w-[400px]
+        min-[821px]:max-[1279px]:!w-[300px]
         max-[820px]:!w-[350px]"
     >
         <!-- Icono de llanta -->
@@ -28,7 +29,7 @@
 </template>
 
 <script setup>
-import Llanta from '../assets/icons/llanta.svg?w=1920&format=webp&quality=80'
+import Llanta from '../assets/icons/llanta.svg'
 
 // Propiedades que se le comparten al componente
 defineProps({

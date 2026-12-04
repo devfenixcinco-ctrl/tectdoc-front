@@ -1,13 +1,13 @@
 <template>
     <!-- Contenedor de las imagenes - DESKTOP -->
     <div
-        class="!flex !flex-row !gap-[10px]
+        class="fx-galeria !flex !flex-row !gap-[10px]
         max-[500px]:!hidden
         max-[400px]:!hidden"
     >
         <!-- Imagenes LATERALES del producto -->
         <div
-            class="!flex !flex-col !gap-[10px]"
+            class="fx-galeria-lat !flex !flex-col !gap-[10px]"
         >
             <!-- Imagen 1 -->
             <img 
@@ -19,6 +19,7 @@
                 2xl:!w-[163px] 2xl:!h-[163px] 2xl:!rounded-[5px]
                 xl:!w-[130px] xl:!h-[130px] xl:!rounded-[5px]
                 max-[1024px]:!w-[142.5px] max-[1024px]:!h-[142.5px] max-[1024px]:!rounded-[5px]
+                min-[1025px]:max-[1279px]:!w-[142.5px] min-[1025px]:max-[1279px]:!h-[142.5px] min-[1025px]:max-[1279px]:!rounded-[5px]
                 max-[820px]:!w-[130px] max-[820px]:!h-[130px] max-[820px]:!rounded-[5px]
                 max-[768px]:!w-[113px] max-[768px]:!h-[113px] max-[768px]:!rounded-[5px]"
                 @click="swapImage(1)"
@@ -34,6 +35,7 @@
                 2xl:!w-[163px] 2xl:!h-[163px] 2xl:!rounded-[5px]
                 xl:!w-[130px] xl:!h-[130px] xl:!rounded-[5px]
                 max-[1024px]:!w-[142.5px] max-[1024px]:!h-[142.5px] max-[1024px]:!rounded-[5px]
+                min-[1025px]:max-[1279px]:!w-[142.5px] min-[1025px]:max-[1279px]:!h-[142.5px] min-[1025px]:max-[1279px]:!rounded-[5px]
                 max-[820px]:!w-[130px] max-[820px]:!h-[130px] max-[820px]:!rounded-[5px]
                 max-[768px]:!w-[113px] max-[768px]:!h-[113px] max-[768px]:!rounded-[5px]"
                 @click="swapImage(2)"
@@ -49,6 +51,7 @@
                 2xl:!w-[163px] 2xl:!h-[163px] 2xl:!rounded-[5px]
                 xl:!w-[130px] xl:!h-[130px] xl:!rounded-[5px]
                 max-[1024px]:!w-[142.5px] max-[1024px]:!h-[142.5px] max-[1024px]:!rounded-[5px]
+                min-[1025px]:max-[1279px]:!w-[142.5px] min-[1025px]:max-[1279px]:!h-[142.5px] min-[1025px]:max-[1279px]:!rounded-[5px]
                 max-[820px]:!w-[130px] max-[820px]:!h-[130px] max-[820px]:!rounded-[5px]
                 max-[768px]:!w-[113px] max-[768px]:!h-[113px] max-[768px]:!rounded-[5px]"
                 @click="swapImage(3)"
@@ -64,6 +67,7 @@
                 2xl:!w-[163px] 2xl:!h-[163px] 2xl:!rounded-[5px]
                 xl:!w-[130px] xl:!h-[130px] xl:!rounded-[5px]
                 max-[1024px]:!w-[142.5px] max-[1024px]:!h-[142.5px] max-[1024px]:!rounded-[5px]
+                min-[1025px]:max-[1279px]:!w-[142.5px] min-[1025px]:max-[1279px]:!h-[142.5px] min-[1025px]:max-[1279px]:!rounded-[5px]
                 max-[820px]:!w-[130px] max-[820px]:!h-[130px] max-[820px]:!rounded-[5px]
                 max-[768px]:!w-[113px] max-[768px]:!h-[113px] max-[768px]:!rounded-[5px]"
                 @click="swapImage(4)"
@@ -74,11 +78,12 @@
             v-if="cantidadImagenes >= 1"
             :src="imagenes[0]" 
             alt="Default"
-            loading="lazy"
+            fetchpriority="high"
             class="!px-[20px] !py-[30px] !bg-[#FFFFFF] !object-contain
             2xl:!w-[680px] 2xl:!h-[680px] 2xl:!rounded-[5px]
             xl:!w-[550px] xl:!h-[550px] xl:!rounded-[5px]
             max-[1024px]:!w-[600px] max-[1024px]:!h-[600px] max-[1024px]:!rounded-[5px]
+            min-[1025px]:max-[1279px]:!w-[600px] min-[1025px]:max-[1279px]:!h-[600px] min-[1025px]:max-[1279px]:!rounded-[5px]
             max-[820px]:!w-[550px] max-[820px]:!h-[550px] max-[820px]:!rounded-[5px]
             max-[768px]:!w-[480px] max-[768px]:!h-[480px] max-[768px]:!rounded-[5px]"
         >
@@ -88,7 +93,7 @@
     <div
         class="2xl:!hidden
         xl:!hidden
-        max-[1024px]:!hidden
+        max-[1279px]:!hidden
         max-[820px]:!hidden
         max-[768px]:!hidden
         max-[500px]:!flex max-[500px]:!flex-col max-[500px]:!gap-[10px]
@@ -100,7 +105,7 @@
             v-if="cantidadImagenes >= 1"
             :src="imagenes[0]" 
             alt="Default"
-            loading="lazy"
+            fetchpriority="high"
             class="!px-[20px] !py-[30px] !bg-[#FFFFFF] !object-contain
             max-[500px]:!w-[350px] max-[500px]:!h-[350px] max-[500px]:!rounded-[5px]
             max-[400px]:!w-[300px] max-[400px]:!h-[300px] max-[400px]:!rounded-[5px]

@@ -3,7 +3,7 @@
     <section 
     >
         <div 
-            class="!bg-[#000000] !h-[500px]"
+            class="fx-band !bg-[#000000] !h-[500px]"
         >
             <!-- Header -->
             <Header />
@@ -16,7 +16,6 @@
                 xl:!w-[250px]
                 md:!w-[200px]
                 max-sm:!w-[200px]"
-                loading="lazy"
                 style="transform: scaleX(-1) rotate(180deg);"
             >
         </div>
@@ -27,6 +26,7 @@
         class=" !relative !z-[10] !flex !flex-col !gap-y-[220px] !items-center px-40
         2xl:!top-[-220px]
         xl:!top-[-220px]
+        min-[1025px]:max-[1279px]:!top-[-220px]
         max-[1024px]:!top-[-280px]
         max-[500px]:!top-[-350px] max-[550px]:!gap-y-[50px]"
     >
@@ -76,7 +76,7 @@
                         ></v-icon>
                         <h2
                             class="!font-sans !text-black !font-regular !leading-10 !cursor-pointer
-                            hover:!text-[#FF4338] !transition-colors duration-300"
+                            hover:!text-[#FF4338] !transition-colors duration-300 !min-w-0 !break-words"
                             @click="searchArticlesGroup(child.assemblyGroupNodeId, child.assemblyGroupName)"
                         >{{ child.assemblyGroupName }}</h2>
                     </div>
@@ -87,7 +87,7 @@
                     >
                         <h2
                             class="!font-sans !text-black !font-regular !leading-10 !cursor-pointer
-                            hover:!text-[#FF4338] !transition-colors duration-300"
+                            hover:!text-[#FF4338] !transition-colors duration-300 !min-w-0 !break-words"
                             @click="searchArticlesGroup(children.assemblyGroupNodeId, children.assemblyGroupName)"
                         >{{ children.assemblyGroupName }}</h2>
                     </div>
@@ -104,13 +104,13 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import axios from 'axios';
+import { tecdoc } from '../services/tecdoc'
 
 import SelectFiltros from '../components/SelectFiltros.vue'
 
 import CardProductsSearch from '../components/CardProductsSearch.vue'
 
-import Formas from '../assets/images/formas-home.svg?w=1920&format=webp&quality=80'
+import Formas from '../assets/images/formas-home.svg'
 import Header from '../components/sections/Header.vue'
 
 import Footer from '../components/sections/Footer.vue'
@@ -119,7 +119,7 @@ import { useRoute, useRouter } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-import NotAvailable from '../assets/images/not_available.png?w=1920&format=webp&quality=80'
+import NotAvailable from '../assets/images/not_available.png?w=800&format=webp&quality=80'
 
 // Obtener variables de la URL
 const search = ref(route.params.search)
@@ -171,27 +171,16 @@ const versionsArray = ref([])
 // Funcion para obtener los modelos
 async function getModels(idBrand) {
     try {
-        let response = await axios.post(
-        'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getLinkageTargets": {
-                    "provider": 25100,
-                    "linkageTargetCountry": localStorage.getItem('country'),
-                    "lang": "es",
-                    "linkageTargetType": "P",
-                    "mfrIds": idBrand,
-                    "perPage": 0,
-                    "page": 1,
-                    "includeVehicleModelSeriesFacets": true
-                }
-            },
-            {
-                headers: {
-                'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                'Content-Type' : 'application/json'
-                }
+        let response = await tecdoc({
+            "getLinkageTargets": {
+                "linkageTargetCountry": localStorage.getItem('country'),
+                "linkageTargetType": "P",
+                "mfrIds": idBrand,
+                "perPage": 0,
+                "page": 1,
+                "includeVehicleModelSeriesFacets": true
             }
-        );
+        });
         modelsArray.value = response.data.vehicleModelSeriesFacets.counts.map(item => ({
             id: item.id,
             name:  item.endYearMonth === undefined &&  item.beginYearMonth === undefined ? item.name : item.endYearMonth === undefined ? item.name + ' ' + formatDate(item.beginYearMonth) + ' -' : item.name + ' ' + formatDate(item.beginYearMonth) + ' - ' + formatDate(item.endYearMonth)
@@ -203,7 +192,8 @@ async function getModels(idBrand) {
 }
 
 // Lista de marcas disponibles
-const brandsObj = import.meta.glob('../assets/svg/*.svg', { eager: true, query: '?url', import: 'default' });
+// Solo se usan los nombres de las marcas; se toman de los logos livianos del carrusel
+const brandsObj = import.meta.glob('../assets/svg/small/*.svg', { eager: true, query: '?w=140&format=webp&quality=80', import: 'default' });
 const brandsArray = Object.entries(brandsObj).map(([path]) => {
     const parts = path.split('/');
     const file = parts[parts.length - 1];
@@ -218,24 +208,13 @@ const assemblyGroups = ref([])
 // Funcion para obtener los articulos
 async function getArticles() {
     try {
-        let response = await axios.post(
-            'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getChildNodesPattern2": { 
-                    "articleCountry": localStorage.getItem('country'), 
-                    "lang": "es", 
-                    "linkingTargetType": "U",
-                    "provider": 25100, 
-                    "searchPattern": search.value,
-                } 
-            },
-            {
-                headers: {
-                'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                'Content-Type' : 'application/json'
-                }
-            }
-        );
+        let response = await tecdoc({
+            "getChildNodesPattern2": { 
+                "articleCountry": localStorage.getItem('country'), 
+                "linkingTargetType": "U",
+                "searchPattern": search.value,
+            } 
+        });
         groups.value = buildTree(response.data.data.array);
     } catch (error) {
         console.log(error);
@@ -271,22 +250,11 @@ const fabricantes = ref([])
 // Funcion para obtener los fabricantes
 async function getFabricantes() {
     try {
-        let response = await axios.post(
-        'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getBrands": {
-                    "provider": 25100,
-                    "articleCountry": localStorage.getItem('country'),
-                    "lang": "es"
-                }
-            },
-            {
-                headers: {
-                'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                'Content-Type' : 'application/json'
-                }
+        let response = await tecdoc({
+            "getBrands": {
+                "articleCountry": localStorage.getItem('country'),
             }
-        );
+        });
 
         fabricantes.value = response.data.data.array.map(item => item.mfrName)
     } catch (error) {
@@ -297,27 +265,16 @@ async function getFabricantes() {
 // Función para obtener los modelos disponibles
 async function getSpecificModels(idBrand, idModel) {
     try {
-        let response = await axios.post(
-        'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getLinkageTargets": {
-                    "provider": 25100,
-                    "linkageTargetCountry": localStorage.getItem('country'),
-                    "lang": "es",
-                    "linkageTargetType": "P",
-                    "mfrIds": idBrand,
-                    "vehicleModelSeriesIds": idModel,
-                    "perPage": 100,
-                    "page": 1
-                }
-            },
-            {
-                headers: {
-                'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                'Content-Type' : 'application/json'
-                }
+        let response = await tecdoc({
+            "getLinkageTargets": {
+                "linkageTargetCountry": localStorage.getItem('country'),
+                "linkageTargetType": "P",
+                "mfrIds": idBrand,
+                "vehicleModelSeriesIds": idModel,
+                "perPage": 100,
+                "page": 1
             }
-        );
+        });
 
         versionsArray.value = response.data.linkageTargets.map(item => ({
             id: item.vehicleModelSeriesId,

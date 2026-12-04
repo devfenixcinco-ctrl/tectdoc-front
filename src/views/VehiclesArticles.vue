@@ -1,180 +1,116 @@
 <template>
-    <PageLoader 
+    <PageLoader
         :loading="isLoading"
         :minDuration="1000"
-        messages="Cargando articulos..."
-    >
-    </PageLoader>
-    <!-- Seccion Inicial -->
-    <section 
-    >
-        <div 
-            class="!bg-[#000000] 
-            2xl:!h-[500px]
-            xl:!h-[400px]
-            max-[1024px]:!h-[400px]
-            max-[500px]:!h-[300px]"
-        >
-            <!-- Header -->
-            <Header />
-        
-            <!-- Formas Decorativas -->
-            <img 
-                :src="Formas" 
-                alt="Formas"
-                class="!absolute !top-[-90px] !z-[1]
-                xl:!w-[200px]
-                max-[1024px]:!w-[200px]
-                max-[500px]:!w-[170px]"
-                loading="lazy"
-                style="transform: scaleX(-1) rotate(180deg);"
-            >
-        </div>
-    </section>
-    
-    <!-- Seccion Titulo y Miga de Pan -->
-    <section
-        class="!flex !flex-col !items-center !justify-center !gap-[5px] 
-        !relative 
-        2xl:!top-[-290px]
-        xl:!top-[-250px]
-        max-[1024px]:!top-[-265px]
-        max-[500px]:!top-[-170px] max-[500px]:!gap-[0px]"
-    >
-        <!-- Titulo -->
-        <h1
-            class="!font-poppins !text-[#FFFFFF] !font-bold !text-[60px]
-            !uppercase !text-center !leading-10 !relative !z-[80]
-            xl:!text-[50px]
-            max-[500px]:!text-[40px]"
-        >
-            {{ $t('catalogo.name') }}
-        </h1>
-        
-        <!-- Miga de pan -->
-        <v-breadcrumbs 
-            :items="[
-                { title: $t('catalogo.name'), href: '/catalogo', link: true },
-                { title: brand, href: '/catalogo/model/' + brand + '/' + idBrand },
-                { title: model, href: '/vehicles/' + brand + '/' + idBrand + '/' + model + '/' + idModel },
-                { title: car }
-            ]"
-            class="!text-[#FFFFFF] !text-center !font-poppins !font-bold !uppercase !text-[20px]
-            xl:!text-[18px]
-            max-[500px]:!text-[13px] !relative !z-[80]
-            max-[400px]:!text-[13px] !relative !z-[80]"
-        ></v-breadcrumbs>
+        :messages="$t('products.loading')"
+    />
 
-        <SearchFiltros 
-            class="search-filtros"
-            customClass="2xl:!w-[300px] xl:!w-[270px] md:!w-[240px] max-sm:!w-[200px]"
-            :label="$t('header.search_label_name')"
-            :onChange="filterItemsQuery"
-            v-model="searchQuery"
-            :vehicleArticles="true"
-        />
+    <!-- Fondo decorativo de la página (banda oscura que se difumina hacia un fondo claro) -->
+    <div class="fx-producto-fondo fx-listado-fondo" aria-hidden="true" />
 
-        <div
-            class="!flex !flex-row !gap-[30px]"
-        >
-            <!-- Filtro por Grupo -->
-            <SelectFiltros 
-                ref="groupSelect"
-                v-model="group"
-                customClass="2xl:!w-[300px] 2xl:!h-[58px]
-                xl:!w-[300px] xl:!h-[58px]
-                md:!w-[200px] md:!h-[40px]
-                max-[500px]:!w-[200px] max-[500px]:!h-[40px]"
-                :outlinedBorder="false"
-                :label="$t('filters.group')"
-                :itemsSelect="assemblyGroups"
-                itemText="group"
-                itemValue="idGroup"
-            />
+    <!-- Header -->
+    <Header />
 
-            <!-- Filtro por Producto -->
-            <SelectFiltros 
-                ref="fabriSelect"
-                v-model = "fabriProduct"
-                customClass="2xl:!w-[300px] 2xl:!h-[58px]
-                xl:!w-[300px] xl:!h-[58px]
-                md:!w-[200px] md:!h-[40px]
-                max-[500px]:!w-[200px] max-[500px]:!h-[40px]"
-                :outlinedBorder="false"
-                :label="$t('filters.product')"
-                :itemsSelect="fabricantes"
-            />
-        </div>
-    </section>
+    <main class="listado">
+        <!-- Titulo y miga de pan -->
+        <div class="listado-cabecera">
+            <h1 class="listado-titulo">{{ $t('catalogo.name') }}</h1>
 
-    <!-- Seccion de articulos de vehiculo especifico -->
-    <section
-        class="!px-[50px] !relative !top-[-220px] !flex !flex-col !gap-[70px]
-        max-[1024px]:!px-[30px]
-        max-[820px]:!px-[30px] max-[820px]:!top-[-200px]
-        max-[500px]:!px-[20px] max-[500px]:!top-[-120px]"
-    >
-        <!-- Contenedor de las card de articulos -->
-        <div 
-            v-if="totalPages > 0"
-            v-for="(row, rowIndex) in paginatedRows" 
-            :key="'row-' + rowIndex" 
-            class="!flex !flex-row !justify-center !gap-[70px]"
-        >
-            <!-- Componente card de articulos -->
-            <CardProductsSearch 
-                v-for="(filterArticles) in row" 
-                :key="`${filterArticles.id}-${filterArticles.idGroup}`" 
-                :images="filterArticles.img"
-                :fabri="filterArticles.fabriName"
-                :group="filterArticles.group"
-                :id="filterArticles.id"
-            />
-        </div>
-        
-        <!-- Paginacion -->
-        <div class="text-center">
-            <v-pagination
-                v-if="totalPages > 1"
-                v-model="page"
-                :length="totalPages"
-                :total-visible="6"
-                class="!font-poppins"
-                rounded="circle"
-                next-icon="mdi-menu-right"
-                prev-icon="mdi-menu-left"
-            />
+            <v-breadcrumbs
+                :items="[
+                    { title: $t('catalogo.name'), href: '/catalogo', link: true },
+                    { title: brand, href: '/catalogo/model/' + brand + '/' + idBrand },
+                    { title: model, href: '/vehicles/' + brand + '/' + idBrand + '/' + model + '/' + idModel },
+                    { title: car }
+                ]"
+                class="listado-migas !text-center !font-poppins !justify-center"
+            ></v-breadcrumbs>
         </div>
 
-        <!-- Mensaje de no hay articulos -->
-        <h1
-            v-if="totalPages === 0 && !loading"
-            class="!font-poppins !text-center !text-[20px] !font-bold !uppercase !text-[#000000] !relative !top-[20px]
-            "
-        >
-            {{ $t('products.empty') }}
-        </h1>
-    </section>
+        <!-- Filtros -->
+        <div class="listado-filtros listado-filtros-busqueda">
+            <SearchFiltros
+                class="search-filtros"
+                customClass="listado-select"
+                :label="$t('header.search_label_name')"
+                :onChange="filterItemsQuery"
+                v-model="searchQuery"
+                :vehicleArticles="true"
+            />
+
+        </div>
+
+        <div class="listado-cuerpo">
+            <!-- Filtros laterales -->
+            <FiltrosLateral
+                :titulo="`${brand} ${model}`"
+                :total="filterArticles.length"
+                :marcas="marcas"
+                :grupos="grupos"
+                :marca="fabriProduct"
+                :grupo="grupoSeleccionado"
+                v-model:soloFoto="soloFoto"
+                @update:marca="fabriProduct = $event"
+                @update:grupo="seleccionarGrupo"
+            />
+
+            <!-- Resultados -->
+            <section class="listado-panel" :aria-label="$t('catalogo.name')">
+                <p v-if="!isLoading && filterArticles.length > 0" class="listado-conteo">
+                    {{ $t('products.results', { n: filterArticles.length }) }}
+                </p>
+
+                <!-- Componente card de articulos -->
+                <div v-if="totalPages > 0" class="listado-grid">
+                    <CardProductsSearch
+                        v-for="articulo in paginatedArticles"
+                        :key="articulo.id + '-' + articulo.idGroup"
+                        :images="articulo.img"
+                        :fabri="articulo.fabriName"
+                        :group="articulo.group"
+                        :id="articulo.id"
+                    />
+                </div>
+
+                <!-- Paginacion -->
+                <div v-if="totalPages > 1" class="listado-paginacion">
+                    <v-pagination
+                        v-model="page"
+                        :length="totalPages"
+                        :total-visible="windowWidth < 768 ? 3 : 6"
+                        class="!font-poppins"
+                        rounded="circle"
+                        next-icon="mdi-menu-right"
+                        prev-icon="mdi-menu-left"
+                    />
+                </div>
+
+                <!-- Mensaje de no hay articulos -->
+                <p v-if="totalPages === 0 && !isLoading" class="listado-vacio">
+                    {{ $t('products.empty') }}
+                </p>
+            </section>
+        </div>
+    </main>
 
     <!-- Footer -->
-    <Footer 
-        class="!mt-[-80px]"
-    />
+    <Footer />
 </template>
 
 <script setup>
-import { onMounted, ref, computed, onUnmounted } from 'vue'
-import axios from 'axios';
+import { onMounted, ref, computed, watch, onUnmounted } from 'vue'
+import { tecdoc } from '../services/tecdoc'
 
 import SelectFiltros from '../components/SelectFiltros.vue'
+import FiltrosLateral from '../components/FiltrosLateral.vue'
+import { useFacetas } from '../composables/useFacetas'
 import SearchFiltros from '../components/SearchFiltros.vue'
 
 import PageLoader from '../components/PageLoader.vue'
 
 import Header from '../components/sections/Header.vue'
-import Formas from '../assets/images/formas-home.svg?w=1920&format=webp&quality=80'
 
-import NotAvailable from '../assets/images/not_available.png?w=1920&format=webp&quality=80'
+import NotAvailable from '../assets/images/not_available.png?w=800&format=webp&quality=80'
 
 import CardProductsSearch from '../components/CardProductsSearch.vue';
 
@@ -211,17 +147,9 @@ const windowWidth = ref(window.innerWidth)
 
 // Variable reactiva para la paginación
 const page = ref(1)
-const perRow = computed(() => {
-  if (windowWidth.value < 768) return 1
-  if (windowWidth.value < 1025) return 2
-  return 3
-})
-
 // Variable reactiva para el numero de articulos por pagina
 const perPage = computed(() => {
-  if (windowWidth.value < 768) return 5
-  if (windowWidth.value < 1025) return 8
-  return 9
+  return windowWidth.value < 768 ? 8 : 12
 })
 
 // Variable reactiva para el filtro de búsqueda
@@ -238,39 +166,19 @@ const paginatedArticles = computed(() => {
   return filterArticles.value.slice(start, start + perPage.value)
 })
 
-// Lista de articulos paginados por fila
-const paginatedRows = computed(() => {
-  const rows = []
-  for (let i = 0; i < paginatedArticles.value.length; i += perRow.value) {
-    rows.push(paginatedArticles.value.slice(i, i + perRow.value))
-  }
-  return rows
-})
-
 // Función para obtener los articulos
 async function searchArticles(id) {
     try {
-        let response = await axios.post(
-        'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getArticles": {
-                    "provider": 25100,
-                    "articleCountry": localStorage.getItem('country'),
-                    "lang": "es",
-                    "linkageTargetType": "P",
-                    "linkageTargetId": id,
-                    "perPage": 1000,
-                    "page": 1,
-                    "includeAll": true
-                }
-            },
-            {
-                headers: {
-                    'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                    'Content-Type' : 'application/json'
-                }
+        let response = await tecdoc({
+            "getArticles": {
+                "articleCountry": localStorage.getItem('country'),
+                "linkageTargetType": "P",
+                "linkageTargetId": id,
+                "perPage": 1000,
+                "page": 1,
+                "includeAll": true
             }
-        );
+        });
 
         articles.value = response.data.articles.map(article => {
                 return {
@@ -278,6 +186,7 @@ async function searchArticles(id) {
                     name: article.genericArticles.map(item => item.genericArticleDescription).join(', ') || "",
                     group: article.genericArticles.map(item => item.assemblyGroupName).join(', ') || "",
                     fabriName: article.mfrName,
+                    conFoto: article.images.length > 0,
                     img: (article.images.length > 0) ? (article.images).map(image => image.imageURL3200) : [NotAvailable]
                 }
             }).sort((a, b) => a.name.localeCompare(b.name))
@@ -324,8 +233,34 @@ const filterArticles = computed(() => {
         )
     }
 
+    // Solo productos con foto
+    if (soloFoto.value) {
+        result = result.filter(item => item.conFoto)
+    }
+
     return result
 })
+
+// Filtros de la barra lateral (marca, grupo y solo con foto)
+const soloFoto = ref(false)
+const grupoSeleccionado = computed(() =>
+    group.value?.idGroup || group.value?.group || (typeof group.value === 'string' ? group.value : null)
+)
+const { marcas, grupos } = useFacetas({
+    articulos: articles,
+    marca: fabriProduct,
+    grupo: group,
+    soloFoto,
+    gruposDisponibles: assemblyGroups,
+    base: () => true
+})
+
+function seleccionarGrupo(opcion) {
+    group.value = opcion ? { group: opcion.nombre, idGroup: opcion.id } : null
+}
+
+// Al cambiar un filtro se vuelve a la primera página
+watch([fabriProduct, group, soloFoto], () => { page.value = 1 })
 
 async function searchQueryFunction() {
     if (!search.value?.trim()) return
@@ -335,22 +270,11 @@ async function searchQueryFunction() {
 // Funcion para obtener los fabricantes
 async function getFabricantes() {
     try {
-        let response = await axios.post(
-        'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getBrands": {
-                    "provider": 25100,
-                    "articleCountry": localStorage.getItem('country'),
-                    "lang": "es"
-                }
-            },
-            {
-                headers: {
-                'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                'Content-Type' : 'application/json'
-                }
+        let response = await tecdoc({
+            "getBrands": {
+                "articleCountry": localStorage.getItem('country'),
             }
-        );
+        });
 
         fabricantes.value = response.data.data.array
         .map(item => ({ name: item.mfrName, id: item.dataSupplierId }))

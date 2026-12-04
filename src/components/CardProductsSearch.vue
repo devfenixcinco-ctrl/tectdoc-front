@@ -1,148 +1,157 @@
 <template>
-    <!-- Tarjeta de producto  -->
-    <v-card 
-        class="!bg-[#D9D9D9] !rounded-[6px] !flex !flex-col
-        2xl:!w-[400px]
-        xl:!w-[340px]
-        md:!w-[300px]
-        max-sm:!w-[300px]"
-        elevation="2"
-        @click="goToProduct(id)"
+    <!-- Tarjeta de producto de los listados (estilo marketplace): foto, marca, nombre y referencia -->
+    <router-link
+        :to="{ name: 'product-one', params: { id } }"
+        class="pc fx-product"
+        @mouseenter="alEntrar"
+        @mouseleave="indice = 0"
+        @focus="alEntrar"
+        @blur="indice = 0"
     >
-        <!-- Carrousel de imagenes -->
-        <div
-            class="!flex !flex-col !items-center !justify-center !m-[15px]"
-        >
-            <v-carousel
-                v-model="activeSlide"
-                widht="372"
-                height="300"
-                :show-arrows="images.length > 1 ? 'hover' : false"
-                hide-delimiter-background
-                class="!rounded-[6px] !bg-[#FFFFFF]"
-                @click.stop
-            >
-                <v-carousel-item
-                    v-for="(img, i) in images"
-                    :key="i"
-                    :src="img"
-                    class="!p-[50px] !relative !bottom-[20px]
-                    max-[1024px]:!p-[20px]"
-                    transition="fade-transition"
-                    reverse-transition="fade-transition"
-                    @click="goToProduct(id)"
-                ></v-carousel-item>
-            </v-carousel>
+        <div class="pc-imagen">
+            <img :src="imagenes[indice]" :alt="titulo" loading="lazy" />
+
+            <!-- Cantidad de fotos disponibles -->
+            <span v-if="imagenes.length > 1" class="pc-fotos" aria-hidden="true">
+                <i class="mdi mdi-image-multiple-outline" /> {{ imagenes.length }}
+            </span>
         </div>
 
-        <!-- Info del producto -->
-        <div
-            class="!flex !flex-col !mt-auto !gap-[5px] !m-[15px] !pt-[10px]
-            2xl:!pl-[17px] 
-            xl:!pl-[12px] xl:!items-start"
-        >
-            <!-- Nombre del producto -->
-            <h1
-                class="!font-poppins !text-[#000000] !font-semibold !cursor-pointer
-                2xl:!text-[20px]
-                xl:!text-[18px]
-                md:!text-[16px] md:!pl-[8px]
-                max-sm:!text-[14px] max-sm:!pl-[8px]"
-            >
-                {{ fabri }} | {{ id }}
-            </h1>
-
-            <!-- Grupo -->
-            <h3
-                class="!font-poppins !text-[#000000]/50 !font-regular !cursor-pointer
-                2xl:!text-[16px]
-                xl:!text-[14px]
-                md:!text-[14px] md:!pl-[8px]
-                max-sm:!text-[14px] max-sm:!pl-[8px]"
-            >
-                {{ group.split(' ').length > 3 ? group.split(' ').slice(0, 3).join(' ') + '...' : group }}
-            </h3>
-
-            <!-- Precio -->
-            <h3
-                class="!font-poppins !text-[#FF4338] !font-regular !cursor-pointer
-                2xl:!text-[16px]
-                xl:!text-[14px]
-                md:!text-[14px] md:!pl-[8px]
-                max-sm:!text-[14px] max-sm:!pl-[8px]"
-            >
-                {{ price }}
-            </h3>
-
-            <!-- Seleccion de cantidad y boton agregar al carrito -->
-            <div
-                class="!flex !justify-end !gap-[25px] !mt-[20px] !mb-[20px]
-                xl:!flex-row xl:!items-center 
-                md:!flex-col md:!items-center
-                max-sm:!flex-col max-sm:!items-center"
-            >
-                <!-- Componente de seleccion de cantidad -->
-                <SelectNumber @click.stop />   
-
-                <!-- Boton agregar al carrito -->
-                <ButtonGeneral 
-                    variante="tonal"
-                    class="!font-poppins !font-medium !h-[35px] !rounded-[4px] !normal-case !bg-[#FF4338] !text-white
-                    2xl:!text-[16px] 2xl:!w-[155px]
-                    xl:!text-[14px] xl:!w-[135px]
-                    md:!w-[250px]
-                    max-sm:!w-[250px]"
-                    :label="$t('catalogo.button')"
-                    @click.stop
-                />
-            </div>
+        <div class="pc-info">
+            <span class="pc-marca">{{ fabri }}</span>
+            <span class="pc-nombre">{{ titulo }}</span>
+            <span v-if="subtitulo" class="pc-grupo">{{ subtitulo }}</span>
+            <span class="pc-ref">{{ $t('single-products.ref') }} {{ id }}</span>
         </div>
-    </v-card>
+    </router-link>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import ButtonGeneral from '../components/ButtonGeneral.vue';
-import SelectNumber from '../components/SelectNumber.vue';
-
-import { useRouter } from 'vue-router';
-const router = useRouter()
-
-const activeSlide = ref(0)
+import { ref, computed } from 'vue'
 
 // Propiedades que se le comparten al componente
 const props = defineProps({
     images: {
-        type: Array
+        type: Array,
+        default: () => []
     },
     name: {
-        type: String
+        type: String,
+        default: ''
     },
     fabri: {
-        type: String
+        type: String,
+        default: ''
     },
     group: {
-        type: String
-    },
-    price: {
         type: String,
-        default: '$ 0'
+        default: ''
     },
     id: {
         type: String
     }
 })
 
-// Función para ir al producto
-function goToProduct(id) {
-    router.push({ name: 'product-one', params: { id: id } })
+// Foto que se muestra: al pasar el cursor se ve la segunda, si existe
+const indice = ref(0)
+const imagenes = computed(() => (props.images && props.images.length > 0 ? props.images : ['']))
+
+function alEntrar() {
+    if (imagenes.value.length > 1) indice.value = 1
 }
+
+// El nombre del artículo; si no viene, el grupo al que pertenece
+const titulo = computed(() => props.name || props.group || props.id)
+const subtitulo = computed(() => (props.name && props.group ? props.group : ''))
 </script>
 
 <style scoped>
-/* Estilos para el carrousel */
-::v-deep(.v-carousel--hide-delimiter-background .v-carousel__controls) {
-    background: #00000069 !important;
-    color: #FF4338 !important;
+.pc {
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    border: 1px solid #EAEAEA;
+    border-radius: 10px;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+}
+
+.pc-imagen {
+    position: relative;
+    height: clamp(150px, 15vw, 230px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    box-sizing: border-box;
+    border-bottom: 1px solid #F0F0F0;
+}
+
+.pc-imagen img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.pc-fotos {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .65);
+    color: #FFFFFF;
+    font-size: 11px;
+}
+
+.pc-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px;
+}
+
+.pc-marca {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: #0080BB;
+}
+
+.pc-nombre {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #1A1A1A;
+    min-height: 38px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.pc-grupo {
+    font-size: 12px;
+    color: #777777;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pc-ref {
+    font-size: 12px;
+    color: #777777;
+}
+
+@media (max-width: 767px) {
+    .pc-info { padding: 10px; }
+    .pc-nombre { font-size: 13px; }
 }
 </style>

@@ -17,19 +17,13 @@
                 : '!bg-white/35'"
         >
             <!-- Logo de fenix -->
-            <img 
-                :src="LogoAMostrar" 
-                alt="logo" 
-                :class="[
-                    'logo-base',
-                    isEntering ? 'logo-entrando' : 'logo-saliendo'
-                ]"
+            <LogoAlterno
+                :logos="[LogoNextMobi, Logo]"
                 class="
                 cursor-pointer
                 w-[clamp(70px,6vw,100px)]
                 shrink-0
                 "
-                loading="lazy"
                 @click="router.push('/')"
             />
 
@@ -113,6 +107,9 @@
                     :countriesFlags="countriesFlagsLanguage"
                     type="language"
                 />
+
+                <!-- Carrito de cotización -->
+                <CartButton class="ml-[clamp(.5rem,.8vw,.8rem)]" />
             </div>
 
             <div
@@ -133,6 +130,9 @@
                     :countriesFlags="countriesFlagsLanguage"
                     type="language"
                 />
+                <!-- Carrito de cotización -->
+                <CartButton />
+
                 <!-- Hamburger Menu para MOBILE -->
                 <img 
                     :src="Hamburger" 
@@ -149,20 +149,6 @@
                 />
             </div>
 
-            <!-- Boton de navegación - Carrito de compra -->
-            <!-- <ButtonsHeader
-                customClass="!bg-opacity-50
-                2xl:!min-w-[45px] 2xl:!min-h-[45px] 2xl:!rounded-[200px] 2xl:!absolute 2xl:!right-[40px] 2xl:!p-[0px]
-                xl:!min-w-[38px] xl:!min-h-[38px] xl:!rounded-[200px] xl:!absolute xl:!right-[30px] xl:!p-[0px]
-                md:!min-w-[35px] md:!min-h-[29px] md:!rounded-[500px] md:!absolute md:!right-[30px] md:!p-[0px]
-                max-[1024px]:!hidden
-                max-sm:!hidden"
-                customClassIcon="2xl:!w-[19px]
-                xl:!w-[16px]
-                md:!w-[14px]
-                max-sm:!hidden"
-                :icon_img="Cart"
-            /> -->
 
         </div>
     </header>
@@ -202,41 +188,44 @@
 </template>
 
 <script setup>
-import { onMounted, ref, watch, computed } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()    
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import Logo from '../../assets/icons/logo.svg?w=1920&format=webp&quality=80';
-import LogoNextMobi from '../../assets/images/next_mobi_2.png?w=1920&format=webp&quality=80';
-import Hamburger from '../../assets/icons/hamburger.svg?w=1920&format=webp&quality=80';
+import Logo from '../../assets/icons/logo.svg';
+import LogoNextMobi from '../../assets/images/next_mobi_2.png?w=400&format=webp&quality=80';
+import Hamburger from '../../assets/icons/hamburger.svg';
+import LogoAlterno from '../LogoAlterno.vue';
 
 import Flags from '../Header/Flags.vue';
-import ColombiaFlag from '../../assets/icons/flags/colombia.svg?w=1920&format=webp&quality=80';
-import EcuadorFlag from '../../assets/icons/flags/ecuador.svg?w=1920&format=webp&quality=80';
-import CostaRicaFlag from '../../assets/icons/flags/costa-rica.svg?w=1920&format=webp&quality=80';
-import MexicoFlag from '../../assets/icons/flags/mexico.svg?w=1920&format=webp&quality=80';
-import SpainFlag from '../../assets/icons/flags/spain.svg?w=1920&format=webp&quality=80';
-import USAFlag from '../../assets/icons/flags/usa.svg?w=1920&format=webp&quality=80';
+import ColombiaFlag from '../../assets/icons/flags/colombia.svg?w=100&format=webp&quality=80';
+import EcuadorFlag from '../../assets/icons/flags/ecuador.svg?w=100&format=webp&quality=80';
+import CostaRicaFlag from '../../assets/icons/flags/costa-rica.svg?w=100&format=webp&quality=80';
+import MexicoFlag from '../../assets/icons/flags/mexico.svg?w=100&format=webp&quality=80';
+import SpainFlag from '../../assets/icons/flags/spain.svg?w=100&format=webp&quality=80';
+import USAFlag from '../../assets/icons/flags/usa.svg?w=100&format=webp&quality=80';
 
 import Search from '../Header/Search.vue';
 
 import ButtonsHeader from '../Header/ButtonsHeaders.vue';
-import Catalogo from '../../assets/icons/header-icon.svg?w=1920&format=webp&quality=80';
-import Cart from '../../assets/icons/header-cart.svg?w=1920&format=webp&quality=80';
+import Catalogo from '../../assets/icons/header-icon.svg';
+import CartButton from '../Header/CartButton.vue';
 
 // Variable reactiva para el menú lateral
 const menu = ref(false)
 
-// Variable reactiva para el logo de Mostrar
-const LogoAMostrar = ref(LogoNextMobi)
-
 // Items para el menu lateral
 const items = [
     { title: 'Home', icon: 'mdi-home', route: { name: 'home' } },
-    { title: 'Cátalogo de autopartes', icon: 'mdi-file-document-outline', route: { name: 'catalogo' } }
+    { title: 'Cátalogo de autopartes', icon: 'mdi-file-document-outline', route: { name: 'catalogo' } },
+    { title: 'Fabricantes', icon: 'mdi-factory', route: { name: 'audience-manufacturers' } },
+    { title: 'Distribuidores', icon: 'mdi-truck-delivery-outline', route: { name: 'audience-distributors' } },
+    { title: 'Talleres', icon: 'mdi-wrench-outline', route: { name: 'audience-workshops' } },
+    { title: 'Carrito de cotización', icon: 'mdi-cart-outline', route: { name: 'cart' } },
+    { title: 'Contacto', icon: 'mdi-email-outline', route: { name: 'contact' } }
 ]
 
 // Lista de criterios de búsqueda
@@ -293,8 +282,6 @@ const countriesFlagsLanguage = [
     { code: "EN", name: "Ingles", flag: USAFlag }
 ];
 
-const isEntering = ref(true)
-
 // Variable reactiva para el valor de la búsqueda
 const searchQuery = ref('')
 
@@ -315,39 +302,4 @@ watch(country, (newValue, oldValue) => {
     localStorage.setItem('country', newValue)
     window.location.reload()
 })
-
-// Función para obtener las marcas desde la API al montar el componente
-onMounted(() => {
-    setInterval(() => {
-        // primero sale
-        isEntering.value = false
-
-        setTimeout(() => {
-            LogoAMostrar.value =
-                LogoAMostrar.value === LogoNextMobi
-                    ? Logo
-                    : LogoNextMobi
-
-            // luego entra
-            isEntering.value = true
-        }, 400)
-    }, 2700)
-})
-
 </script>
-
-<style>
-.logo-base {
-    transition: opacity 0.4s ease, transform 0.4s ease;
-}
-
-.logo-saliendo {
-    opacity: 0;
-    transform: scale(0.95);
-}
-
-.logo-entrando {
-    opacity: 1;
-    transform: scale(1);
-}
-</style>

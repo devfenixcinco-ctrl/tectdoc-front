@@ -7,6 +7,7 @@
     <div 
       class="
         relative
+        isolate
 
         bg-cover
         bg-no-repeat
@@ -20,6 +21,13 @@
       "
       :style="{ backgroundImage: `url(${bgImage})` }"
     >
+      <!-- Capas de efectos del fondo: zoom lento de la foto y luces suaves -->
+      <div class="fx-hero-fx" aria-hidden="true">
+        <div class="fx-hero-bg" :style="{ backgroundImage: `url(${bgImage})` }"></div>
+        <div class="fx-orb fx-orb-red"></div>
+        <div class="fx-orb fx-orb-blue"></div>
+      </div>
+
       <!-- Header -->
       <Header 
         :mobileMostrar="false"
@@ -39,6 +47,7 @@
         <!-- Título -->
         <h1
           class="
+            fx-hero-title
             font-poppins
             font-bold
             uppercase
@@ -73,6 +82,7 @@
           px-[clamp(1rem,2vw,2rem)]
           pb-[clamp(1rem,2vw,1.5rem)]
 
+          fx-panel
           bg-white/30
           backdrop-blur-sm
           rounded-[clamp(.75rem,1vw,1rem)]
@@ -86,19 +96,19 @@
             class="!bg-transparent"
           >
             <v-btn value="V">
-              Automóvil
+              {{ $t('vehicle_types.V') }}
             </v-btn>
 
             <v-btn value="O">
-              Vehículos comerciales pesados
+              {{ $t('vehicle_types.O') }}
             </v-btn>
 
             <v-btn value="L">
-              Vehículos comerciales ligeros
+              {{ $t('vehicle_types.L') }}
             </v-btn>
 
             <v-btn value="B">
-              Motocicletas
+              {{ $t('vehicle_types.B') }}
             </v-btn>
           </v-btn-toggle>
           <!-- Contenedor de filtros -->
@@ -139,6 +149,7 @@
               :outlinedBorder="false"
               :label="$t('filters.brand')"
               :itemsSelect="brandsArray"
+              :loading="loading.brands"
               @update:modelValue="activateModel"
             />
   
@@ -154,6 +165,7 @@
               :outlinedBorder="false"
               :label="$t('filters.model')"
               :itemsSelect="modelsArray"
+              :loading="loading.models"
               @update:modelValue="activateSpecificVehicle"
               :disabled="disabledModel"
             />
@@ -170,6 +182,7 @@
               :outlinedBorder="false"
               :label="$t('filters.model-specific')"
               :itemsSelect="modelsSpecificArray"
+              :loading="loading.specific"
               @update:modelValue="navigate"
               :disabled="disabled"
             />
@@ -187,6 +200,7 @@
               :outlinedBorder="false"
               :label="$t('filters.product')"
               :itemsSelect="fabricantes"
+              :loading="loading.fabricantes"
             />
   
             <!-- Filtro de grupo -->
@@ -202,6 +216,7 @@
               :outlinedBorder="false"
               :label="$t('filters.group')"
               :itemsSelect="assemblyGroups"
+              :loading="loading.groups"
               itemText="group"
               itemValue="idGroup"
             />
@@ -237,7 +252,6 @@
       <img 
         :src="Formas" 
         alt="Formas"
-        loading="lazy"
         class="
           absolute
 
@@ -272,10 +286,10 @@
   >
     <!-- Boton de navegacion - Buscar auto parte -->
     <ButtonsNav      
-      :customClassButton="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassButton="seccionClara
         ? '!bg-black !text-white !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'
         : '!bg-white !text-black !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'"
-      :customClassIcon="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassIcon="seccionClara
         ? '!fill-white !text-white !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'
         : '!fill-black !text-black !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'"
       :label="$t('home.nav.search-auto-part')"
@@ -286,10 +300,10 @@
 
     <!-- Boton de navegacion - Porque Fenix -->
     <ButtonsNav
-      :customClassButton="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassButton="seccionClara
         ? '!bg-black !text-white !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'
         : '!bg-white !text-black !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'"
-      :customClassIcon="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassIcon="seccionClara
         ? '!fill-white !text-white !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'
         : '!fill-black !text-black !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'"
       :label="$t('home.nav.why-fenix')"
@@ -301,10 +315,10 @@
 
     <!-- Boton de navegacion - Oportunidades de venta -->
     <ButtonsNav
-      :customClassButton="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassButton="seccionClara
         ? '!bg-black !text-white !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'
         : '!bg-white !text-black !w-[clamp(95px,6vw,120px)] !h-[clamp(95px,6vw,120px)]'"
-      :customClassIcon="activeSection === 'why-fenix' || activeSection === 'oportunities'
+      :customClassIcon="seccionClara
         ? '!fill-white !text-white !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'
         : '!fill-black !text-black !w-[clamp(2rem,3vw,3.25rem)] !h-[clamp(2rem,3vw,3.25rem)]'"
       :label="$t('home.nav.sell-oportunities')"
@@ -317,6 +331,9 @@
 
   <!-- Slider de logos -->
   <SliderHome />
+
+  <!-- Categorías, productos destacados y marca recomendada -->
+  <HomeProductos />
   
   <!-- Seccion de porque Fenix -->
   <section
@@ -432,9 +449,10 @@
         max-sm:!py-[40px] max-sm:!flex-col"
       >
         <!-- Imagen -->
-        <img 
-          :src="CarHome" 
+        <img
+          :src="CarHome"
           alt="Car Image"
+          loading="lazy"
           class="!rounded-[20px]
           2xl:!w-[600px] 2xl:!h-[600px]
           xl:!w-[500px] xl:!h-[500px]
@@ -561,6 +579,7 @@
               !h-[55px] !rounded-[8px] !normal-case !text-[#FFFFFF]
               max-sm:!text-[12px] max-sm:!w-[230px] max-sm:!h-[45px]"
               :label="$t('home.button')"
+              v-bind="appLink('home_principal')"
             />
 
             <!-- Botón 2 -->
@@ -570,6 +589,7 @@
               !h-[55px] !rounded-[8px] !normal-case !bg-[#FF4338] !text-[#000000]
               max-sm:!text-[12px] max-sm:!w-[230px] max-sm:!h-[45px]"
               :label="$t('home.button')"
+              v-bind="appLink('home_principal')"
               />
           </div>
         </div>
@@ -580,6 +600,7 @@
   <!-- Seccion Oportunidades -->
   <section
     id="oportunities"
+    class="relative"
   >
     <!-- Contenedor de contenido -->
     <div
@@ -594,16 +615,7 @@
       <img 
         :src="Formas" 
         alt="Formas"
-        loading="lazy"
-        class="!absolute !z-[2] scale-x-[-1]
-        2xl:!top-[2582px] 2xl:!left-[1550px]
-        xl:!top-[2025px] xl:!left-[995px]
-        max-[1024px]:!top-[2165px] max-[1024px]:!left-[725px] max-[1024px]:!w-[300px]
-        max-[820px]:!top-[3205px] max-[820px]:!left-[554px] max-[820px]:!w-[250px]
-        max-[768px]:!top-[3200px] max-[768px]:!left-[520px] max-[768px]:!w-[250px]
-        max-[500px]:!top-[3500px] max-[500px]:!left-[225px] max-[500px]:!w-[210px]
-        max-[400px]:!top-[2760px] max-[400px]:!left-[160px] max-[400px]:!w-[200px]
-        max-[350px]:!top-[2850px] max-[350px]:!left-[140px] max-[350px]:!w-[180px]"
+        class="fx-formas-home"
       >
 
       <!-- Subtitulo -->
@@ -640,7 +652,7 @@
         !h-[55px] !rounded-[8px] !normal-case !text-[#FF4338]
         max-sm:!text-[12px] max-sm:!w-[230px] max-sm:!h-[45px]"
         :label="$t('home.button')"
-        @click="router.push('/products')"
+        v-bind="appLink('home_final')"
       />
     </div>
   </section>
@@ -651,14 +663,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
-import axios from 'axios';
+import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { tecdoc } from '../services/tecdoc'
+import { trackEvent } from '../services/analytics'
+import { clientConfig } from '../services/config'
+import { useReveal } from '../composables/useReveal'
 
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-import Formas from '../assets/images/formas-home.svg?w=1920&format=webp&quality=80'
+import Formas from '../assets/images/formas-home.svg'
 import Header from '../components/sections/Header.vue'
 
 import SelectFiltros from '../components/SelectFiltros.vue'
@@ -671,20 +686,56 @@ import Oportunidades from '../assets/icons/oportunidades.svg?component'
 import WhyFenix from '../assets/icons/why-fenix.svg?component'
 
 import SliderHome from '../components/SliderHome.vue'
+import HomeProductos from '../components/HomeProductos.vue'
 
 import Card from '../components/CardHome.vue'
 
-import TacometroEspañol from '../assets/images/tacometro_espanol.svg?w=1920&format=webp&quality=80'
-import TacometroIngles from '../assets/images/tacometro_ingles.svg?w=1920&format=webp&quality=80'
+import TacometroEspañol from '../assets/images/tacometro_espanol.svg'
+import TacometroIngles from '../assets/images/tacometro_ingles.svg'
 
 import ButtonGeneral from '../components/ButtonGeneral.vue'
 
 import Footer from '../components/sections/Footer.vue'
 
-import bgImage from '../assets/images/background.png?w=1920&format=webp&quality=80'
-import bgImage2 from '../assets/images/background-2.svg?w=1920&format=webp&quality=80'
-import CarHome from '../assets/images/car_home.png?w=1920&format=webp&quality=80'
+import bgImage from '../assets/images/background.png?w=1920&format=webp&quality=70'
+import bgImage2 from '../assets/images/background-2.svg?w=1600&format=webp&quality=60'
+import CarHome from '../assets/images/car_home.png?w=1200&format=webp&quality=75'
 const activeSection = ref('buscar-auto-parte')
+
+// Secciones de fondo claro: los botones laterales pasan a ser negros para verse sobre ellas
+const SECCIONES_CLARAS = ['categorias', 'destacados', 'destacados-marca', 'why-fenix', 'oportunities']
+const seccionClara = computed(() => SECCIONES_CLARAS.includes(activeSection.value))
+
+// Efectos: las secciones aparecen suavemente al hacer scroll (ver assets/efectos.css)
+useReveal([
+  { selector: '#categorias .hp-encabezado > *', step: 0.1 },
+  // Contenido del inicio que llega de la API (categorías y productos destacados)
+  { selector: '#categorias .hp-cuadricula-cat > li.hp-cat', step: 0.06 },
+  { selector: '#categorias .hp-cat-mas', step: 0 },
+  { selector: '#destacados .rec-cabecera > *, #destacados-marca .rec-cabecera > *', step: 0.1 },
+  { selector: '#destacados-marca .hp-banner', step: 0 },
+  { selector: '#destacados .rec-contenedor, #destacados-marca .rec-contenedor', step: 0 },
+  { selector: '#why-fenix > div > div:first-child > *', step: 0.12 },
+  { selector: '#why-fenix .card-home', step: 0.15 },
+  { selector: '#why-fenix .card-home li', step: 0.09 },
+  { selector: '#intermadiate-section img', step: 0 },
+  { selector: '#intermadiate-section h1, #intermadiate-section p', step: 0.12 },
+  { selector: '#intermadiate-section ul li', step: 0.07 },
+  { selector: '#intermadiate-section .v-btn', step: 0.12 },
+  { selector: '#oportunities h2, #oportunities h1, #oportunities p, #oportunities .v-btn', step: 0.12 }
+])
+
+// Botones "Ver solicitudes de repuestos": abren la aplicación de solicitudes del
+// cliente (FENIX_APP_URL) y miden el acceso (app_access) con el botón de origen.
+// Si el cliente no tiene la aplicación configurada llevan al formulario de contacto.
+const appLink = (location) => clientConfig.app_url
+  ? {
+      href: clientConfig.app_url,
+      target: '_blank',
+      rel: 'noopener',
+      onClick: () => trackEvent('app_access', { location, link_url: clientConfig.app_url })
+    }
+  : { to: { name: 'contact' } }
 
 // Función para ir al contenido de la sección
 const scrollToSection = (id) => {
@@ -721,6 +772,10 @@ watch(typeVehicle, () => {
 // Lista de marcas disponibles
 let brandsArray = ref([])
 
+// Listas que se están consultando: los selectores muestran "Cargando..." en vez de
+// "Sin resultados" mientras llegan los datos. Las del montaje empiezan cargando.
+const loading = reactive({ brands: true, models: false, specific: false, fabricantes: true, groups: true })
+
 // Lista de fabricantes
 const fabricantes = ref([])
 
@@ -747,27 +802,20 @@ watch(group, () => {
 
 // Función para obtener las marcas desde la API
 async function getManufacturers() {
+    loading.brands = true
+
     try {
-        let response = await axios.post(
-        'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getManufacturers2": { 
-                    "country": localStorage.getItem('country'),
-                    "lang": "es", 
-                    "linkingTargetType": typeVehicle.value,
-                    "provider": 25100,
-                }
-            },
-            {
-                headers: {
-                'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                'Content-Type' : 'application/json'
-                }
+        let response = await tecdoc({
+            "getManufacturers2": { 
+                "country": localStorage.getItem('country'),
+                "linkingTargetType": typeVehicle.value,
             }
-        );
+        });
         brandsArray.value = response.data.data.array.map(item => ({ name: item.manuName, id: item.manuId }))
     } catch (error) {
         console.log(error);
+    } finally {
+        loading.brands = false
     }
 }
 
@@ -783,28 +831,19 @@ async function getModels(id = null) {
     id = brandsArray.value.find(item => item.name === brand.value).id
   }
   
+  loading.models = true
+
   try {
-    let response = await axios.post(
-    'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-        {
-          "getLinkageTargets": {
-            "provider": 25100,
-            "linkageTargetCountry": localStorage.getItem('country'),
-            "lang": "es",
-            "linkageTargetType": localStorage.getItem('typeVehicle'),
-            "mfrIds": id,
-            "perPage": 0,
-            "page": 1,
-            "includeVehicleModelSeriesFacets": true
-          }
-        },
-        {
-            headers: {
-            'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-            'Content-Type' : 'application/json'
-            }
-        }
-    );
+    let response = await tecdoc({
+      "getLinkageTargets": {
+        "linkageTargetCountry": localStorage.getItem('country'),
+        "linkageTargetType": localStorage.getItem('typeVehicle'),
+        "mfrIds": id,
+        "perPage": 0,
+        "page": 1,
+        "includeVehicleModelSeriesFacets": true
+      }
+    });
 
     modelsArray.value = response.data.vehicleModelSeriesFacets.counts
       .map(item => {
@@ -822,6 +861,8 @@ async function getModels(id = null) {
     idBrand = id
   } catch (error) {
       console.log(error);
+  } finally {
+    loading.models = false
   }
 }
 
@@ -839,28 +880,19 @@ async function getVehicleSpecific(idModel = null, idBrand = null) {
     idBrand = brand.value.id
   }
   
+  loading.specific = true
+
   try {
-    let response = await axios.post(
-    'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-        {
-          "getLinkageTargets": {
-              "provider": 25100,
-              "linkageTargetCountry": localStorage.getItem('country'),
-              "lang": "es",
-              "linkageTargetType": typeVehicle.value,
-              "perPage": 100,
-              "page": 1,
-              "mfrIds": idBrand,
-              "vehicleModelSeriesIds": idModel
-          }
-        },
-        {
-            headers: {
-            'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-            'Content-Type' : 'application/json'
-            }
-        }
-    );
+    let response = await tecdoc({
+      "getLinkageTargets": {
+          "linkageTargetCountry": localStorage.getItem('country'),
+          "linkageTargetType": typeVehicle.value,
+          "perPage": 100,
+          "page": 1,
+          "mfrIds": idBrand,
+          "vehicleModelSeriesIds": idModel
+      }
+    });
 
     modelsSpecificArray.value = response.data.linkageTargets
       .map(item => {
@@ -918,56 +950,42 @@ async function getVehicleSpecific(idModel = null, idBrand = null) {
     modelsSpecific.value = response.data.linkageTargets
   } catch (error) {
       console.log(error);
+  } finally {
+    loading.specific = false
   }
 }
 
 // Funcion para obtener los fabricantes
 async function getFabricantes() {
+    loading.fabricantes = true
+
     try {
-        let response = await axios.post(
-        'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getBrands": {
-                    "provider": 25100,
-                    "articleCountry": localStorage.getItem('country'),
-                    "lang": "es"
-                }
-            },
-            {
-                headers: {
-                'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                'Content-Type' : 'application/json'
-                }
+        let response = await tecdoc({
+            "getBrands": {
+                "articleCountry": localStorage.getItem('country'),
             }
-        );
+        });
         fabricantes.value = response.data.data.array
         .map(item => ({ name: item.mfrName, id: item.dataSupplierId }))
         .sort((a, b) => a.name.localeCompare(b.name))
     } catch (error) {
         console.log(error);
+    } finally {
+        loading.fabricantes = false
     }
 }
 
 // Funcion para obtener los groups
 async function getGroups() {
+    loading.groups = true
+
     try {
-        let response = await axios.post(
-        'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getArticles": {
-                    "provider": 25100,
-                    "articleCountry": localStorage.getItem('country'),
-                    "includeGenericArticleFacets": true,
-                    "lang": "es"
-                }
-            },
-            {
-                headers: {
-                'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                'Content-Type' : 'application/json'
-                }
+        let response = await tecdoc({
+            "getArticles": {
+                "articleCountry": localStorage.getItem('country'),
+                "includeGenericArticleFacets": true,
             }
-        );
+        });
 
         assemblyGroups.value = response.data.genericArticleFacets.counts.map(
           item => ({
@@ -977,6 +995,8 @@ async function getGroups() {
         );
     } catch (error) {
         console.log(error);
+    } finally {
+        loading.groups = false
     }
 }
 
@@ -1039,9 +1059,8 @@ let observer = null
 
 // Función para obtener las marcas y modelos al montar el componente
 onMounted(async () => {
-  await getGroups();
-  await getFabricantes();
-  await getManufacturers();
+  // Las tres consultas son independientes: se piden a la vez y no una tras otra
+  await Promise.all([getGroups(), getFabricantes(), getManufacturers()]);
   if (localStorage.getItem('typeVehicle') === null) {
     localStorage.setItem('typeVehicle', typeVehicle.value)
   } else {

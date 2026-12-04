@@ -3,7 +3,7 @@
     <section 
     >
         <div 
-            class="!bg-[#000000] !h-[500px]"
+            class="fx-band !bg-[#000000] !h-[500px]"
         >
             <!-- Header -->
             <Header />
@@ -16,7 +16,6 @@
                 xl:!w-[250px]
                 md:!w-[200px]
                 max-sm:!w-[200px]"
-                loading="lazy"
                 style="transform: scaleX(-1) rotate(180deg);"
             >
         </div>
@@ -28,8 +27,9 @@
         !relative 
         2xl:!top-[-250px]
         xl:!top-[-300px]
+        min-[1025px]:max-[1279px]:!top-[-300px]
         max-[1024px]:!top-[-300px]
-        max-[500px]:!top-[-330px] max-[500px]:!gap-[100px]"
+        max-[500px]:!top-[-330px] max-[500px]:!gap-[60px]"
     >
         <!-- Titulo -->
         <h1
@@ -45,28 +45,28 @@
             color="#FF4338"
             rounded="10"
             group
-            class="!bg-transparent"
+            class="fx-tipos !bg-transparent"
         >
             <v-btn value="V">
-              Automóvil
+              {{ $t('vehicle_types.V') }}
             </v-btn>
 
             <v-btn value="O">
-              Vehículos comerciales pesados
+              {{ $t('vehicle_types.O') }}
             </v-btn>
 
             <v-btn value="L">
-              Vehículos comerciales ligeros
+              {{ $t('vehicle_types.L') }}
             </v-btn>
 
             <v-btn value="B">
-              Motocicletas
+              {{ $t('vehicle_types.B') }}
             </v-btn>
         </v-btn-toggle>
 
         <SearchFiltros 
             class="search-filtros"
-            customClass="2xl:!w-[300px] xl:!w-[270px] md:!w-[240px] max-sm:!w-[200px]"
+            customClass="2xl:!w-[300px] xl:!w-[270px] md:!w-[280px] max-sm:!w-[220px]"
             :label="$t('search-card.label-catalog')"
             :onChange="filterItemsQuery"
             v-model="searchQuery"
@@ -89,7 +89,7 @@
 import { ref, watch } from 'vue'
 
 import Header from '../components/sections/Header.vue'
-import Formas from '../assets/images/formas-home.svg?w=1920&format=webp&quality=80'
+import Formas from '../assets/images/formas-home.svg'
 
 import SearchFiltros from '../components/SearchFiltros.vue'
 

@@ -10,6 +10,8 @@
         
         variant="solo"
         clearable
+        :loading="loading"
+        :no-data-text="loading ? $t('filters.loading') : $t('filters.no_data')"
         menu-icon="mdi-chevron-down"
         :menu-props="{
             offsetY: true,
@@ -25,9 +27,10 @@
         <template #item="{ item, props }">
             <v-list-item
                 v-bind="props"
-                :title="item.raw[itemText]"
+                :title="item.title"
             >
-                <template #append>
+                <!-- Las listas de texto (como las marcas por logo) no tienen valor aparte que mostrar -->
+                <template v-if="typeof item.raw === 'object'" #append>
                     <span class="text-caption text-grey">{{ item.raw[itemValue] }}</span>
                 </template>
             </v-list-item>
@@ -62,6 +65,11 @@ const props = defineProps({
     itemText: {
         type: String,
         default: 'name'
+    },
+    // Mientras se consultan los datos muestra "Cargando..." en lugar de "Sin resultados"
+    loading: {
+        type: Boolean,
+        default: false
     }
 })
 

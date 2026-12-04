@@ -1,4 +1,83 @@
 {
+    "page_titles": {
+        "home": "Catálogo de autopartes",
+        "brands": "Marcas de vehículos",
+        "models": "Modelos {brand}",
+        "vehicles": "{vehicle}: versiones y motores",
+        "articles": "Repuestos para {vehicle}",
+        "search": "Resultados para «{search}»",
+        "contact": "Contacto",
+        "thanks": "Gracias por escribirnos",
+        "not_found": "Página no encontrada"
+    },
+    "not_found": {
+        "title": "Página no encontrada",
+        "text": "La página que busca no existe o cambió de dirección. Busque un repuesto o use uno de los accesos directos.",
+        "product_text": "No encontramos la referencia «{id}» en el catálogo. Busque otro repuesto o use uno de los accesos directos.",
+        "search_label": "Número o nombre del repuesto",
+        "search": "Buscar",
+        "shortcuts": "Accesos directos",
+        "vehicle": "Buscar por vehículo",
+        "brands": "Marcas de vehículos",
+        "manufacturers": "Fabricantes",
+        "distributors": "Distribuidores",
+        "workshops": "Talleres",
+        "contact": "Contacto"
+    },
+    "vehicle_types": {
+        "V": "Automóvil",
+        "O": "Vehículos comerciales pesados",
+        "L": "Vehículos comerciales ligeros",
+        "B": "Motocicletas"
+    },
+    "contact": {
+        "title": "Contáctenos",
+        "intro": "Déjenos sus datos y un asesor le contactará.",
+        "name": "Nombre",
+        "company": "Empresa",
+        "segment": "Usted es",
+        "email": "Correo electrónico",
+        "phone": "Teléfono",
+        "submit": "Enviar",
+        "required": "Este campo es obligatorio.",
+        "too_long": "Máximo {length} caracteres.",
+        "invalid_email": "Ingrese un correo válido.",
+        "error": "No pudimos enviar sus datos. Intente de nuevo en unos minutos.",
+        "too_many": "Ha enviado varios formularios seguidos. Espere un minuto e intente de nuevo.",
+        "segments": {
+            "fabricante": "Fabricante",
+            "distribuidor": "Distribuidor",
+            "taller": "Taller"
+        }
+    },
+    "thanks": {
+        "title": "¡Gracias por escribirnos!",
+        "text": "Recibimos sus datos. Un asesor le contactará pronto.",
+        "back": "Ver el catálogo"
+    },
+    "whatsapp": {
+        "label": "Escríbanos por WhatsApp",
+        "messages": {
+            "default": "Hola, quiero información sobre repuestos.",
+            "home": "Hola, quiero cotizar un repuesto.",
+            "product-one": "Hola, me interesa el repuesto con referencia {id}.",
+            "vehicles": "Hola, busco repuestos para {brand} {model}.",
+            "vehicles-articles": "Hola, busco repuestos para {brand} {model} {car}.",
+            "vehicles-articles-query": "Hola, busco repuestos para {brand} {model} {car}.",
+            "audience-manufacturers": "Hola, soy fabricante y quiero publicar mi catálogo.",
+            "audience-distributors": "Hola, soy distribuidor y quiero recibir solicitudes de repuestos.",
+            "audience-workshops": "Hola, tengo un taller y quiero cotizar repuestos.",
+            "contact": "Hola, quiero hablar con un asesor."
+        }
+    },
+    "consent": {
+        "label": "Autorizo a {company} a tratar mis datos personales para contactarme con información comercial sobre sus productos y servicios, de acuerdo con la",
+        "policy_link": "Política de privacidad",
+        "required": "Debes aceptar el tratamiento de tus datos para enviar el formulario."
+    },
+    "legal": {
+        "error": "No se pudo cargar el documento. Intenta de nuevo más tarde."
+    },
     "header": {
         "button_parts": "Marcas de vehiculos",
         "button_providers": "Proveedores",
@@ -14,14 +93,26 @@
             "contact": "Contacto",
             "catalog": "Catálogo",
             "our_policy": "Politica de Privacidad y Protección de datos",
-            "terms": "Términos y condiciones"
-        }
+            "terms": "Términos y condiciones",
+            "cookie_settings": "Configurar cookies",
+            "cookies_policy": "Política de cookies"
+        },
+        "description": "Catálogo de autopartes con información técnica de TecDoc para encontrar el repuesto exacto de su vehículo.",
+        "titles": {
+            "navigation": "Navegación",
+            "solutions": "Soluciones",
+            "legal": "Legal",
+            "contact": "Contacto"
+        },
+        "help": "¿No encuentra un repuesto? Escríbanos y le ayudamos a ubicarlo.",
+        "whatsapp": "WhatsApp",
+        "contact_form": "Formulario de contacto",
+        "rights": "Todos los derechos reservados.",
+        "back_to_top": "Volver arriba"
     },
     "buttons": {
         "why-fenix": "Buscar repuesto",
         "see-requests-parts": "Ver solicitudes de repuestos",
-        "products": "Agregar",
-        "buy": "Comprar",
         "catalogo": "Ver Articulos"
     },
     "search-card": {
@@ -36,7 +127,9 @@
         "model": "Modelo Vehículo",
         "model-specific": "Vehículo Específico",
         "product": "Marca Producto",
-        "group": "Grupo"
+        "group": "Grupo",
+        "loading": "Cargando...",
+        "no_data": "Sin resultados"
     },
     "home": {
         "spare-parts": "Autopartes",
@@ -45,8 +138,24 @@
         "initial-text": "Tu tienda en línea experta en autopartes,\ndonde siempre encuentras el repuesto que necesitas.",
         "nav": {
             "search-auto-part": "Buscar autoparte",
-            "why-fenix":"¿Por qué Fenix?",
+            "why-fenix": "¿Por qué Fenix?",
             "sell-oportunities": "Oportunidades de venta"
+        },
+        "featured": {
+            "categories-kicker": "Autopartes",
+            "categories-title": "Explora por categoría",
+            "show-all": "Mostrar todo",
+            "all-categories": "Ver todas las categorías ({n})",
+            "fewer-categories": "Ver menos categorías",
+            "featured-kicker": "Selección Fenix",
+            "featured-title": "Productos destacados",
+            "see-all": "Ver todo el catálogo",
+            "brand-kicker": "Marca recomendada",
+            "brand-title": "Más buscados de {marca}",
+            "banner-kicker": "Busca por vehículo",
+            "banner-title": "El repuesto exacto para tu vehículo",
+            "banner-text": "Elige marca, modelo y motor, o busca por placa o VIN.",
+            "banner-button": "Buscar mi repuesto"
         },
         "why-fenix-cards": {
             "cardText1": "Tu compra está completamente protegida.",
@@ -97,21 +206,95 @@
         },
         "filter": "Filtros"
     },
+    "filters-side": {
+        "title": "Filtros",
+        "photo": "Solo con foto",
+        "photo-help": "Productos con imagen",
+        "brand": "Marca del producto",
+        "group": "Grupo",
+        "more": "Ver más ({n})",
+        "less": "Ver menos",
+        "clear": "Limpiar filtros"
+    },
     "products": {
         "filter": "Filtros",
         "empty": "No hay repuestos disponibles",
+        "loading": "Cargando repuestos...",
+        "results": "{n} resultados",
         "autoparts": "Autopartes",
         "search_by_group": "Búsqueda por grupo"
     },
+    "cart": {
+        "title": "Carrito de cotización",
+        "intro": "Marque los repuestos que quiere cotizar, ajuste las cantidades y envíe la solicitud. Los que no marque se quedan guardados en el carrito.",
+        "empty": "Su carrito está vacío. Busque un repuesto en el catálogo y agréguelo para cotizarlo.",
+        "browse": "Ir al catálogo",
+        "ref": "Ref.",
+        "quantity": "Cantidad",
+        "decrease": "Disminuir cantidad",
+        "increase": "Aumentar cantidad",
+        "remove": "Quitar {name} del carrito",
+        "summary": "Resumen",
+        "units": "{count} unidad | {count} unidades",
+        "note": "No es una compra: un asesor de {company} le confirmará disponibilidad, precio y tiempo de entrega.",
+        "request_quote": "Solicitar cotización",
+        "keep_browsing": "Seguir buscando",
+        "add": "Agregar al carrito",
+        "added": "Agregado al carrito.",
+        "full": "Su carrito ya tiene el máximo de repuestos.",
+        "view": "Ver carrito",
+        "close": "Cerrar",
+        "select_all": "Seleccionar todos",
+        "selected": "{count} de {total} seleccionados",
+        "select_item": "Incluir {name} en la cotización",
+        "units_selected": "{count} unidad a cotizar | {count} unidades a cotizar",
+        "request_selected": "Solicitar cotización ({count})",
+        "none_selected": "Marque al menos un repuesto para cotizar.",
+        "remove_selected": "Eliminar seleccionados ({count})",
+        "remove_short": "Eliminar ({count})",
+        "remove_all": "Vaciar carrito",
+        "removed": "Se quitó {count} repuesto del carrito. | Se quitaron {count} repuestos del carrito.",
+        "undo": "Deshacer",
+        "header_label": "Carrito de cotización, vacío | Carrito de cotización, {count} unidad | Carrito de cotización, {count} unidades"
+    },
+    "quote": {
+        "title": "Solicitar cotización",
+        "intro": "Déjenos sus datos y un asesor de {company} le enviará la cotización de los repuestos que marcó en su carrito.",
+        "summary": "Repuestos a cotizar",
+        "edit_cart": "Editar carrito"
+    },
     "single-products": {
-        "texto-protegida-inicio": "Compra protegida.",
-        "texto-protegida-final": "Tus compras 100% seguras.",
+        "cotizar-titulo": "¿Necesita este repuesto?",
+        "cotizar-texto": "Agréguelo al carrito y un asesor de {company} le confirma precio, disponibilidad y tiempo de entrega.",
+        "cotizar-whatsapp": "Cotizar por WhatsApp",
+        "cotizar-mensaje": "Hola, quiero cotizar el repuesto {nombre}, referencia {ref} de {marca}.",
+        "datos-titulo": "Información técnica oficial.",
+        "datos-texto": "Datos del catálogo TecDoc de TecAlliance.",
+        "revise-titulo": "Revise la compatibilidad.",
+        "revise-texto": "Confirme las referencias equivalentes antes de cotizar.",
+        "proveedores-titulo": "Proveedores confiables.",
+        "proveedores-texto": "Le conectamos con distribuidores que tienen el repuesto.",
         "part-number": "Número de parte:",
-        "entrega-estimada-title": "Entrega estimada:",
-        "entrega-estimada-subtitle": "Entre el día {initialDayName} {initialDay} de {initialMonth} y el {finalDayName} {finalDay} de {finalMonth}.",
-        "garantia-title": "Garantia:",
-        "garantia-subtitle": "30 dias de garantía. Garantía aplica únicamente por defectos de fabricación.",
-        "observaciones-title": "Observaciones:",
-        "observaciones-subtitle": "No aceptamos retiro en tienda."
+        "ruta": "Ruta de navegación",
+        "catalogo": "Catálogo",
+        "marca": "Marca",
+        "ref": "Ref.",
+        "ver-imagen": "Ver imagen {n}",
+        "que-saber": "Lo que tienes que saber de este producto",
+        "ver-todas": "Ver todas las características",
+        "caracteristicas": "Características del producto",
+        "numero-articulo": "Número de artículo",
+        "grupo": "Grupo de productos",
+        "unidad-embalaje": "Unidad por embalaje",
+        "cantidad-unidad": "Cantidad por unidad",
+        "compatibilidad": "Compatibilidad",
+        "compatibilidad-texto": "Números de referencia OEM equivalentes a este repuesto.",
+        "similares": "Productos similares",
+        "mas-de": "Más productos de {marca}",
+        "relacionados": "También te puede interesar",
+        "anterior": "Anterior",
+        "siguiente": "Siguiente",
+        "pausar": "Pausar desplazamiento automático",
+        "reanudar": "Reanudar desplazamiento automático"
     }
 }

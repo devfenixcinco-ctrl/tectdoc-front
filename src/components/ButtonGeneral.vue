@@ -1,7 +1,7 @@
 <template>
     <!-- Botón general -->
     <v-btn 
-    :class="customClass"
+    :class="['fx-btn', customClass]"
     :variant="variante"
     >
         <!-- Texto del botón -->

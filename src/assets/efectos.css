@@ -1,0 +1,1038 @@
+/*
+ * Efectos visuales (EFX): animaciones y transiciones que se suman al diseño actual
+ * sin cambiar su estructura. Todo vive aquí y se puede quitar borrando este archivo
+ * (y su import en main.js). Las clases `fx-*` se asignan en las vistas o con useReveal.
+ */
+
+/* ---------- Animaciones base ---------- */
+@keyframes fx-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Barra de progreso de lectura (solo navegadores con scroll-timeline) ---------- */
+@keyframes fx-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@supports (animation-timeline: scroll()) {
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    z-index: 2000;
+    pointer-events: none;
+    background: linear-gradient(90deg, #FF4338, #ff8a5c);
+    transform-origin: left;
+    transform: scaleX(0);
+    animation: fx-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* ---------- Selección de texto con el color de la marca ---------- */
+::selection {
+  background: #FF4338;
+  color: #fff;
+}
+
+/* ---------- Aparición al hacer scroll (useReveal) ---------- */
+.fx-reveal:not(.fx-in) {
+  opacity: 0;
+}
+
+.fx-reveal.fx-in {
+  animation: fx-rise .85s cubic-bezier(.2, .7, .2, 1) var(--fx-d, 0s) backwards;
+}
+
+/* ---------- Respeta "reducir movimiento" del sistema ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+
+  .fx-reveal:not(.fx-in) {
+    opacity: 1;
+  }
+}
+
+/* =====================================================================
+   EFX-02: Hero, encabezado, panel de filtros y navegación lateral
+   ===================================================================== */
+@keyframes fx-sheen {
+  0% { transform: translateX(-130%) skewX(-20deg); }
+  60%, 100% { transform: translateX(330%) skewX(-20deg); }
+}
+
+@keyframes fx-streak {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  55%, 100% { transform: translateX(520%) skewX(-18deg); }
+}
+
+@keyframes fx-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes fx-ring-white {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); }
+  100% { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); }
+}
+
+@keyframes fx-ring-red {
+  0% { box-shadow: 0 0 0 0 rgba(255, 67, 56, .6); }
+  100% { box-shadow: 0 0 0 14px rgba(255, 67, 56, 0); }
+}
+
+/* Fondo del hero: zoom lento de la foto y dos luces que se desplazan */
+.fx-hero-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.fx-hero-bg {
+  position: absolute;
+  inset: -2%;
+  background-size: cover;
+  background-position: center;
+}
+
+.fx-orb {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.fx-orb-red {
+  width: 420px;
+  height: 420px;
+  left: 62%;
+  top: 14%;
+  background: radial-gradient(circle, rgba(255, 67, 56, .3) 0%, rgba(255, 67, 56, .12) 40%, transparent 70%);
+}
+
+.fx-orb-blue {
+  width: 360px;
+  height: 360px;
+  left: 8%;
+  top: 52%;
+  background: radial-gradient(circle, rgba(80, 140, 255, .2) 0%, rgba(80, 140, 255, .07) 40%, transparent 70%);
+}
+
+@media (max-width: 639px) {
+  .fx-hero-bg { background-position: 68% 100%; }
+  .fx-orb { display: none; }
+}
+
+/* Título del hero: entra desde abajo y se lee mejor sobre la foto */
+.fx-hero-title {
+  text-shadow: 0 4px 30px rgba(0, 0, 0, .55);
+  animation: fx-rise .9s .15s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+/* Panel de filtros de vidrio con un destello que lo cruza cada tanto */
+.fx-panel {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .4), inset 0 1px 0 rgba(255, 255, 255, .5);
+  animation: fx-rise 1s .3s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+.fx-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .26), transparent);
+  animation: fx-streak 7s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+
+/* Tipos de vehículo: el activo late, los demás se iluminan al pasar el mouse */
+.fx-panel .v-btn-toggle .v-btn {
+  transition: background-color .25s, transform .25s;
+}
+
+.fx-panel .v-btn-toggle .v-btn:hover {
+  transform: translateY(-2px);
+}
+
+.fx-panel .v-btn-toggle .v-btn--active {
+  animation: fx-ring-red 2.2s ease-out infinite;
+}
+
+/* Selectores: se elevan al pasar el mouse y brillan en rojo al enfocarse */
+.fx-panel [data-filtros-container] .v-input {
+  transition: transform .25s, box-shadow .25s;
+}
+
+.fx-panel [data-filtros-container] .v-input:not(.v-input--disabled):hover {
+  transform: translateY(-4px);
+}
+
+.fx-panel [data-filtros-container] .v-input:not(.v-input--disabled):hover .v-field {
+  box-shadow: 0 14px 24px rgba(0, 0, 0, .28);
+}
+
+.fx-panel [data-filtros-container] .v-field {
+  transition: box-shadow .25s;
+}
+
+.fx-panel [data-filtros-container] .v-field--focused {
+  box-shadow: 0 0 0 3px rgba(255, 67, 56, .75), 0 14px 24px rgba(0, 0, 0, .28);
+}
+
+/* Encabezado: borde y sombra de vidrio, botones con destello y logo que reacciona */
+header > div {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .18), inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+header .v-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform .25s, box-shadow .25s;
+}
+
+header .v-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .3);
+}
+
+header .v-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent);
+  transform: translateX(-130%) skewX(-20deg);
+  pointer-events: none;
+}
+
+header .v-btn:hover::after {
+  animation: fx-sheen .9s ease;
+}
+
+header img.logo-base {
+  transition: opacity .4s ease, transform .35s cubic-bezier(.2, .7, .2, 1), filter .35s;
+}
+
+header img.logo-base:hover {
+  transform: scale(1.08) rotate(-2deg);
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, .7));
+}
+
+/* Navegación lateral: los tres botones flotan escalonados; el activo emite un pulso */
+.btn-busqueda {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s;
+  animation: fx-float 5s ease-in-out infinite;
+}
+
+.btn-busqueda:nth-child(2) { animation-delay: .7s; }
+.btn-busqueda:nth-child(3) { animation-delay: 1.4s; }
+
+.btn-busqueda:hover {
+  animation-play-state: paused;
+  transform: scale(1.12) rotate(-3deg);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .35);
+}
+
+.btn-busqueda.active {
+  animation: fx-float 5s ease-in-out infinite, fx-ring-white 2.4s ease-out infinite;
+}
+
+.btn-busqueda.active-black {
+  animation: fx-float 5s ease-in-out infinite, fx-ring-red 2.4s ease-out infinite;
+}
+
+/* =====================================================================
+   EFX-03: Franja de marcas y botones
+   ===================================================================== */
+@keyframes fx-glow {
+  0%, 100% { box-shadow: 0 6px 18px rgba(255, 67, 56, .25); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 67, 56, .12), 0 10px 28px rgba(255, 67, 56, .5); }
+}
+
+/* Franja de marcas: bordes que se desvanecen y cada logo salta al pasar el mouse */
+.fx-brand-strip {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.fx-brand {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1), filter .3s;
+}
+
+.fx-brand:hover {
+  transform: translateY(-8px) scale(1.18);
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .35));
+}
+
+/* Botones generales: se elevan con un brillo del mismo color del texto y un destello */
+.fx-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform .3s, box-shadow .3s, filter .3s;
+}
+
+.fx-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.fx-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent);
+  transform: translateX(-130%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.fx-btn:hover::after {
+  animation: fx-sheen .9s ease;
+}
+
+/* =====================================================================
+   EFX-04: Tarjetas de "Por qué comprar"
+   ===================================================================== */
+@keyframes fx-pop {
+  0% { transform: scale(0) rotate(-45deg); }
+  70% { transform: scale(1.25) rotate(8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes fx-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.8); }
+}
+
+/* Tarjetas: se elevan y el borde se vuelve rojo al pasar el mouse */
+.card-home.v-card--variant-outlined {
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s, border-color .35s;
+}
+
+.card-home.v-card--variant-outlined:hover {
+  transform: translateY(-10px);
+  border-color: #FF4338;
+  box-shadow: 0 26px 44px rgba(0, 0, 0, .18);
+}
+
+/* Lista de beneficios: cada punto se desplaza al pasar el mouse y su check aparece con un rebote */
+.card-home li {
+  transition: transform .25s, color .25s;
+}
+
+.card-home li:hover {
+  transform: translateX(6px);
+  color: #FF4338;
+}
+
+.card-home li.fx-in i.mdi {
+  animation: fx-pop .6s cubic-bezier(.34, 1.56, .64, 1) calc(var(--fx-d, 0s) + .25s) backwards;
+}
+
+/* Tacómetro: flota con un halo rojo que respira */
+.fx-gauge {
+  animation: fx-float 6s ease-in-out infinite;
+  filter: drop-shadow(0 10px 14px rgba(255, 67, 56, .28));
+}
+
+/* Reseñas: se mueven hacia el centro al pasar el mouse y las estrellas titilan en cascada */
+.fx-resena {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1), filter .3s;
+}
+
+.fx-resena:hover {
+  transform: translateX(-6px) scale(1.03);
+  filter: drop-shadow(0 10px 18px rgba(255, 67, 56, .4));
+}
+
+.fx-resena i.mdi-star {
+  display: inline-block;
+  animation: fx-twinkle 2.4s ease-in-out infinite;
+}
+
+.fx-resena i.mdi-star:nth-child(2) { animation-delay: .2s; }
+.fx-resena i.mdi-star:nth-child(3) { animation-delay: .4s; }
+.fx-resena i.mdi-star:nth-child(4) { animation-delay: .6s; }
+.fx-resena i.mdi-star:nth-child(5) { animation-delay: .8s; }
+
+/* =====================================================================
+   EFX-05: Sección de software, sección final y pie de página
+   ===================================================================== */
+@keyframes fx-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Usa las propiedades individuales translate/rotate para no pisar el transform de Tailwind */
+@keyframes fx-drift {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: -14px -18px; rotate: -2deg; }
+}
+
+/* Formas rojas decorativas: derivan muy despacio */
+img[alt="Formas"] {
+  animation: fx-drift 9s ease-in-out infinite;
+}
+
+/* Subrayado rojo que se dibuja bajo los títulos principales, sin mover el diseño */
+#oportunities h1,
+#intermadiate-section h1 strong {
+  position: relative;
+}
+
+#oportunities h1::after,
+#intermadiate-section h1 strong::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 120px;
+  height: 4px;
+  margin-left: -60px;
+  bottom: -10px;
+  border-radius: 2px;
+  background: #FF4338;
+  transform: scaleX(0);
+  transform-origin: center;
+}
+
+#intermadiate-section h1 strong::after {
+  left: 0;
+  width: 100%;
+  margin-left: 0;
+  bottom: -4px;
+  transform-origin: left;
+}
+
+#oportunities h1.fx-in::after,
+#intermadiate-section h1.fx-in strong::after {
+  animation: fx-draw 1s .6s ease forwards;
+}
+
+/* Sección de software: el auto flota con un brillo que reacciona al mouse */
+#intermadiate-section img.fx-in {
+  animation: fx-rise .85s cubic-bezier(.2, .7, .2, 1) backwards, fx-float 7s ease-in-out .95s infinite;
+  filter: drop-shadow(0 0 28px rgba(80, 200, 255, .35)) drop-shadow(0 0 40px rgba(255, 67, 56, .25));
+  transition: filter .4s;
+}
+
+#intermadiate-section img.fx-in:hover {
+  filter: drop-shadow(0 0 36px rgba(80, 200, 255, .65)) drop-shadow(0 0 54px rgba(255, 67, 56, .5));
+}
+
+/* Lista de la sección de software: cada punto se desplaza y su icono se agranda en rojo */
+#intermadiate-section ul li {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1), background-color .3s, box-shadow .3s;
+  border-radius: 6px;
+}
+
+#intermadiate-section ul li:hover {
+  transform: translateX(10px);
+  background-color: rgba(255, 255, 255, .08);
+  box-shadow: inset 3px 0 0 #FF4338;
+}
+
+#intermadiate-section ul li.mdi::before {
+  transition: transform .3s, color .3s;
+}
+
+#intermadiate-section ul li.mdi:hover::before {
+  transform: scale(1.3) rotate(-8deg);
+  color: #FF4338;
+}
+
+/* Botones de la sección de software y de la final */
+#intermadiate-section .v-btn--variant-outlined:hover {
+  background-color: #fff;
+  color: #000 !important;
+}
+
+#intermadiate-section .v-btn[class*="bg-[#FF4338]"].fx-in {
+  animation: fx-rise .85s cubic-bezier(.2, .7, .2, 1) var(--fx-d, 0s) backwards, fx-glow 3s ease-in-out 1.2s infinite;
+}
+
+#oportunities .v-btn--variant-outlined:hover {
+  background-color: #FF4338;
+  color: #fff !important;
+}
+
+/* Pie de página: los enlaces se subrayan en rojo y el logo brilla */
+.fx-footer .ft-lista .ft-enlace {
+  position: relative;
+}
+
+.fx-footer .ft-lista .ft-enlace::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 2px;
+  background: #FF4338;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+
+.fx-footer .ft-lista .ft-enlace:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.fx-footer img.logo-base {
+  transition: opacity .4s ease, transform .4s, filter .4s;
+}
+
+.fx-footer img.logo-base:hover {
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 14px rgba(80, 90, 255, .8));
+}
+
+/* =====================================================================
+   EFX-08: Efecto al desplegar las opciones de los selectores
+   ===================================================================== */
+@keyframes fx-drop {
+  from { opacity: 0; transform: translateY(-10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fx-item {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* El menú baja desde el selector como una cortina y proyecta una sombra suave */
+.select-filtros {
+  transform-origin: top center;
+}
+
+.select-filtros .v-list {
+  animation: fx-drop .4s cubic-bezier(.2, .8, .2, 1) both;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, .3);
+  /* sin desenfoque del fondo: era lo más costoso al abrir el menú */
+  backdrop-filter: none !important;
+  /* el desplazamiento al pasar el mouse no debe generar barra horizontal */
+  overflow-x: hidden !important;
+  background-color: rgba(255, 255, 255, .95) !important;
+  scrollbar-width: thin;
+  scrollbar-color: #FF4338 transparent;
+}
+
+.select-filtros .v-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.select-filtros .v-list::-webkit-scrollbar-thumb {
+  background: #FF4338;
+  border-radius: 8px;
+}
+
+/* Las opciones entran una tras otra (la primera hija es el espaciador del scroll virtual) */
+.select-filtros .v-list-item {
+  position: relative;
+  transition: transform .2s, background-color .2s;
+}
+
+.select-filtros .v-list-item:nth-child(-n+9) { animation: fx-item .3s cubic-bezier(.2, .7, .2, 1) backwards; }
+.select-filtros .v-list-item:nth-child(2) { animation-delay: .04s; }
+.select-filtros .v-list-item:nth-child(3) { animation-delay: .07s; }
+.select-filtros .v-list-item:nth-child(4) { animation-delay: .10s; }
+.select-filtros .v-list-item:nth-child(5) { animation-delay: .13s; }
+.select-filtros .v-list-item:nth-child(6) { animation-delay: .16s; }
+.select-filtros .v-list-item:nth-child(7) { animation-delay: .19s; }
+.select-filtros .v-list-item:nth-child(8) { animation-delay: .22s; }
+.select-filtros .v-list-item:nth-child(9) { animation-delay: .25s; }
+
+/* Opción bajo el mouse: barra roja a la izquierda, fondo suave y desplazamiento */
+.select-filtros .v-list-item:hover {
+  transform: translateX(6px);
+  background-color: rgba(255, 67, 56, .1);
+  box-shadow: inset 4px 0 0 #FF4338;
+}
+
+/* Opción seleccionada: misma barra pero en azul de la marca */
+.select-filtros .v-list-item--active {
+  background-color: rgba(0, 128, 187, .1);
+  box-shadow: inset 4px 0 0 #0080BB;
+}
+
+/* El icono de la flecha gira al abrir */
+.filtros .v-field__append-inner .v-icon {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ============================================================
+   EFX-09 · Banda de cabecera de las páginas internas
+   Misma paleta (negro, rojo #FF4338, azul #0080BB) con una malla
+   de líneas, luces de color y un filo degradado en la base
+   ============================================================ */
+.fx-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.fx-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 90% at 12% 0%, rgba(255, 67, 56, .38), transparent 70%),
+    radial-gradient(55% 90% at 92% 100%, rgba(0, 128, 187, .42), transparent 70%),
+    url('./images/banda.webp') center / cover no-repeat;
+  animation: fx-banda-pan 24s ease-in-out infinite alternate;
+}
+.fx-band::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, #FF4338 25%, #0080BB 75%, transparent);
+  background-size: 200% 100%;
+  animation: fx-banda-filo 6s linear infinite;
+}
+@keyframes fx-banda-pan {
+  from { transform: scale(1.04) translateX(-1.5%); }
+  to   { transform: scale(1.08) translateX(1.5%); }
+}
+@keyframes fx-banda-filo {
+  from { background-position: 0 0; }
+  to   { background-position: 200% 0; }
+}
+/* ============================================================
+   EFX-10 · Tarjetas, fichas y formularios de las páginas internas
+   ============================================================ */
+.fx-card {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .35), 0 8px 20px -10px rgba(255, 67, 56, .25) !important;
+  animation: fx-rise .7s cubic-bezier(.2, .8, .2, 1) backwards;
+  transition: box-shadow .4s ease, transform .4s ease;
+}
+.fx-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #FF4338, #0080BB);
+}
+.fx-card:hover {
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .4), 0 10px 26px -10px rgba(0, 128, 187, .35) !important;
+}
+
+/* Fichas de marcas, modelos y productos */
+.fx-tile,
+.fx-product {
+  position: relative;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, background-color .35s ease;
+}
+.fx-tile:hover,
+.fx-product:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 34px -14px rgba(0, 0, 0, .35), 0 0 0 2px rgba(255, 67, 56, .55) !important;
+}
+.fx-tile img,
+.fx-product img {
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+.fx-tile:hover img,
+.fx-product:hover img {
+  transform: scale(1.07);
+}
+
+/* Campos del formulario */
+.fx-card .v-field {
+  transition: box-shadow .3s ease;
+}
+.fx-card .v-field--focused {
+  box-shadow: 0 0 0 3px rgba(255, 67, 56, .25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-band::before, .fx-band::after, .fx-card { animation: none; }
+  .fx-tile:hover, .fx-product:hover, .fx-tile:hover img, .fx-product:hover img { transform: none; }
+}
+
+/* =====================================================================
+   EFX-11: Rendimiento
+   Mientras hay un menú desplegado se pausan las animaciones decorativas
+   infinitas, para que el navegador solo dibuje el menú
+   ===================================================================== */
+body:has(.v-overlay--active) .fx-panel::before,
+body:has(.v-overlay--active) .btn-busqueda,
+body:has(.v-overlay--active) .fx-panel .v-btn-toggle .v-btn--active,
+body:has(.v-overlay--active) .fx-gauge,
+body:has(.v-overlay--active) .fx-resena i.mdi-star,
+body:has(.v-overlay--active) .fx-band::before,
+body:has(.v-overlay--active) .fx-band::after,
+body:has(.v-overlay--active) img[alt="Formas"] {
+  animation-play-state: paused !important;
+}
+
+/* La capa decorativa del hero se dibuja aparte y no obliga a repintar el resto */
+.fx-hero-fx {
+  contain: paint;
+}
+
+/* =====================================================================
+   EFX-13: Fondo de la página de detalle de producto
+   Banda oscura arriba (la misma de las demás páginas internas) que se
+   difumina hacia un fondo claro con puntos y luces suaves de la paleta
+   ===================================================================== */
+body:has(.fx-producto-fondo) .v-application {
+  isolation: isolate;
+  background:
+    radial-gradient(55% 35% at 100% 100%, rgba(0, 128, 187, .12), transparent 70%),
+    radial-gradient(45% 30% at 0% 62%, rgba(255, 67, 56, .09), transparent 70%),
+    radial-gradient(rgba(0, 0, 0, .07) 1px, transparent 1.5px) 0 0 / 22px 22px,
+    #F3F4F7 !important;
+}
+
+.fx-producto-fondo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 440px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 90% at 12% 0%, rgba(255, 67, 56, .38), transparent 70%),
+    radial-gradient(55% 90% at 92% 100%, rgba(0, 128, 187, .42), transparent 70%),
+    url('./images/banda.webp') center / cover no-repeat,
+    #000;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+
+@media (max-width: 1024px) {
+  .fx-producto-fondo { height: 340px; }
+}
+
+/* =====================================================================
+   EFX-14: Responsive del hero de la home
+   ===================================================================== */
+/* Tipos de vehículo: si no caben en una fila, bajan a la siguiente en lugar de
+   desbordar con una barra de desplazamiento */
+.fx-panel .v-btn-toggle,
+.v-btn-toggle.fx-tipos {
+  flex-wrap: wrap;
+  justify-content: center;
+  height: auto !important;
+  max-width: 100%;
+  overflow: visible;
+  row-gap: 4px;
+}
+
+@media (min-width: 640px) {
+  /* Selectores más anchos: con 90-120 px las etiquetas salían cortadas */
+  .fx-panel [data-filtros-container] .v-input {
+    width: clamp(150px, 11.5vw, 210px) !important;
+    flex: 0 0 auto;
+  }
+
+  .fx-panel [data-filtros-container] {
+    gap: clamp(.75rem, 2vw, 2.5rem);
+    padding-inline: clamp(.5rem, 2vw, 2rem);
+  }
+}
+
+/* Con la navegación lateral fija visible, el panel deja libre ese costado
+   (de forma simétrica para que siga centrado) y los botones no lo tapan */
+@media (min-width: 1024px) {
+  .fx-panel {
+    width: min(calc(100% - 2 * (clamp(1rem, 4vw, 4rem) + clamp(95px, 6vw, 120px) + 1rem)), 1400px) !important;
+  }
+}
+
+/* La etiqueta de los selectores escala con el ancho (fija en 20 px se cortaba) */
+@media (min-width: 1151px) {
+  .fx-panel [data-filtros-container] .filtros .v-field:not(.v-field--focused):not(.v-field--dirty) .v-field-label,
+  .fx-panel [data-filtros-container] .filtros .v-field .v-field__input {
+    font-size: clamp(13px, 1vw, 20px) !important;
+  }
+
+  /* menos relleno lateral: así la etiqueta dispone de más ancho */
+  .fx-panel [data-filtros-container] .filtros .v-field {
+    --v-field-padding-start: 12px;
+    --v-field-padding-end: 4px;
+  }
+}
+
+/* En pantallas angostas los tipos de vehículo van en una cuadrícula de 2 x 2 */
+@media (max-width: 639px) {
+  .v-btn-toggle.fx-tipos,
+  .fx-panel .v-btn-toggle {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    width: calc(100% - 24px);
+    gap: 4px;
+  }
+
+  .v-btn-toggle.fx-tipos .v-btn,
+  .fx-panel .v-btn-toggle .v-btn {
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 11px;
+    letter-spacing: 0;
+    height: auto;
+    min-height: 34px;
+    padding-block: 4px;
+  }
+
+  .v-btn-toggle.fx-tipos .v-btn .v-btn__content,
+  .fx-panel .v-btn-toggle .v-btn .v-btn__content {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+}
+
+/* Galería del producto en pantallas medianas-angostas (501 a 767 px): la imagen grande
+   ocupa todo el ancho y las miniaturas pasan a una fila debajo */
+@media (min-width: 501px) and (max-width: 767px) {
+  .fx-galeria {
+    flex-direction: column-reverse !important;
+    align-items: center;
+    width: 100%;
+  }
+
+  .fx-galeria > img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1;
+    max-width: 480px;
+  }
+
+  .fx-galeria-lat {
+    flex-direction: row !important;
+    justify-content: center;
+  }
+
+  .fx-galeria-lat > img {
+    width: 80px !important;
+    height: 80px !important;
+  }
+}
+
+/* =====================================================================
+   EFX-20: Formas decorativas de la sección final de la home
+   Se anclan a la esquina inferior derecha de la sección (antes llevaban
+   coordenadas fijas de la página y se desplazaban al cambiar el alto).
+   El ancho crece con la pantalla; la parte visible de la imagen es su
+   tercio inferior; baja la mitad de su ancho hacia el pie de página para que
+   los bordes translúcidos de arriba no dejen ver blanco junto al borde derecho
+   ===================================================================== */
+.fx-formas-home {
+  --fx-formas-w: clamp(130px, 22vw, 356px);
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--fx-formas-w) * -0.5);
+  z-index: 2;
+  width: var(--fx-formas-w);
+  max-width: none;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+
+/* =====================================================================
+   EFX-24: Listados de productos con el estilo de la ficha
+   Banda oscura arriba (la misma de la ficha), fondo claro y un panel
+   blanco con la cuadrícula de tarjetas
+   ===================================================================== */
+.listado {
+  width: min(96%, 1320px);
+  margin: 0 auto;
+  padding: 20px 0 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: 'Poppins', sans-serif;
+  color: #1A1A1A;
+}
+
+.listado-cabecera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(4px, 2vw, 24px) 0 0;
+  text-align: center;
+}
+
+.listado-titulo {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: clamp(32px, 4.2vw, 56px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* Ruta de navegación (artículos por vehículo) */
+.listado-migas {
+  color: #FFFFFF;
+  font-size: clamp(12px, 1.1vw, 15px);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.listado-migas .v-breadcrumbs-item--disabled,
+.listado-migas .v-breadcrumbs-divider {
+  color: #FFFFFF;
+  opacity: 1;
+}
+
+/* Barra de filtros sobre la banda */
+.listado-filtros {
+  display: grid;
+  grid-template-columns: repeat(var(--listado-cols, 5), minmax(0, 1fr));
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.listado-filtros-vehiculo {
+  --listado-cols: 3;
+}
+
+.listado-select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Panel blanco con los resultados */
+.listado-panel {
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  padding: clamp(14px, 2vw, 28px);
+}
+
+.listado-conteo {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #555555;
+}
+
+.listado-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 20px);
+}
+
+.listado-paginacion {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.listado-vacio {
+  margin: 0;
+  padding: 50px 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+@media (max-width: 1279px) {
+  .listado-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .listado-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .listado-filtros,
+  .listado-filtros-vehiculo { --listado-cols: 2; padding: 12px; gap: 10px; }
+  .listado-filtros > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* La banda de los listados es más alta en pantallas pequeñas: los filtros ocupan varias filas */
+@media (max-width: 767px) {
+  .fx-producto-fondo.fx-listado-fondo { height: 470px; }
+}
+
+/* Sin el espacio reservado para mensajes de ayuda: los campos quedan más juntos */
+.listado-filtros .v-input__details {
+  display: none;
+}
+
+/* Ruta de navegación de los listados: todo en blanco, sin subrayado rojo */
+.listado-migas {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0;
+}
+
+.listado-migas .v-breadcrumbs-item,
+.listado-migas .v-breadcrumbs-item--link,
+.listado-migas a {
+  color: #FFFFFF !important;
+  text-decoration: none !important;
+  padding: 0;
+}
+
+.listado-migas a:hover {
+  text-decoration: underline !important;
+}
+
+.listado-migas .v-breadcrumbs-divider {
+  padding: 0 8px;
+}
+
+/* =====================================================================
+   EFX-25: Barra lateral de filtros de los listados
+   ===================================================================== */
+.listado-cuerpo {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Barra de filtros del vehículo: tres campos, o solo la búsqueda libre */
+.listado-filtros-3 { --listado-cols: 3; }
+.listado-filtros-busqueda {
+  --listado-cols: 1;
+  width: min(100%, 560px);
+  margin: 0 auto;
+}
+
+/* El total de resultados va en la barra lateral cuando se ve */
+@media (min-width: 1024px) {
+  .listado-cuerpo .listado-conteo { display: none; }
+}
+
+@media (max-width: 1023px) {
+  .listado-cuerpo { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .listado-filtros-3 { --listado-cols: 2; }
+  .listado-filtros-busqueda { --listado-cols: 1; }
+}

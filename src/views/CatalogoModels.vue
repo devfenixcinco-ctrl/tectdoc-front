@@ -9,9 +9,10 @@
     <section 
     >
         <div 
-            class="!bg-[#000000] 
+            class="fx-band !bg-[#000000] 
             2xl:!h-[500px]
             xl:!h-[400px]
+            min-[1025px]:max-[1279px]:!h-[400px]
             max-[1024px]:!h-[400px]
             max-[500px]:!h-[300px]"
         >
@@ -26,7 +27,6 @@
                 xl:!w-[200px]
                 max-[1024px]:!w-[200px]
                 max-[500px]:!w-[170px]"
-                loading="lazy"
                 style="transform: scaleX(-1) rotate(180deg);"
             >
         </div>
@@ -38,6 +38,7 @@
         !relative 
         2xl:!top-[-250px]
         xl:!top-[-220px]
+        min-[1025px]:max-[1279px]:!top-[-220px]
         max-[1024px]:!top-[-220px]
         max-[500px]:!top-[-170px] max-[500px]:!gap-[0px]"
     >
@@ -77,6 +78,7 @@
             class="!grid !grid-cols-3 
             2xl:!gap-[70px]
             xl:!gap-[50px]
+            min-[1025px]:max-[1279px]:!gap-[40px]
             max-[1024px]:!grid-cols-2 max-[1024px]:!gap-[50px]
             max-[820px]:!grid-cols-2 max-[820px]:!gap-[30px]
             max-[500px]:!grid-cols-1 max-[820px]:!gap-[30px]"
@@ -99,10 +101,10 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import axios from 'axios';
+import { tecdoc } from '../services/tecdoc'
 
 import Header from '../components/sections/Header.vue'
-import Formas from '../assets/images/formas-home.svg?w=1920&format=webp&quality=80'
+import Formas from '../assets/images/formas-home.svg'
 
 import CatalogoModels from '../components/CatalogoModels.vue';
 
@@ -130,27 +132,16 @@ const searchQuery = ref('')
 // Función para obtener los modelos disponibles
 async function getModels() {
     try {
-        let response = await axios.post(
-        'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getLinkageTargets": {
-                    "provider": 25100,
-                    "linkageTargetCountry": localStorage.getItem('country'),
-                    "lang": "es",
-                    "linkageTargetType": 'VLOB',
-                    "mfrIds": id.value,
-                    "perPage": 0,
-                    "page": 1,
-                    "includeVehicleModelSeriesFacets": true
-                }
-            },
-            {
-                headers: {
-                'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                'Content-Type' : 'application/json'
-                }
+        let response = await tecdoc({
+            "getLinkageTargets": {
+                "linkageTargetCountry": localStorage.getItem('country'),
+                "linkageTargetType": 'VLOB',
+                "mfrIds": id.value,
+                "perPage": 0,
+                "page": 1,
+                "includeVehicleModelSeriesFacets": true
             }
-        );
+        });
 
         models.value = response.data.vehicleModelSeriesFacets.counts
             .map(item => {

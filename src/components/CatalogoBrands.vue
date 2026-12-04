@@ -26,6 +26,7 @@
         class="!grid template !justify-center !justify-items-center
         2xl:!gap-[80px]
         xl:!gap-[50px]
+        min-[1025px]:max-[1279px]:!gap-[40px]
         max-[1024px]:!gap-[50px]"
     >
         <!-- Container del logo de la marca -->
@@ -37,23 +38,24 @@
             <template v-slot:activator="{ props: tooltipProps }">
                 <div
                     v-bind="tooltipProps"
-                    class="!flex !flex-col !items-center !justify-center !justify-self-center !cursor-pointer
+                    class="fx-tile !flex !flex-col !items-center !justify-center !justify-self-center !cursor-pointer
                     !bg-[#D9D9D9] !rounded-[10px] !shadow-md !shadow-[#0000001A]
                     2xl:!w-[300px] 2xl:!h-[300px]
                     xl:!w-[300px] xl:!h-[300px]
                     max-[1024px]:!w-[250px] max-[1024px]:!h-[250px]"
                     @click="goToModel(brand.name)"
                 >
-                    <img 
-                        :src="brand.image" 
-                        alt="brand" 
+                    <img
+                        :src="logoFallido.has(brand.id) ? LOGO_GENERICO : brand.image"
+                        alt="brand"
                         loading="lazy"
+                        @error="logoFallido.add(brand.id)"
                         class="2xl:!max-w-[230px] 2xl:!max-h-[230px]
                         xl:!max-w-[230px] xl:!max-h-[230px]
                         max-[1024px]:!max-w-[200px] max-[1024px]:!max-h-[200px]"
                     />
                     <h1
-                        v-if="brand.image === 'https://cdn.iconscout.com/icon/free/png-256/free-car-icon-svg-download-png-7930436.png?f=webp&w=128'"
+                        v-if="brand.image === LOGO_GENERICO || logoFallido.has(brand.id)"
                         class="!text-[#000000] !font-poppins !font-bold !uppercase !text-center !leading-10"
                     >
                         {{ brand.name }}
@@ -65,8 +67,8 @@
 </template>
 
 <script setup>
-import axios from 'axios';
-import { onMounted, computed, ref, watch } from 'vue';
+import { api, tecdoc } from '../services/tecdoc'
+import { onMounted, computed, ref, watch, reactive } from 'vue';
 import PageLoader from '../components/PageLoader.vue'
 
 import { useRouter } from 'vue-router'
@@ -86,27 +88,21 @@ const props = defineProps({
 let brandsArray = ref([])
 const isLoading = ref(true)
 
+// Logo genérico de las marcas sin imagen propia (se muestra con el nombre debajo).
+// También reemplaza los logos externos que no cargan, por ejemplo si el sitio de la marca cae.
+const LOGO_GENERICO = 'https://cdn.iconscout.com/icon/free/png-256/free-car-icon-svg-download-png-7930436.png?f=webp&w=128'
+const logoFallido = reactive(new Set())
+
 let brandsArrayAll = ref([])
 
 async function getManufacturers() {
     try {
-        let response = await axios.post(
-        'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getManufacturers2": { 
-                    "country": localStorage.getItem('country'),
-                    "lang": "es", 
-                    "linkingTargetType": props.filter || 'VOLB',
-                    "provider": 25100,
-                }
-            },
-            {
-                headers: {
-                'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                'Content-Type' : 'application/json'
-                }
+        let response = await tecdoc({
+            "getManufacturers2": { 
+                "country": localStorage.getItem('country'),
+                "linkingTargetType": props.filter || 'VOLB',
             }
-        );
+        });
         brandsArrayAll.value = response.data.data.array.map(item => item.manuId)
     } catch (error) {
         console.log(error);
@@ -116,7 +112,7 @@ async function getManufacturers() {
 // Obtener marcas de la API
 async function getBrand() {
     try {
-        const responses = await axios.get('https://manufacturers.pruebasfenix.com/public/api/manufacturers')
+        const responses = await api.get('/manufacturers')
         brandsArray.value = responses.data
     } catch (error) {
         console.log(error);

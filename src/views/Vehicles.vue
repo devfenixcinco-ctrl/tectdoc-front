@@ -10,9 +10,10 @@
     >
         <!-- Contenedor de la imagen y la informacion del producto -->
         <div 
-            class="!bg-[#000000] 
+            class="fx-band !bg-[#000000] 
             2xl:!h-[500px]
             xl:!h-[400px]
+            min-[1025px]:max-[1279px]:!h-[400px]
             max-[1024px]:!h-[400px]
             max-[500px]:!h-[300px]"
         >
@@ -27,7 +28,6 @@
                 xl:!w-[200px]
                 max-[1024px]:!w-[200px]
                 max-[500px]:!w-[170px]"
-                loading="lazy"
                 style="transform: scaleX(-1) rotate(180deg);"
             >
         </div>
@@ -39,6 +39,7 @@
         !relative 
         2xl:!top-[-290px]
         xl:!top-[-250px]
+        min-[1025px]:max-[1279px]:!top-[-250px]
         max-[1024px]:!top-[-265px]
         max-[500px]:!top-[-170px] max-[500px]:!gap-[0px]"
     >
@@ -186,10 +187,10 @@
 
 <script setup>
 import { onMounted, ref, computed } from 'vue'
-import axios from 'axios';
+import { tecdoc } from '../services/tecdoc'
 
 import Header from '../components/sections/Header.vue'
-import Formas from '../assets/images/formas-home.svg?w=1920&format=webp&quality=80'
+import Formas from '../assets/images/formas-home.svg'
 
 import SelectFiltros from '../components/SelectFiltros.vue'
 import PageLoader from '../components/PageLoader.vue'
@@ -235,27 +236,16 @@ const filteredModels = computed(() => {
 // Función para obtener los modelos disponibles
 async function getSpecificModels() {
     try {
-        let response = await axios.post(
-        'https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint?js',
-            {
-                "getLinkageTargets": {
-                    "provider": 25100,
-                    "linkageTargetCountry": localStorage.getItem('country'),
-                    "lang": "es",
-                    "linkageTargetType": "P",
-                    "mfrIds": idBrand.value,
-                    "vehicleModelSeriesIds": idModel.value,
-                    "perPage": 100,
-                    "page": 1
-                }
-            },
-            {
-                headers: {
-                'X-Api-Key' : '2BeBXg6QnEsEd55snsUcjnfBBhiQ28ttQfNDxhVJLqGxrx7dJ2Af',
-                'Content-Type' : 'application/json'
-                }
+        let response = await tecdoc({
+            "getLinkageTargets": {
+                "linkageTargetCountry": localStorage.getItem('country'),
+                "linkageTargetType": "P",
+                "mfrIds": idBrand.value,
+                "vehicleModelSeriesIds": idModel.value,
+                "perPage": 100,
+                "page": 1
             }
-        );
+        });
 
         models.value = Array.isArray(response.data?.linkageTargets)
             ? response.data.linkageTargets
