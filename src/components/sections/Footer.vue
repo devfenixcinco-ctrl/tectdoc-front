@@ -119,7 +119,7 @@
         <!-- Franja inferior: derechos y volver arriba -->
         <div class="ft-base">
             <div class="ft-contenedor ft-base-contenido">
-                <p class="ft-derechos">© {{ anio }} {{ nombreEmpresa }}. {{ $t('footer.rights') }}</p>
+                <p class="ft-derechos">© {{ anio }} {{ empresaConPunto }} {{ $t('footer.rights') }}</p>
                 <button type="button" class="ft-arriba" @click="volverArriba">
                     {{ $t('footer.back_to_top') }}
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="mdiArrowUp" /></svg>
@@ -155,6 +155,8 @@ const footer = computed(() => clientConfig.footer || {})
 const tieneDatos = computed(() => Boolean(footer.value.company || footer.value.address || footer.value.phone || footer.value.email))
 const whatsapp = computed(() => String(clientConfig.whatsapp || '').replace(/\D/g, ''))
 const nombreEmpresa = computed(() => footer.value.company || clientConfig.name || 'Fenix')
+// Si la razón social ya termina en punto ("S.A.S.") no se agrega otro
+const empresaConPunto = computed(() => nombreEmpresa.value.endsWith('.') ? nombreEmpresa.value : `${nombreEmpresa.value}.`)
 const anio = new Date().getFullYear()
 
 const route = useRoute()
