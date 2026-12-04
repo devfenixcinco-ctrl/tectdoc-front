@@ -1,14 +1,16 @@
 <template>
-    <!-- Los dos logos están siempre cargados y uno encima del otro: al cambiar solo se
-         cruza la opacidad, así no hay saltos mientras se carga la imagen nueva -->
     <span class="logo-alterno">
+        <!-- Los dos logos están siempre cargados y uno encima del otro, así no hay saltos
+             mientras se carga la imagen nueva. Al cambiar, el actual se desvanece y se
+             encoge, y después aparece el siguiente con un pequeño zoom -->
+
         <img
             v-for="(src, i) in logos"
             :key="src"
             :src="src"
             :alt="i === actual ? alt : ''"
             :aria-hidden="i !== actual"
-            :class="{ 'logo-visible': i === actual }"
+            :class="{ 'logo-visible': i === actual && visible }"
             decoding="async"
         />
     </span>
@@ -21,20 +23,35 @@ import { ref } from 'vue'
 // vez, con un solo temporizador, y al pasar a otra página siguen por donde iban en
 // lugar de volver al primero
 const actual = ref(0)
+const visible = ref(true)
 let total = 1
 let usuarios = 0
 let temporizador = null
+let entrada = null
+
+// Lo que tarda en desaparecer el logo actual antes de mostrar el siguiente (igual que
+// la transición del CSS)
+const SALIDA_MS = 400
 
 function iniciar(intervalo) {
     if (temporizador || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     temporizador = setInterval(() => {
-        actual.value = (actual.value + 1) % total
+        // primero sale el actual...
+        visible.value = false
+        entrada = setTimeout(() => {
+            // ...y luego entra el siguiente
+            actual.value = (actual.value + 1) % total
+            visible.value = true
+        }, SALIDA_MS)
     }, intervalo)
 }
 
 function detener() {
     clearInterval(temporizador)
+    clearTimeout(entrada)
     temporizador = null
+    // Si se detiene a mitad del cambio, el logo no se queda oculto
+    visible.value = true
 }
 </script>
 
