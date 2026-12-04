@@ -101,7 +101,8 @@ onBeforeUnmount(() => {
     object-position: inherit;
     opacity: 0;
     transform: scale(.95);
-    transition: opacity .4s ease, transform .4s ease;
+    /* filter: para el brillo al pasar el mouse (efectos.css) */
+    transition: opacity .4s ease, transform .4s ease, filter .4s;
 }
 
 .logo-alterno img.logo-visible {
