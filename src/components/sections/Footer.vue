@@ -9,12 +9,7 @@
                 <div class="ft-marca">
                     <!-- El espacio del logo es fijo para que nada se mueva al cambiar de logo -->
                     <RouterLink to="/" class="ft-logo" :aria-label="$t('footer.pages.home')">
-                        <img
-                            :src="LogoAMostrar"
-                            alt="logo"
-                            :class="['logo-base', isEntering ? 'logo-entrando' : 'logo-saliendo']"
-                            loading="lazy"
-                        />
+                        <LogoAlterno :logos="[LogoNextMobi, Logo]" />
                     </RouterLink>
 
                     <p class="ft-descripcion">{{ $t('footer.description') }}</p>
@@ -135,7 +130,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
     mdiArrowUp,
@@ -149,6 +144,7 @@ import {
 
 import Logo from '../../assets/icons/logo.svg'
 import LogoNextMobi from '../../assets/images/next_mobi_3.png?w=400&format=webp&quality=80'
+import LogoAlterno from '../LogoAlterno.vue'
 
 import { hasConsentManager, openConsentSettings } from '../../services/cookieConsent'
 import { clientConfig } from '../../services/config'
@@ -197,25 +193,6 @@ function volverArriba() {
     window.scrollTo({ top: 0, behavior: reducido ? 'auto' : 'smooth' })
 }
 
-// El logo alterna entre el de Fenix y el de Next Mobi
-const LogoAMostrar = ref(LogoNextMobi)
-const isEntering = ref(true)
-let intervalo = null
-
-onMounted(() => {
-    intervalo = setInterval(() => {
-        // primero sale
-        isEntering.value = false
-
-        setTimeout(() => {
-            LogoAMostrar.value = LogoAMostrar.value === LogoNextMobi ? Logo : LogoNextMobi
-            // luego entra
-            isEntering.value = true
-        }, 400)
-    }, 2700)
-})
-
-onBeforeUnmount(() => clearInterval(intervalo))
 </script>
 
 <style scoped>
@@ -265,10 +242,10 @@ onBeforeUnmount(() => clearInterval(intervalo))
     aspect-ratio: 125 / 56;
 }
 
-.ft-logo img {
+.ft-logo > * {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    /* Los logos se alinean a la izquierda, con el texto de la columna */
     object-position: left center;
 }
 
@@ -573,21 +550,5 @@ onBeforeUnmount(() => clearInterval(intervalo))
     .ft-grid {
         grid-template-columns: 1fr;
     }
-}
-</style>
-
-<style>
-.ft .logo-base {
-    transition: opacity .4s ease, transform .4s ease, filter .4s;
-}
-
-.ft .logo-saliendo {
-    opacity: 0;
-    transform: scale(.95);
-}
-
-.ft .logo-entrando {
-    opacity: 1;
-    transform: scale(1);
 }
 </style>

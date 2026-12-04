@@ -17,19 +17,13 @@
                 : '!bg-white/35'"
         >
             <!-- Logo de fenix -->
-            <img 
-                :src="LogoAMostrar" 
-                alt="logo" 
-                :class="[
-                    'logo-base',
-                    isEntering ? 'logo-entrando' : 'logo-saliendo'
-                ]"
+            <LogoAlterno
+                :logos="[LogoNextMobi, Logo]"
                 class="
                 cursor-pointer
                 w-[clamp(70px,6vw,100px)]
                 shrink-0
                 "
-                loading="lazy"
                 @click="router.push('/')"
             />
 
@@ -194,7 +188,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, watch, computed } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()    
 
@@ -204,6 +198,7 @@ const router = useRouter()
 import Logo from '../../assets/icons/logo.svg';
 import LogoNextMobi from '../../assets/images/next_mobi_2.png?w=400&format=webp&quality=80';
 import Hamburger from '../../assets/icons/hamburger.svg';
+import LogoAlterno from '../LogoAlterno.vue';
 
 import Flags from '../Header/Flags.vue';
 import ColombiaFlag from '../../assets/icons/flags/colombia.svg?w=100&format=webp&quality=80';
@@ -221,9 +216,6 @@ import CartButton from '../Header/CartButton.vue';
 
 // Variable reactiva para el menú lateral
 const menu = ref(false)
-
-// Variable reactiva para el logo de Mostrar
-const LogoAMostrar = ref(LogoNextMobi)
 
 // Items para el menu lateral
 const items = [
@@ -290,8 +282,6 @@ const countriesFlagsLanguage = [
     { code: "EN", name: "Ingles", flag: USAFlag }
 ];
 
-const isEntering = ref(true)
-
 // Variable reactiva para el valor de la búsqueda
 const searchQuery = ref('')
 
@@ -312,39 +302,4 @@ watch(country, (newValue, oldValue) => {
     localStorage.setItem('country', newValue)
     window.location.reload()
 })
-
-// Función para obtener las marcas desde la API al montar el componente
-onMounted(() => {
-    setInterval(() => {
-        // primero sale
-        isEntering.value = false
-
-        setTimeout(() => {
-            LogoAMostrar.value =
-                LogoAMostrar.value === LogoNextMobi
-                    ? Logo
-                    : LogoNextMobi
-
-            // luego entra
-            isEntering.value = true
-        }, 400)
-    }, 2700)
-})
-
 </script>
-
-<style>
-.logo-base {
-    transition: opacity 0.4s ease, transform 0.4s ease;
-}
-
-.logo-saliendo {
-    opacity: 0;
-    transform: scale(0.95);
-}
-
-.logo-entrando {
-    opacity: 1;
-    transform: scale(1);
-}
-</style>
