@@ -168,6 +168,8 @@ import { trackEvent } from '../services/analytics'
 import { buscarTarjetasPorReferencias } from '../services/productCards'
 import ProductosRecomendados from './ProductosRecomendados.vue'
 import CATEGORIAS_EN from '../locales/categorias-en.json'
+// Correcciones de nombres que TecDoc entrega con errores (p. ej. "alimentaci¡on")
+import CATEGORIAS_ES from '../locales/categorias-es.json'
 
 const { t, locale } = useI18n()
 
@@ -232,7 +234,9 @@ const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, locale.value)
 // TecDoc solo entrega los nombres en español (la licencia no incluye inglés), así que en
 // inglés se usa la traducción propia por id de grupo y, si falta, el nombre de TecDoc
 const nombreGrupo = (nodo) =>
-    (locale.value === 'en' && CATEGORIAS_EN[nodo.assemblyGroupNodeId]) || nodo.assemblyGroupName
+    (locale.value === 'en' && CATEGORIAS_EN[nodo.assemblyGroupNodeId])
+    || CATEGORIAS_ES[nodo.assemblyGroupNodeId]
+    || nodo.assemblyGroupName
 
 // Categorías principales y, dentro de cada una, sus subcategorías, en el idioma de la página
 const categorias = computed(() => {
