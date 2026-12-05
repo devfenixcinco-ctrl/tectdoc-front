@@ -794,6 +794,17 @@ body:has(.fx-producto-fondo) .v-application {
     padding-block: 4px;
   }
 
+  /* Cada tipo es una píldora completa: con el alto fijo de 40 px los nombres de tres
+     líneas ("Vehículos comerciales pesados") se salían del botón, y en la cuadrícula
+     solo el primero y el último tenían esquinas redondeadas */
+  .fx-panel .v-btn-toggle .v-btn.v-btn {
+    height: auto !important;
+    min-height: 40px;
+    padding-block: 6px;
+    border: 1px solid #FF4338 !important;
+    border-radius: 20px !important;
+  }
+
   .v-btn-toggle.fx-tipos .v-btn .v-btn__content,
   .fx-panel .v-btn-toggle .v-btn .v-btn__content {
     white-space: normal;
