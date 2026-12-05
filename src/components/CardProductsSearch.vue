@@ -1,33 +1,70 @@
 <template>
     <!-- Tarjeta de producto de los listados (estilo marketplace): foto, marca, nombre y referencia -->
-    <router-link
-        :to="{ name: 'product-one', params: { id } }"
-        class="pc fx-product"
-        @mouseenter="alEntrar"
-        @mouseleave="indice = 0"
-        @focus="alEntrar"
-        @blur="indice = 0"
-    >
-        <div class="pc-imagen">
-            <img :src="imagenes[indice]" :alt="titulo" loading="lazy" />
+    <div class="pc fx-product">
+        <router-link :to="{ name: 'product-one', params: { id } }" class="pc-enlace">
+            <div
+                class="pc-imagen"
+                @touchstart.passive="alTocar"
+                @touchend="alSoltar"
+            >
+                <!-- Slide de fotos: solo cambia con las flechas o deslizando el dedo -->
+                <div class="pc-pista" :style="{ transform: `translateX(-${indice * 100}%)` }">
+                    <div
+                        v-for="(src, i) in imagenes"
+                        :key="i"
+                        class="pc-foto"
+                        :aria-hidden="i !== indice"
+                    >
+                        <!-- Se carga la foto visible y la siguiente; las demás al llegar a ellas -->
+                        <img
+                            v-if="i <= vistas + 1"
+                            :src="src"
+                            :alt="i === indice ? titulo : ''"
+                            loading="lazy"
+                        />
+                    </div>
+                </div>
 
-            <!-- Cantidad de fotos disponibles -->
-            <span v-if="imagenes.length > 1" class="pc-fotos" aria-hidden="true">
-                <i class="mdi mdi-image-multiple-outline" /> {{ imagenes.length }}
-            </span>
-        </div>
+                <!-- Foto actual y total -->
+                <span v-if="imagenes.length > 1" class="pc-fotos" aria-hidden="true">
+                    <i class="mdi mdi-image-multiple-outline" /> {{ indice + 1 }}/{{ imagenes.length }}
+                </span>
+            </div>
 
-        <div class="pc-info">
-            <span class="pc-marca">{{ fabri }}</span>
-            <span class="pc-nombre">{{ titulo }}</span>
-            <span v-if="subtitulo" class="pc-grupo">{{ subtitulo }}</span>
-            <span class="pc-ref">{{ $t('single-products.ref') }} {{ id }}</span>
-        </div>
-    </router-link>
+            <div class="pc-info">
+                <span class="pc-marca">{{ fabri }}</span>
+                <span class="pc-nombre">{{ titulo }}</span>
+                <span v-if="subtitulo" class="pc-grupo">{{ subtitulo }}</span>
+                <span class="pc-ref">{{ $t('single-products.ref') }} {{ id }}</span>
+            </div>
+        </router-link>
+
+        <!-- Flechas del slide (fuera del enlace: cambian la foto sin abrir el producto) -->
+        <template v-if="imagenes.length > 1">
+            <button
+                v-show="indice > 0"
+                type="button"
+                class="pc-flecha pc-flecha-izq"
+                :aria-label="$t('single-products.previous-image')"
+                @click="mover(-1)"
+            >
+                <i class="mdi mdi-chevron-left" />
+            </button>
+            <button
+                v-show="indice < imagenes.length - 1"
+                type="button"
+                class="pc-flecha pc-flecha-der"
+                :aria-label="$t('single-products.next-image')"
+                @click="mover(1)"
+            >
+                <i class="mdi mdi-chevron-right" />
+            </button>
+        </template>
+    </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 // Propiedades que se le comparten al componente
 const props = defineProps({
@@ -52,12 +89,42 @@ const props = defineProps({
     }
 })
 
-// Foto que se muestra: al pasar el cursor se ve la segunda, si existe
+// Foto que se muestra en el slide y la más lejana a la que se ha llegado (para cargar solo esas)
 const indice = ref(0)
+const vistas = ref(0)
 const imagenes = computed(() => (props.images && props.images.length > 0 ? props.images : ['']))
 
-function alEntrar() {
-    if (imagenes.value.length > 1) indice.value = 1
+// Si la tarjeta pasa a mostrar otro producto, vuelve a la primera foto
+watch(imagenes, () => {
+    indice.value = 0
+    vistas.value = 0
+})
+
+function mover(paso) {
+    const nuevo = Math.min(Math.max(indice.value + paso, 0), imagenes.value.length - 1)
+    indice.value = nuevo
+    vistas.value = Math.max(vistas.value, nuevo)
+}
+
+// En pantallas táctiles el slide se mueve deslizando el dedo de lado. Un deslizamiento
+// no abre el producto (se cancela el clic); un toque sí. Deslizar hacia arriba o abajo
+// sigue desplazando la página
+let inicio = null
+
+function alTocar(evento) {
+    inicio = { x: evento.touches[0].clientX, y: evento.touches[0].clientY }
+}
+
+function alSoltar(evento) {
+    if (!inicio || imagenes.value.length < 2) return
+    const dx = evento.changedTouches[0].clientX - inicio.x
+    const dy = evento.changedTouches[0].clientY - inicio.y
+    inicio = null
+
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        evento.preventDefault()
+        mover(dx < 0 ? 1 : -1)
+    }
 }
 
 // El nombre del artículo; si no viene, el grupo al que pertenece
@@ -79,21 +146,90 @@ const subtitulo = computed(() => (props.name && props.group ? props.group : ''))
     cursor: pointer;
 }
 
+.pc-enlace {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    color: inherit;
+    text-decoration: none;
+}
+
 .pc-imagen {
+    --alto-foto: clamp(150px, 15vw, 230px);
     position: relative;
-    height: clamp(150px, 15vw, 230px);
+    height: var(--alto-foto);
+    overflow: hidden;
+    border-bottom: 1px solid #F0F0F0;
+}
+
+.pc-pista {
+    display: flex;
+    height: 100%;
+    transition: transform .35s ease;
+}
+
+.pc-foto {
+    flex: 0 0 100%;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 14px;
     box-sizing: border-box;
-    border-bottom: 1px solid #F0F0F0;
 }
 
-.pc-imagen img {
+.pc-foto img {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+}
+
+/* Flechas: círculo blanco a los lados de la foto, visibles al pasar el mouse */
+.pc-flecha {
+    position: absolute;
+    top: calc(clamp(150px, 15vw, 230px) / 2);
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: #3483FA;
+    font-size: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .2s ease, box-shadow .2s ease;
+}
+
+.pc-flecha-izq { left: 6px; }
+.pc-flecha-der { right: 6px; }
+
+.pc:hover .pc-flecha,
+.pc-flecha:focus-visible {
+    opacity: 1;
+}
+
+.pc-flecha:hover {
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .3);
+}
+
+/* En pantallas táctiles no hay mouse: las flechas se ven siempre */
+@media (hover: none) {
+    .pc-flecha {
+        opacity: .9;
+        width: 30px;
+        height: 30px;
+        font-size: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pc-pista { transition: none; }
 }
 
 .pc-fotos {

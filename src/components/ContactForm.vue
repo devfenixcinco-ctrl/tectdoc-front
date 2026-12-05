@@ -47,6 +47,19 @@
             variant="outlined"
             density="comfortable"
         />
+        <!-- Petición del cliente: llega como mensaje del ticket en el Helpdesk. En la solicitud
+             del carrito es opcional, porque los repuestos ya dicen qué necesita -->
+        <v-textarea
+            v-model="fields.message"
+            :label="items?.length ? $t('contact.message_optional') : $t('contact.message')"
+            :placeholder="$t('contact.message_placeholder')"
+            :rules="items?.length ? [max(2000)] : [required, max(2000)]"
+            :counter="2000"
+            rows="4"
+            auto-grow
+            variant="outlined"
+            density="comfortable"
+        />
 
         <!-- Trampa para robots: oculta para las personas, el backend rechaza el envío si viene llena -->
         <input
@@ -113,6 +126,7 @@ const fields = reactive({
     segment: props.segment,
     email: '',
     phone: '',
+    message: '',
     website: '',
     accepted: false
 })
