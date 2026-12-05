@@ -150,6 +150,8 @@
             "show-all": "Show all",
             "all-categories": "See all categories ({n})",
             "fewer-categories": "See fewer categories",
+            "search-categories": "Search category or part",
+            "no-categories": "No categories match “{q}”",
             "featured-kicker": "Fenix selection",
             "featured-title": "Featured products",
             "see-all": "See the full catalog",

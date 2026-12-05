@@ -150,6 +150,8 @@
             "show-all": "Mostrar todo",
             "all-categories": "Ver todas las categorías ({n})",
             "fewer-categories": "Ver menos categorías",
+            "search-categories": "Buscar categoría o repuesto",
+            "no-categories": "No encontramos categorías con «{q}»",
             "featured-kicker": "Selección Fenix",
             "featured-title": "Productos destacados",
             "see-all": "Ver todo el catálogo",
