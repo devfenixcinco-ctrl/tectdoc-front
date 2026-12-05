@@ -88,6 +88,34 @@ ErrorDocument 404 /index.html
   }
 }
 
+// Fondo de la franja superior (banda.webp) del catálogo, la ficha y los listados: es el
+// elemento LCP de esas páginas, pero va en el CSS y el navegador no lo pide hasta que el
+// JavaScript arma la página. Un script mínimo en <head> lo precarga en cuanto llega el
+// HTML, en todas las rutas menos el inicio, que no lo usa (PERF-01)
+function precargaFondo(base) {
+  return {
+    name: 'precarga-fondo',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const fondo = Object.values(ctx.bundle || {})
+          .find(archivo => archivo.type === 'asset' && /(^|\/)banda-[\w-]+\.webp$/.test(archivo.fileName))
+        if (!fondo) return html
+
+        // Las rutas de la app empiezan en "/" aunque los archivos se sirvan desde /app/.
+        // Va al principio del <head>: un script en línea después de la hoja de estilos
+        // esperaría a que el CSS termine de bajar antes de ejecutarse
+        return [{
+          tag: 'script',
+          children: `if(location.pathname.replace(/\\/+$/,'')!==''){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=${JSON.stringify(base + fondo.fileName)};l.fetchPriority='high';document.head.appendChild(l)}`,
+          injectTo: 'head-prepend'
+        }]
+      }
+    }
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd())
   const base = env.VITE_BASE || '/'
@@ -117,7 +145,8 @@ export default defineConfig(({ mode }) => {
 
       mdiIcons(),
       robots(allowIndexing),
-      apacheConfig(base, allowIndexing)
+      apacheConfig(base, allowIndexing),
+      precargaFondo(base)
     ],
     assetsInclude: ['**/*.svg'],
     build: {
