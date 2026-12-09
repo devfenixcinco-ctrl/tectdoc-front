@@ -79,6 +79,9 @@
             </div>
         </section>
 
+        <!-- Punto donde empiezan los productos: al acercarse a él se piden (no ocupa espacio) -->
+        <div ref="inicioProductos" aria-hidden="true"></div>
+
         <!-- Productos destacados -->
         <section
             v-if="iniciado && (cargandoDestacados || destacados.length > 0)"
@@ -327,8 +330,12 @@ function alAjustar() {
 }
 
 const raiz = ref(null)
+const inicioProductos = ref(null)
 
-// Los productos se piden cuando la portada se acerca a esta zona, no al cargar la página
+// Los productos se piden cuando la portada se acerca a esta zona, no al cargar la página.
+// Se mide desde donde empiezan (después de las categorías) y no desde el principio del
+// bloque: en el celular el bloque ya queda cerca al cargar y se hacían más de 20
+// peticiones mientras se pintaba la primera pantalla (PERF-01)
 const iniciado = ref(false)
 const cargandoDestacados = ref(false)
 const cargandoMarca = ref(false)
@@ -393,7 +400,7 @@ onMounted(() => {
     cargarCategorias()
     window.addEventListener('resize', alAjustar)
 
-    if (!('IntersectionObserver' in window) || !raiz.value) {
+    if (!('IntersectionObserver' in window) || !inicioProductos.value) {
         cargarProductos()
         return
     }
@@ -404,7 +411,7 @@ onMounted(() => {
             cargarProductos()
         }
     }, { rootMargin: '600px 0px' })
-    observador.observe(raiz.value)
+    observador.observe(inicioProductos.value)
 })
 
 onBeforeUnmount(() => {
