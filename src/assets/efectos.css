@@ -132,10 +132,17 @@
   .fx-orb { display: none; }
 }
 
-/* Título del hero: entra desde abajo y se lee mejor sobre la foto */
+/* Título del hero: entra desde abajo y se lee mejor sobre la foto. Sube ya visible (sin
+   desvanecerse): es el elemento más grande de la primera pantalla y el navegador no lo
+   cuenta como pintado (LCP) mientras su opacidad es 0 (PERF-01) */
+@keyframes fx-hero-rise {
+  from { transform: translateY(28px); }
+  to { transform: none; }
+}
+
 .fx-hero-title {
   text-shadow: 0 4px 30px rgba(0, 0, 0, .55);
-  animation: fx-rise .9s .15s cubic-bezier(.2, .7, .2, 1) backwards;
+  animation: fx-hero-rise .9s .15s cubic-bezier(.2, .7, .2, 1) backwards;
 }
 
 /* Panel de filtros de vidrio con un destello que lo cruza cada tanto */
