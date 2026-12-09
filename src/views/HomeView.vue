@@ -329,6 +329,9 @@
     />
   </div>
 
+  <!-- Contenido de debajo del hero: se muestra cuando llegan sus archivos (ver restoListo) -->
+  <template v-if="restoListo">
+
   <!-- Slider de logos -->
   <SliderHome />
 
@@ -660,6 +663,8 @@
   <!-- Footer -->
   <Footer />
 
+  </template>
+
 </template>
 
 <script setup>
@@ -688,11 +693,12 @@ import WhyFenix from '../assets/icons/why-fenix.svg?component'
 // Las secciones debajo del buscador van en su propio archivo: el JavaScript inicial pesa
 // menos y el título del hero se pinta antes en el celular. Se descargan en cuanto monta
 // el inicio, así que ya están listas cuando el usuario baja (PERF-01)
-const cargarDespues = (cargar) => defineAsyncComponent(() => cargar().then((modulo) => {
-  // La sección ya está en la página en el siguiente turno: la navegación lateral la sigue
-  setTimeout(observarSecciones)
-  return modulo
-}))
+const cargas = []
+const cargarDespues = (cargar) => {
+  const carga = cargar()
+  cargas.push(carga)
+  return defineAsyncComponent(() => carga)
+}
 
 const SliderHome = cargarDespues(() => import('../components/SliderHome.vue'))
 const HomeProductos = cargarDespues(() => import('../components/HomeProductos.vue'))
@@ -705,6 +711,16 @@ import TacometroIngles from '../assets/images/tacometro_ingles.svg'
 const ButtonGeneral = cargarDespues(() => import('../components/ButtonGeneral.vue'))
 
 const Footer = cargarDespues(() => import('../components/sections/Footer.vue'))
+
+// Todo lo de debajo del hero se muestra de una vez, cuando ya llegaron sus archivos: si
+// cada sección apareciera al llegar empujaría hacia abajo a las demás y la página saltaría
+// en el celular (CLS)
+const restoListo = ref(false)
+Promise.all(cargas).then(() => {
+  restoListo.value = true
+  // Las secciones ya están en la página en el siguiente turno: la navegación lateral las sigue
+  setTimeout(observarSecciones)
+})
 
 import bgImage from '../assets/images/background.png?w=1920&format=webp&quality=70'
 import bgImage2 from '../assets/images/background-2.svg?w=1600&format=webp&quality=60'
