@@ -196,7 +196,8 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 
 import Logo from '../../assets/icons/logo.svg';
-import LogoNextMobi from '../../assets/images/next_mobi_2.png?w=400&format=webp&quality=80';
+// Se muestra a 100 px como máximo: 300 px de ancho alcanzan para pantallas de densidad 3x
+import LogoNextMobi from '../../assets/images/next_mobi_2.png?w=300&format=webp&quality=80';
 import Hamburger from '../../assets/icons/hamburger.svg';
 import LogoAlterno from '../LogoAlterno.vue';
 
