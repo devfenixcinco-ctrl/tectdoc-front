@@ -4,6 +4,8 @@ import vuetify from 'vite-plugin-vuetify'
 import svgLoader from 'vite-svg-loader'
 import { imagetools } from 'vite-imagetools'
 import mdiIcons from './vite-plugins/mdi-icons.js'
+import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
+import { fileURLToPath } from 'node:url'
 
 // Fuera de producción (VITE_ALLOW_INDEXING distinto de "true") el sitio no se
 // puede indexar: añade meta robots noindex y genera un robots.txt que bloquea todo
@@ -155,6 +157,18 @@ export default defineConfig(({ mode }) => {
     plugins: [
       vue(),
       vuetify({ autoImport: true }),
+
+      // Los textos de src/locales se compilan al construir el sitio: así se usa la versión
+      // de vue-i18n sin compilador de mensajes (dropMessageCompiler), que pesaba unos 33 KB
+      // en el JavaScript inicial (PERF-01). Solo se usa la API de composición (legacy:
+      // false en main.js). Algunos textos llevan <strong> y se muestran con v-html, como
+      // hasta ahora
+      VueI18nPlugin({
+        include: [fileURLToPath(new URL('./src/locales/**', import.meta.url))],
+        compositionOnly: true,
+        strictMessage: false,
+        dropMessageCompiler: true
+      }),
 
       // Antes que svgLoader: así los SVG importados con ?w=...&format=webp se
       // convierten a WebP del tamaño indicado. Los SVG sin esos parámetros (o con
