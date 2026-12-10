@@ -329,6 +329,9 @@
     />
   </div>
 
+  <!-- Contenido de debajo del hero: se muestra cuando llegan sus archivos (ver restoListo) -->
+  <template v-if="restoListo">
+
   <!-- Slider de logos -->
   <SliderHome />
 
@@ -660,10 +663,12 @@
   <!-- Footer -->
   <Footer />
 
+  </template>
+
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount, watch, defineAsyncComponent } from 'vue'
 import { tecdoc } from '../services/tecdoc'
 import { trackEvent } from '../services/analytics'
 import { clientConfig } from '../services/config'
@@ -685,17 +690,37 @@ import BuscarAutoparte from '../assets/icons/search-autopart.svg?component'
 import Oportunidades from '../assets/icons/oportunidades.svg?component'
 import WhyFenix from '../assets/icons/why-fenix.svg?component'
 
-import SliderHome from '../components/SliderHome.vue'
-import HomeProductos from '../components/HomeProductos.vue'
+// Las secciones debajo del buscador van en su propio archivo: el JavaScript inicial pesa
+// menos y el título del hero se pinta antes en el celular. Se descargan en cuanto monta
+// el inicio, así que ya están listas cuando el usuario baja (PERF-01)
+const cargas = []
+const cargarDespues = (cargar) => {
+  const carga = cargar()
+  cargas.push(carga)
+  return defineAsyncComponent(() => carga)
+}
 
-import Card from '../components/CardHome.vue'
+const SliderHome = cargarDespues(() => import('../components/SliderHome.vue'))
+const HomeProductos = cargarDespues(() => import('../components/HomeProductos.vue'))
+
+const Card = cargarDespues(() => import('../components/CardHome.vue'))
 
 import TacometroEspañol from '../assets/images/tacometro_espanol.svg'
 import TacometroIngles from '../assets/images/tacometro_ingles.svg'
 
-import ButtonGeneral from '../components/ButtonGeneral.vue'
+const ButtonGeneral = cargarDespues(() => import('../components/ButtonGeneral.vue'))
 
-import Footer from '../components/sections/Footer.vue'
+const Footer = cargarDespues(() => import('../components/sections/Footer.vue'))
+
+// Todo lo de debajo del hero se muestra de una vez, cuando ya llegaron sus archivos: si
+// cada sección apareciera al llegar empujaría hacia abajo a las demás y la página saltaría
+// en el celular (CLS)
+const restoListo = ref(false)
+Promise.all(cargas).then(() => {
+  restoListo.value = true
+  // Las secciones ya están en la página en el siguiente turno: la navegación lateral las sigue
+  setTimeout(observarSecciones)
+})
 
 import bgImage from '../assets/images/background.png?w=1920&format=webp&quality=70'
 import bgImage2 from '../assets/images/background-2.svg?w=1600&format=webp&quality=60'
@@ -1057,6 +1082,12 @@ function navigate() {
 // Observer de intersección
 let observer = null
 
+// Sigue las secciones que ya están en la página (las que se cargan aparte llegan después)
+function observarSecciones() {
+  if (!observer) return
+  document.querySelectorAll('section').forEach(section => observer.observe(section))
+}
+
 // Función para obtener las marcas y modelos al montar el componente
 onMounted(async () => {
   // Las tres consultas son independientes: se piden a la vez y no una tras otra
@@ -1070,7 +1101,6 @@ onMounted(async () => {
     disabled.value = false
     await getModels();
   }
-  const sections = document.querySelectorAll('section')
   observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -1081,7 +1111,7 @@ onMounted(async () => {
     threshold: 0.5
   })
 
-  sections.forEach(section => observer.observe(section))
+  observarSecciones()
 })
 
 // Función para eliminar el observer al desmontar el componente

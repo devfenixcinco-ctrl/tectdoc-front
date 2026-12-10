@@ -14,7 +14,7 @@
     <!-- Header -->
     <Header />
 
-    <main class="ficha">
+    <main class="ficha" :class="{ 'ficha-cargando': isLoading }">
         <!-- Ruta de navegación -->
         <nav class="ficha-migas" :aria-label="$t('single-products.ruta')">
             <router-link to="/catalogo">{{ $t('single-products.catalogo') }}</router-link>
@@ -183,26 +183,30 @@
             </div>
         </section>
 
-        <!-- Productos similares (mismo tipo de repuesto) -->
-        <ProductosRecomendados
-            :titulo="$t('single-products.similares')"
-            :productos="similares"
-            :cargando="cargandoRecomendados"
-        />
+        <!-- Los carruseles aparecen cuando ya está la ficha: si se mostraran mientras carga,
+             quedarían arriba y la ficha los empujaría hacia abajo al llegar (CLS, PERF-01) -->
+        <template v-if="!isLoading">
+            <!-- Productos similares (mismo tipo de repuesto) -->
+            <ProductosRecomendados
+                :titulo="$t('single-products.similares')"
+                :productos="similares"
+                :cargando="cargandoRecomendados"
+            />
 
-        <!-- Más productos de la misma marca -->
-        <ProductosRecomendados
-            :titulo="$t('single-products.mas-de', { marca: producto?.fabriName || '' })"
-            :productos="mismaMarca"
-            :cargando="cargandoRecomendados"
-        />
+            <!-- Más productos de la misma marca -->
+            <ProductosRecomendados
+                :titulo="$t('single-products.mas-de', { marca: producto?.fabriName || '' })"
+                :productos="mismaMarca"
+                :cargando="cargandoRecomendados"
+            />
 
-        <!-- Otros repuestos relacionados -->
-        <ProductosRecomendados
-            :titulo="$t('single-products.relacionados')"
-            :productos="relacionados"
-            :cargando="cargandoRecomendados"
-        />
+            <!-- Otros repuestos relacionados -->
+            <ProductosRecomendados
+                :titulo="$t('single-products.relacionados')"
+                :productos="relacionados"
+                :cargando="cargandoRecomendados"
+            />
+        </template>
     </main>
 
     <!-- Footer -->
@@ -493,6 +497,12 @@ onMounted(async () => {
     color: #1A1A1A;
 }
 
+/* Mientras carga, la ficha ocupa al menos una pantalla: así el pie de página no queda a la
+   vista y no salta hacia abajo cuando llega el producto (CLS, PERF-01) */
+.ficha-cargando {
+    min-height: 100vh;
+}
+
 /* Ruta de navegación sobre la banda oscura */
 .ficha-migas {
     display: flex;
@@ -543,9 +553,11 @@ onMounted(async () => {
     gap: 16px;
 }
 
+/* Recuadro mientras carga: mismo alto que la foto principal, para que la ficha no salte
+   al llegar la imagen (CLS, PERF-01) */
 .ficha-galeria-vacia {
     flex: 1;
-    min-height: 420px;
+    min-height: 460px;
     border-radius: 8px;
     background: #F2F2F2;
 }
@@ -924,12 +936,21 @@ onMounted(async () => {
         justify-content: center;
     }
 
+    /* Alto fijo de la foto en celular: así el recuadro de carga mide lo mismo y la
+       información no salta al llegar la imagen (CLS, PERF-01) */
     .ficha-imagen-principal {
+        flex: none;
         height: 300px;
     }
 
+    .ficha-imagen-principal img {
+        max-height: 100%;
+    }
+
+    /* Foto (300 px) + separación (16 px) + fila de miniaturas (64 px) */
     .ficha-galeria-vacia {
-        min-height: 280px;
+        flex: none;
+        min-height: 380px;
     }
 
     .ficha-miniaturas {

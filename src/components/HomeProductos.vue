@@ -13,6 +13,19 @@
                     <h2 class="hp-titulo">{{ $t('home.featured.categories-title') }}</h2>
                 </div>
 
+                <!-- Buscador de categorías, solo en el celular: con 34 categorías la lista
+                     completa es muy larga -->
+                <div v-if="esCelular && !cargandoCategorias && categorias.length" class="hp-cat-buscador">
+                    <i class="mdi mdi-magnify" aria-hidden="true" />
+                    <input
+                        v-model="busquedaCategoria"
+                        type="search"
+                        :placeholder="$t('home.featured.search-categories')"
+                        :aria-label="$t('home.featured.search-categories')"
+                        enterkeyhint="search"
+                    />
+                </div>
+
                 <!-- Marcadores mientras llegan las categorías -->
                 <div v-if="cargandoCategorias" class="hp-cuadricula-cat" aria-hidden="true">
                     <div v-for="n in limiteCategorias" :key="n" class="hp-cat hp-cat-esqueleto" />
@@ -53,7 +66,11 @@
                     </li>
                 </ul>
 
-                <div v-if="!cargandoCategorias && categorias.length > limiteCategorias" class="hp-cat-mas">
+                <p v-if="categoriasFiltradas && !categoriasFiltradas.length" class="hp-cat-vacio">
+                    {{ $t('home.featured.no-categories', { q: busquedaCategoria.trim() }) }}
+                </p>
+
+                <div v-if="!cargandoCategorias && !categoriasFiltradas && categorias.length > limiteCategorias" class="hp-cat-mas">
                     <button type="button" class="hp-ver-todo" @click="todasCategorias = !todasCategorias">
                         {{ todasCategorias ? $t('home.featured.fewer-categories') : $t('home.featured.all-categories', { n: categorias.length }) }}
                         <i :class="todasCategorias ? 'mdi mdi-chevron-up' : 'mdi mdi-chevron-down'" aria-hidden="true" />
@@ -61,6 +78,9 @@
                 </div>
             </div>
         </section>
+
+        <!-- Punto donde empiezan los productos: al acercarse a él se piden (no ocupa espacio) -->
+        <div ref="inicioProductos" aria-hidden="true"></div>
 
         <!-- Productos destacados -->
         <section
@@ -224,10 +244,30 @@ const todasCategorias = ref(false)
 
 // Al inicio se ven dos filas en escritorio y unas pocas en el celular
 const anchoVentana = ref(typeof window !== 'undefined' ? window.innerWidth : 1280)
-const limiteCategorias = computed(() => (anchoVentana.value < 768 ? 4 : 12))
+const esCelular = computed(() => anchoVentana.value < 768)
+const limiteCategorias = computed(() => (esCelular.value ? 4 : 12))
 const categoriasVisibles = computed(() =>
-    todasCategorias.value ? categorias.value : categorias.value.slice(0, limiteCategorias.value)
+    categoriasFiltradas.value
+    ?? (todasCategorias.value ? categorias.value : categorias.value.slice(0, limiteCategorias.value))
 )
+
+// Búsqueda de categorías en el celular: sin importar mayúsculas ni tildes. Si coincide el
+// nombre de la categoría se ve completa; si coincide una subcategoría, la tarjeta muestra
+// solo las subcategorías que coinciden. Sin texto (o en escritorio) devuelve null
+const busquedaCategoria = ref('')
+const normalizar = (texto) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
+const categoriasFiltradas = computed(() => {
+    const texto = normalizar(busquedaCategoria.value)
+    if (!esCelular.value || !texto) return null
+
+    return categorias.value
+        .map(categoria => {
+            if (normalizar(categoria.nombre).includes(texto)) return categoria
+            const subcategorias = categoria.subcategorias.filter(sub => normalizar(sub.nombre).includes(texto))
+            return subcategorias.length ? { ...categoria, subcategorias } : null
+        })
+        .filter(Boolean)
+})
 
 const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, locale.value)
 
@@ -290,8 +330,12 @@ function alAjustar() {
 }
 
 const raiz = ref(null)
+const inicioProductos = ref(null)
 
-// Los productos se piden cuando la portada se acerca a esta zona, no al cargar la página
+// Los productos se piden cuando la portada se acerca a esta zona, no al cargar la página.
+// Se mide desde donde empiezan (después de las categorías) y no desde el principio del
+// bloque: en el celular el bloque ya queda cerca al cargar y se hacían más de 20
+// peticiones mientras se pintaba la primera pantalla (PERF-01)
 const iniciado = ref(false)
 const cargandoDestacados = ref(false)
 const cargandoMarca = ref(false)
@@ -356,7 +400,7 @@ onMounted(() => {
     cargarCategorias()
     window.addEventListener('resize', alAjustar)
 
-    if (!('IntersectionObserver' in window) || !raiz.value) {
+    if (!('IntersectionObserver' in window) || !inicioProductos.value) {
         cargarProductos()
         return
     }
@@ -367,7 +411,7 @@ onMounted(() => {
             cargarProductos()
         }
     }, { rootMargin: '600px 0px' })
-    observador.observe(raiz.value)
+    observador.observe(inicioProductos.value)
 })
 
 onBeforeUnmount(() => {
@@ -563,6 +607,51 @@ onBeforeUnmount(() => {
     height: 210px;
     background: #F6F6F6;
     border-color: #F0F0F0;
+}
+
+.hp-cat-buscador {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.hp-cat-buscador .mdi {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: #8A8A8A;
+    pointer-events: none;
+}
+
+.hp-cat-buscador input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px 0 44px;
+    border: 1px solid #EAEAEA;
+    border-radius: 12px;
+    background: #FFFFFF;
+    font-family: inherit;
+    font-size: 15px;
+    color: #1A1A1A;
+    outline: none;
+    transition: border-color .25s, box-shadow .25s;
+}
+
+.hp-cat-buscador input::placeholder {
+    color: #8A8A8A;
+}
+
+.hp-cat-buscador input:focus {
+    border-color: #0080BB;
+    box-shadow: 0 0 0 3px rgba(0, 128, 187, .15);
+}
+
+.hp-cat-vacio {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: #555555;
+    text-align: center;
 }
 
 .hp-cat-mas {

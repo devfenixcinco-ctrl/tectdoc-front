@@ -132,10 +132,17 @@
   .fx-orb { display: none; }
 }
 
-/* Título del hero: entra desde abajo y se lee mejor sobre la foto */
+/* Título del hero: entra desde abajo y se lee mejor sobre la foto. Sube ya visible (sin
+   desvanecerse): es el elemento más grande de la primera pantalla y el navegador no lo
+   cuenta como pintado (LCP) mientras su opacidad es 0 (PERF-01) */
+@keyframes fx-hero-rise {
+  from { transform: translateY(28px); }
+  to { transform: none; }
+}
+
 .fx-hero-title {
   text-shadow: 0 4px 30px rgba(0, 0, 0, .55);
-  animation: fx-rise .9s .15s cubic-bezier(.2, .7, .2, 1) backwards;
+  animation: fx-hero-rise .9s .15s cubic-bezier(.2, .7, .2, 1) backwards;
 }
 
 /* Panel de filtros de vidrio con un destello que lo cruza cada tanto */
@@ -792,6 +799,17 @@ body:has(.fx-producto-fondo) .v-application {
     height: auto;
     min-height: 34px;
     padding-block: 4px;
+  }
+
+  /* Cada tipo es una píldora completa: con el alto fijo de 40 px los nombres de tres
+     líneas ("Vehículos comerciales pesados") se salían del botón, y en la cuadrícula
+     solo el primero y el último tenían esquinas redondeadas */
+  .fx-panel .v-btn-toggle .v-btn.v-btn {
+    height: auto !important;
+    min-height: 40px;
+    padding-block: 6px;
+    border: 1px solid #FF4338 !important;
+    border-radius: 20px !important;
   }
 
   .v-btn-toggle.fx-tipos .v-btn .v-btn__content,
