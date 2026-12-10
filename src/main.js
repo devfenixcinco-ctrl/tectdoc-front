@@ -10,6 +10,7 @@ import { loadConsentManager, setupConsentMode } from './services/cookieConsent'
 import { captureAttribution } from './services/attribution'
 import { setupMeasurement } from './services/analytics'
 import { setupPageTracking } from './services/pageTracking'
+import { pausarAnimacionesFueraDePantalla } from './services/pausarAnimaciones'
 
 import es from './locales/es.json'
 import en from './locales/en.json'
@@ -42,3 +43,6 @@ createApp(App)
 
 // Quita la pantalla de carga de index.html
 document.getElementById('app-loader')?.remove()
+
+// Las animaciones sin fin se pausan mientras no se ven
+pausarAnimacionesFueraDePantalla()

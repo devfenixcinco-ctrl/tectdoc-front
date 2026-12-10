@@ -49,6 +49,15 @@
   animation: fx-rise .85s cubic-bezier(.2, .7, .2, 1) var(--fx-d, 0s) backwards;
 }
 
+/* ---------- Pausa fuera de pantalla (services/pausarAnimaciones.js) ----------
+   Las animaciones sin fin se detienen mientras su elemento no se ve y siguen donde iban
+   al volver: así no gastan procesador en el celular (PERF-01) */
+.fx-pausa,
+.fx-pausa::before,
+.fx-pausa::after {
+  animation-play-state: paused !important;
+}
+
 /* ---------- Respeta "reducir movimiento" del sistema ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
