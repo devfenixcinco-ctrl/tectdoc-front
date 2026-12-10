@@ -303,5 +303,9 @@
         "siguiente": "Siguiente",
         "pausar": "Pausar desplazamiento automático",
         "reanudar": "Reanudar desplazamiento automático"
+    },
+    "a11y": {
+        "main-menu": "Menú principal",
+        "close-menu": "Cerrar menú"
     }
 }

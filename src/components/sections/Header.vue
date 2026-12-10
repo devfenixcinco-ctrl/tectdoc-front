@@ -169,10 +169,12 @@
     >
         <template v-slot:default>
             <div class="!flex !justify-end !pr-[5px] !pt-[8px]">
-                <v-btn icon="mdi-close" variant="text" @click="menu = false"></v-btn>
+                <v-btn icon="mdi-close" variant="text" :aria-label="t('a11y.close-menu')" @click="menu = false"></v-btn>
             </div>
 
-            <v-list>
+            <!-- Vuetify marca la lista como "listbox" (lista de opciones para elegir); son
+                 enlaces de navegación, así que se anuncia como navegación con su nombre -->
+            <v-list role="navigation" :aria-label="t('a11y.main-menu')">
             <v-list-item
                 v-for="(item, i) in items"
                 :key="i"

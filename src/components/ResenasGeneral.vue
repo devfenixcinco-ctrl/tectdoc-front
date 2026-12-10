@@ -17,12 +17,14 @@
             class="!flex !flex-col !h-[80px] !transition-all !relative"
         >
             <!-- Nombre de la persona que hace la reseña -->
-            <h1
+            <!-- Nombre y fecha son textos de la tarjeta, no títulos de la página: con h1 y h3
+                 rompían el orden de los encabezados (accesibilidad). Se ven igual -->
+            <p
                 class="!font-poppins !text-[#FFFFFF] !font-bold !text-[16px]
                 max-[1024px]:!text-[14px]"
             >
                 {{ resena.nombre }}
-            </h1>
+            </p>
 
             <!-- Contenedor de las estrellas -->
             <div
@@ -36,12 +38,12 @@
             </div>
 
             <!-- Fecha y ubicación de la reseña -->
-            <h3
+            <p
                 class="!font-poppins !text-[#C5C5C5] !font-normal !text-[8px] !mt-[6px] !ml-[-40px]
                 max-[1024px]:!mt-[7px]"
             >
                 {{ day }}-{{ month }}-{{ year }} {{ city }}, {{ state }}, Colombia
-            </h3>
+            </p>
         </div>
     </div>
 </template>

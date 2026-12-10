@@ -303,5 +303,9 @@
         "siguiente": "Next",
         "pausar": "Pause automatic scrolling",
         "reanudar": "Resume automatic scrolling"
+    },
+    "a11y": {
+        "main-menu": "Main menu",
+        "close-menu": "Close menu"
     }
 }
