@@ -671,7 +671,7 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch, defineAsyncComponent } from 'vue'
 import { tecdoc } from '../services/tecdoc'
 import { trackEvent } from '../services/analytics'
-import { clientConfig } from '../services/config'
+import { clientConfig, paisActual } from '../services/config'
 import { useReveal } from '../composables/useReveal'
 
 import { useRouter, useRoute } from 'vue-router'
@@ -832,7 +832,7 @@ async function getManufacturers() {
     try {
         let response = await tecdoc({
             "getManufacturers2": { 
-                "country": localStorage.getItem('country'),
+                "country": paisActual(),
                 "linkingTargetType": typeVehicle.value,
             }
         });
@@ -861,7 +861,7 @@ async function getModels(id = null) {
   try {
     let response = await tecdoc({
       "getLinkageTargets": {
-        "linkageTargetCountry": localStorage.getItem('country'),
+        "linkageTargetCountry": paisActual(),
         "linkageTargetType": localStorage.getItem('typeVehicle'),
         "mfrIds": id,
         "perPage": 0,
@@ -910,7 +910,7 @@ async function getVehicleSpecific(idModel = null, idBrand = null) {
   try {
     let response = await tecdoc({
       "getLinkageTargets": {
-          "linkageTargetCountry": localStorage.getItem('country'),
+          "linkageTargetCountry": paisActual(),
           "linkageTargetType": typeVehicle.value,
           "perPage": 100,
           "page": 1,
@@ -987,7 +987,7 @@ async function getFabricantes() {
     try {
         let response = await tecdoc({
             "getBrands": {
-                "articleCountry": localStorage.getItem('country'),
+                "articleCountry": paisActual(),
             }
         });
         fabricantes.value = response.data.data.array
@@ -1007,7 +1007,7 @@ async function getGroups() {
     try {
         let response = await tecdoc({
             "getArticles": {
-                "articleCountry": localStorage.getItem('country'),
+                "articleCountry": paisActual(),
                 "includeGenericArticleFacets": true,
             }
         });

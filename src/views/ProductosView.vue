@@ -113,6 +113,7 @@
 </template>
 
 <script setup>
+import { paisActual } from '../services/config'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { tecdoc } from '../services/tecdoc'
 
@@ -177,7 +178,7 @@ async function getModels(idBrand) {
     try {
         let response = await tecdoc({
             "getLinkageTargets": {
-                "linkageTargetCountry": localStorage.getItem('country'),
+                "linkageTargetCountry": paisActual(),
                 "linkageTargetType": "P",
                 "mfrIds": idBrand,
                 "perPage": 0,
@@ -219,7 +220,7 @@ async function getArticles() {
         if (type.value == "Número de articulo") {
             response = await tecdoc({
                 "getArticles": { 
-                    "articleCountry": localStorage.getItem('country'), 
+                    "articleCountry": paisActual(), 
                     "searchMatchType": "prefix_or_suffix",
                     "searchQuery": search.value,
                     "searchType": 0,
@@ -236,7 +237,7 @@ async function getArticles() {
         } else {
             response = await tecdoc({
                 "getArticles": { 
-                    "articleCountry": localStorage.getItem('country'), 
+                    "articleCountry": paisActual(), 
                     "searchQuery": search.value,
                     "searchType": 99,
                     "perPage": 1000, 
@@ -287,7 +288,7 @@ async function getFabricantes() {
     try {
         let response = await tecdoc({
             "getBrands": {
-                "articleCountry": localStorage.getItem('country'),
+                "articleCountry": paisActual(),
             }
         });
 
@@ -302,7 +303,7 @@ async function getSpecificModels(idBrand, idModel) {
     try {
         let response = await tecdoc({
             "getLinkageTargets": {
-                "linkageTargetCountry": localStorage.getItem('country'),
+                "linkageTargetCountry": paisActual(),
                 "linkageTargetType": "P",
                 "mfrIds": idBrand,
                 "vehicleModelSeriesIds": idModel,

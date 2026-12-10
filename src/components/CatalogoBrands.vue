@@ -67,6 +67,7 @@
 </template>
 
 <script setup>
+import { paisActual } from '../services/config'
 import { api, tecdoc } from '../services/tecdoc'
 import { onMounted, computed, ref, watch, reactive } from 'vue';
 import PageLoader from '../components/PageLoader.vue'
@@ -99,7 +100,7 @@ async function getManufacturers() {
     try {
         let response = await tecdoc({
             "getManufacturers2": { 
-                "country": localStorage.getItem('country'),
+                "country": paisActual(),
                 "linkingTargetType": props.filter || 'VOLB',
             }
         });

@@ -98,6 +98,7 @@
 </template>
 
 <script setup>
+import { paisActual } from '../services/config'
 import { onMounted, ref, computed, watch, onUnmounted } from 'vue'
 import { tecdoc } from '../services/tecdoc'
 
@@ -171,7 +172,7 @@ async function searchArticles(id) {
     try {
         let response = await tecdoc({
             "getArticles": {
-                "articleCountry": localStorage.getItem('country'),
+                "articleCountry": paisActual(),
                 "linkageTargetType": "P",
                 "linkageTargetId": id,
                 "perPage": 1000,
@@ -272,7 +273,7 @@ async function getFabricantes() {
     try {
         let response = await tecdoc({
             "getBrands": {
-                "articleCountry": localStorage.getItem('country'),
+                "articleCountry": paisActual(),
             }
         });
 

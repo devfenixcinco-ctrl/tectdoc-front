@@ -8,6 +8,14 @@ export function clientId() {
   return clientConfig.id || import.meta.env.VITE_TECDOC_CLIENT
 }
 
+// País de las consultas a TecDoc: el que eligió el visitante o, si no hay ninguno guardado,
+// el del cliente. CookieYes borra "country" de localStorage mientras el visitante no acepta
+// las cookies, y TecDoc rechaza las consultas sin país (Field 'articleCountry' must be not
+// null): sin este respaldo, las tarjetas de productos no cargaban para esos visitantes
+export function paisActual() {
+  return localStorage.getItem('country') || clientConfig.country || 'CO'
+}
+
 // Usa la configuración que el backend inserta en el HTML; si no está
 // (servidor de desarrollo de Vite) la pide a /api/config/{client}
 export async function loadClientConfig() {

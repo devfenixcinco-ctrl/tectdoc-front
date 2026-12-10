@@ -186,6 +186,7 @@
 </template>
 
 <script setup>
+import { paisActual } from '../services/config'
 import { onMounted, ref, computed } from 'vue'
 import { tecdoc } from '../services/tecdoc'
 
@@ -238,7 +239,7 @@ async function getSpecificModels() {
     try {
         let response = await tecdoc({
             "getLinkageTargets": {
-                "linkageTargetCountry": localStorage.getItem('country'),
+                "linkageTargetCountry": paisActual(),
                 "linkageTargetType": "P",
                 "mfrIds": idBrand.value,
                 "vehicleModelSeriesIds": idModel.value,

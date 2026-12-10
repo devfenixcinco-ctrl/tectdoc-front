@@ -1,3 +1,4 @@
+import { paisActual } from './config'
 import { tecdoc } from './tecdoc'
 import ImagenDefault from '../assets/images/default.jpg'
 
@@ -18,7 +19,7 @@ export function aTarjeta(item) {
 export async function buscarTarjetaPorReferencia(referencia) {
     const response = await tecdoc({
         "getArticles": {
-            "articleCountry": localStorage.getItem('country'),
+            "articleCountry": paisActual(),
             "searchQuery": referencia,
             "perPage": 5,
             "page": 1,

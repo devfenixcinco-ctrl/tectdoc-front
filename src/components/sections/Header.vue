@@ -159,6 +159,7 @@
 </template>
 
 <script setup>
+import { paisActual } from '../../services/config'
 import { ref, watch, computed, defineAsyncComponent, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()    
@@ -272,7 +273,7 @@ function searchinQuery(value) {
     criteria.value = value
 }
 
-const country = ref(localStorage.getItem('country') || 'CO')
+const country = ref(paisActual())
 
 if (!localStorage.getItem('country')) {
     localStorage.setItem('country', country.value)

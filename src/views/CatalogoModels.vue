@@ -100,6 +100,7 @@
 </template>
 
 <script setup>
+import { paisActual } from '../services/config'
 import { ref, onMounted, computed } from 'vue'
 import { tecdoc } from '../services/tecdoc'
 
@@ -134,7 +135,7 @@ async function getModels() {
     try {
         let response = await tecdoc({
             "getLinkageTargets": {
-                "linkageTargetCountry": localStorage.getItem('country'),
+                "linkageTargetCountry": paisActual(),
                 "linkageTargetType": 'VLOB',
                 "mfrIds": id.value,
                 "perPage": 0,

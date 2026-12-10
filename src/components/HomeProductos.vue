@@ -145,7 +145,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { clientConfig } from '../services/config'
+import { clientConfig, paisActual } from '../services/config'
 import { tecdoc } from '../services/tecdoc'
 import {
     mdiCarBattery,
@@ -303,7 +303,7 @@ async function cargarCategorias() {
     try {
         const response = await tecdoc({
             "getArticles": {
-                "articleCountry": localStorage.getItem('country'),
+                "articleCountry": paisActual(),
                 "perPage": 0,
                 "page": 1,
                 "assemblyGroupFacetOptions": {

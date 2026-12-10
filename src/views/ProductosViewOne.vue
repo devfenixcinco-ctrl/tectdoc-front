@@ -220,7 +220,7 @@ import { tecdoc } from '../services/tecdoc'
 import { setPageTitle } from '../services/pageTracking'
 import NotFoundView from './NotFoundView.vue'
 import { trackEvent } from '../services/analytics'
-import { clientConfig } from '../services/config'
+import { clientConfig, paisActual } from '../services/config'
 import { MAX_QUANTITY, addToCart } from '../services/cart'
 import QuantityStepper from '../components/QuantityStepper.vue'
 
@@ -362,7 +362,7 @@ async function getInfoProduct() {
     try {
         let response = await tecdoc({
             "getArticles": {
-                "articleCountry": localStorage.getItem('country'),
+                "articleCountry": paisActual(),
                 "searchQuery": idProduct.value,
                 "perPage": 5,
                 "page": 1,
@@ -418,7 +418,7 @@ async function getInfoProduct() {
 async function buscarRecomendados(filtro, cantidad = 14) {
     const response = await tecdoc({
         "getArticles": {
-            "articleCountry": localStorage.getItem('country'),
+            "articleCountry": paisActual(),
             "perPage": cantidad,
             "page": 1,
             "includeGenericArticles": true,

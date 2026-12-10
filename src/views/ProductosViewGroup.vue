@@ -103,6 +103,7 @@
 </template>
 
 <script setup>
+import { paisActual } from '../services/config'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { tecdoc } from '../services/tecdoc'
 
@@ -173,7 +174,7 @@ async function getModels(idBrand) {
     try {
         let response = await tecdoc({
             "getLinkageTargets": {
-                "linkageTargetCountry": localStorage.getItem('country'),
+                "linkageTargetCountry": paisActual(),
                 "linkageTargetType": "P",
                 "mfrIds": idBrand,
                 "perPage": 0,
@@ -210,7 +211,7 @@ async function getArticles() {
     try {
         let response = await tecdoc({
             "getChildNodesPattern2": { 
-                "articleCountry": localStorage.getItem('country'), 
+                "articleCountry": paisActual(), 
                 "linkingTargetType": "U",
                 "searchPattern": search.value,
             } 
@@ -252,7 +253,7 @@ async function getFabricantes() {
     try {
         let response = await tecdoc({
             "getBrands": {
-                "articleCountry": localStorage.getItem('country'),
+                "articleCountry": paisActual(),
             }
         });
 
@@ -267,7 +268,7 @@ async function getSpecificModels(idBrand, idModel) {
     try {
         let response = await tecdoc({
             "getLinkageTargets": {
-                "linkageTargetCountry": localStorage.getItem('country'),
+                "linkageTargetCountry": paisActual(),
                 "linkageTargetType": "P",
                 "mfrIds": idBrand,
                 "vehicleModelSeriesIds": idModel,
