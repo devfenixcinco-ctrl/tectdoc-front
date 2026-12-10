@@ -4,12 +4,8 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/images/fenix.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Fuentes: conexión anticipada y solo los pesos que usa el sitio (sin cursivas) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Se carga sin bloquear el primer render (las fuentes usan display=swap) -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Public+Sans:wght@100..900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Public+Sans:wght@100..900&display=swap" /></noscript>
+    <!-- Fuentes: se sirven desde el propio sitio (src/assets/fuentes.css); la del título del
+         inicio se precarga desde vite.config.js -->
     <title>TecDoc</title>
   </head>
   <body>

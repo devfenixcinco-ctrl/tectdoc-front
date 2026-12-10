@@ -116,6 +116,30 @@ function precargaFondo(base) {
   }
 }
 
+// Precarga Poppins negrita (alfabeto latino), la fuente del título del inicio, que es el
+// elemento LCP en el celular: sin esto el navegador no la pide hasta tener el CSS y la
+// página armada, y el título se vuelve a pintar al cambiar de la fuente de reemplazo (PERF-01)
+function precargaFuente(base) {
+  return {
+    name: 'precarga-fuente',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const fuente = Object.values(ctx.bundle || {})
+          .find(archivo => archivo.type === 'asset' && /(^|\/)poppins-latin-700-normal-[\w-]+\.woff2$/.test(archivo.fileName))
+        if (!fuente) return html
+
+        return [{
+          tag: 'link',
+          attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: base + fuente.fileName, crossorigin: '' },
+          injectTo: 'head'
+        }]
+      }
+    }
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd())
   const base = env.VITE_BASE || '/'
@@ -146,7 +170,8 @@ export default defineConfig(({ mode }) => {
       mdiIcons(),
       robots(allowIndexing),
       apacheConfig(base, allowIndexing),
-      precargaFondo(base)
+      precargaFondo(base),
+      precargaFuente(base)
     ],
     assetsInclude: ['**/*.svg'],
     build: {

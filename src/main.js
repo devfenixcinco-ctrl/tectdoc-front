@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import { createI18n } from 'vue-i18n'
 import App from './App.vue'
+import './assets/fuentes.css'
 import './assets/main.css'
 import './assets/efectos.css'
 import router from './router'
