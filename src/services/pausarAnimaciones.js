@@ -3,15 +3,16 @@
 // pantalla: el celular recalcula sus estilos en cada cuadro. Este servicio las pausa
 // mientras su elemento no se ve y las reanuda un poco antes de que entre en pantalla, así
 // que se ven igual (PERF-01). La pausa la hace la clase fx-pausa (ver efectos.css).
+//
+// Cada animación se detecta con el evento animationstart, que el navegador lanza cuando
+// empieza: así no hay que buscarlas en toda la página (document.getAnimations() obligaba
+// a recalcular los estilos de todo el documento cada vez que algo cambiaba)
 
 // Margen para reanudarlas antes de que el elemento aparezca al hacer scroll
 const MARGEN = '100px'
 
-// Cada cuánto, como mucho, se buscan animaciones nuevas cuando cambia la página
-const ESPERA_MS = 400
-
 export function pausarAnimacionesFueraDePantalla() {
-  if (!('IntersectionObserver' in window) || typeof document.getAnimations !== 'function') return
+  if (!('IntersectionObserver' in window)) return
 
   const observados = new WeakSet()
 
@@ -21,28 +22,15 @@ export function pausarAnimacionesFueraDePantalla() {
     })
   }, { rootMargin: `${MARGEN} 0px` })
 
-  function buscar() {
-    pendiente = 0
+  document.addEventListener('animationstart', (evento) => {
+    const elemento = evento.target
+    if (!(elemento instanceof Element) || observados.has(elemento)) return
 
-    document.getAnimations().forEach((animacion) => {
-      const efecto = animacion.effect
-      const elemento = efecto?.target
+    // Solo las que se repiten sin fin (en ::before y ::after el evento llega al elemento)
+    const repeticiones = getComputedStyle(elemento, evento.pseudoElement || null).animationIterationCount
+    if (!repeticiones.includes('infinite')) return
 
-      if (!elemento || observados.has(elemento)) return
-      if (efecto.getTiming().iterations !== Infinity) return
-
-      observados.add(elemento)
-      observador.observe(elemento)
-    })
-  }
-
-  // Contenido que aparece después (otra página, datos de la API, secciones que se cargan
-  // aparte) o clases que activan una animación (botón activo, elemento que ya apareció):
-  // se vuelve a buscar, agrupando los cambios
-  let pendiente = 0
-  new MutationObserver(() => {
-    if (!pendiente) pendiente = setTimeout(buscar, ESPERA_MS)
-  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
-
-  buscar()
+    observados.add(elemento)
+    observador.observe(elemento)
+  }, true)
 }
