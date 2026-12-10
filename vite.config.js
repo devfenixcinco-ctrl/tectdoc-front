@@ -91,7 +91,9 @@ ErrorDocument 404 /index.html
 // Fondo de la franja superior (banda.webp) del catálogo, la ficha y los listados: es el
 // elemento LCP de esas páginas, pero va en el CSS y el navegador no lo pide hasta que el
 // JavaScript arma la página. Un script mínimo en <head> lo precarga en cuanto llega el
-// HTML, en todas las rutas menos el inicio, que no lo usa (PERF-01)
+// HTML. En el inicio precarga en su lugar la foto del hero, que también llega por un estilo
+// que arma Vue: así la primera pantalla se completa antes (Speed Index). La foto del hero va
+// con prioridad normal para no quitarle velocidad al JavaScript que pinta el título (PERF-01)
 function precargaFondo(base) {
   return {
     name: 'precarga-fondo',
@@ -99,16 +101,18 @@ function precargaFondo(base) {
     transformIndexHtml: {
       order: 'post',
       handler(html, ctx) {
-        const fondo = Object.values(ctx.bundle || {})
-          .find(archivo => archivo.type === 'asset' && /(^|\/)banda-[\w-]+\.webp$/.test(archivo.fileName))
-        if (!fondo) return html
+        const assets = Object.values(ctx.bundle || {}).filter(archivo => archivo.type === 'asset')
+        const banda = assets.find(archivo => /(^|\/)banda-[\w-]+\.webp$/.test(archivo.fileName))
+        // background.png del hero (no background-2): imagetools lo emite como background.webp
+        const hero = assets.find(archivo => (archivo.names || [archivo.name]).includes('background.webp'))
+        if (!banda || !hero) return html
 
         // Las rutas de la app empiezan en "/" aunque los archivos se sirvan desde /app/.
         // Va al principio del <head>: un script en línea después de la hoja de estilos
         // esperaría a que el CSS termine de bajar antes de ejecutarse
         return [{
           tag: 'script',
-          children: `if(location.pathname.replace(/\\/+$/,'')!==''){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=${JSON.stringify(base + fondo.fileName)};l.fetchPriority='high';document.head.appendChild(l)}`,
+          children: `(function(){var i=location.pathname.replace(/\\/+$/,'')==='',l=document.createElement('link');l.rel='preload';l.as='image';l.href=i?${JSON.stringify(base + hero.fileName)}:${JSON.stringify(base + banda.fileName)};if(!i)l.fetchPriority='high';document.head.appendChild(l)})()`,
           injectTo: 'head-prepend'
         }]
       }
