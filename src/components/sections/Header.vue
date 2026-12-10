@@ -145,7 +145,7 @@
                         cursor-pointer
                     "
                     loading="lazy"
-                    @click="menu = !menu"
+                    @click="alternarMenu"
                 />
             </div>
 
@@ -153,44 +153,13 @@
         </div>
     </header>
 
-    <!-- Navigation Drawer Menu - MOBILE -->
-    <v-navigation-drawer
-        v-model="menu"
-        temporary
-        location="end"
-        scrim
-        class="!bg-[#C7C7C7] !bg-opacity-80 !backdrop-blur-[5px]
-        2xl:!hidden
-        xl:!hidden
-        max-[1024px]:!w-[500px] max-[1024px]:!h-[100vh] max-[1024px]:!rounded-[12px, 0, 0, 12px] max-[1024px]:!right-0 max-[1024px]:!top-0
-        min-[400px]:!w-[250px] min-[400px]:!h-[100vh] min-[400px]:!rounded-[12px, 0, 0, 12px] min-[400px]:!right-0 min-[400px]:!top-0
-        min-[350px]:!w-[250px] min-[350px]:!h-[100vh] min-[350px]:!rounded-[12px, 0, 0, 12px] min-[350px]:!right-0 min-[350px]:!top-0
-        min-[200px]:!w-[240px] min-[200px]:!h-[100vh] min-[200px]:!rounded-[12px, 0, 0, 12px] min-[200px]:!right-0 min-[200px]:!top-0"
-    >
-        <template v-slot:default>
-            <div class="!flex !justify-end !pr-[5px] !pt-[8px]">
-                <v-btn icon="mdi-close" variant="text" :aria-label="t('a11y.close-menu')" @click="menu = false"></v-btn>
-            </div>
-
-            <!-- Vuetify marca la lista como "listbox" (lista de opciones para elegir); son
-                 enlaces de navegación, así que se anuncia como navegación con su nombre -->
-            <v-list role="navigation" :aria-label="t('a11y.main-menu')">
-            <v-list-item
-                v-for="(item, i) in items"
-                :key="i"
-                :title="item.title"
-                :prepend-icon="item.icon"
-                :to="item.route"
-                link
-                @click="menu = false"
-            />
-            </v-list>
-        </template>
-    </v-navigation-drawer>
+    <!-- Menú lateral del celular (MenuMovil.vue): no se descarga con la página; se monta
+         cerrado cuando el navegador queda libre para que se deslice igual al abrirlo (PERF-01) -->
+    <MenuMovil v-if="menuMontado" v-model="menu" />
 </template>
 
 <script setup>
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, defineAsyncComponent, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()    
 
@@ -216,20 +185,28 @@ import Search from '../Header/Search.vue';
 import ButtonsHeader from '../Header/ButtonsHeaders.vue';
 import Catalogo from '../../assets/icons/header-icon.svg';
 import CartButton from '../Header/CartButton.vue';
+import { cuandoEsteLibre } from '../../services/cuandoEsteLibre';
 
 // Variable reactiva para el menú lateral
 const menu = ref(false)
 
-// Items para el menu lateral
-const items = [
-    { title: 'Home', icon: 'mdi-home', route: { name: 'home' } },
-    { title: 'Cátalogo de autopartes', icon: 'mdi-file-document-outline', route: { name: 'catalogo' } },
-    { title: 'Fabricantes', icon: 'mdi-factory', route: { name: 'audience-manufacturers' } },
-    { title: 'Distribuidores', icon: 'mdi-truck-delivery-outline', route: { name: 'audience-distributors' } },
-    { title: 'Talleres', icon: 'mdi-wrench-outline', route: { name: 'audience-workshops' } },
-    { title: 'Carrito de cotización', icon: 'mdi-cart-outline', route: { name: 'cart' } },
-    { title: 'Contacto', icon: 'mdi-email-outline', route: { name: 'contact' } }
-]
+// El menú lateral se descarga y se monta (cerrado) cuando el navegador queda libre
+const cargarMenuMovil = () => import('./MenuMovil.vue')
+const MenuMovil = defineAsyncComponent(cargarMenuMovil)
+const menuMontado = ref(false)
+cuandoEsteLibre(() => { menuMontado.value = true })
+
+// Si lo abren antes de eso, se monta cerrado y se abre en el cuadro siguiente: así se
+// desliza igual que siempre
+async function alternarMenu() {
+    if (!menuMontado.value) {
+        menuMontado.value = true
+        await cargarMenuMovil()
+        await nextTick()
+        await new Promise(listo => requestAnimationFrame(() => requestAnimationFrame(listo)))
+    }
+    menu.value = !menu.value
+}
 
 // Lista de criterios de búsqueda
 const critersSelect = computed(() => [
